@@ -10,6 +10,9 @@ export const GROUND = { at: [5, -6], wide: 66, deep: 44, px: 30 };
 /** The paved terrace of the yard: [west, north, east, south]. Around it lies the sand of the shore; the causeway is paved too. */
 export const PAVED = [-23.5, -13, 15.2, 10.5];
 
+/** The quay before its wall, paved as the terrace is: [west, north, east, south]. */
+export const APRON = [13, -6.6, 23.4, -0.6];
+
 /** The sea beyond the ground: a plain sheet of water as far as the horizon, north of the shore and of where it runs on to west and east. */
 export const SEA = { at: [5, -70], wide: 420, deep: 170, px: 4 };
 

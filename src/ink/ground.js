@@ -69,8 +69,8 @@ export function drawSea(ctx, wide, high, rng, { px, shore, road, metre, north, s
 }
 
 /** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; paved: [west, north, east, south]
- *  of the terrace; shore: [[x, z]] where the sea begins, from west to east; road: { points, wide } the lane that is a causeway over the sand; round: where cobbles lie; metre: pixels in one. */
-export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, shore, road, round, metre }) {
+ *  of the terrace; apron: the same of the quay before its wall; shore: [[x, z]] where the sea begins, from west to east; road: { points, wide } the lane that is a causeway over the sand; round: where cobbles lie; metre: pixels in one. */
+export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, apron, shore, road, round, metre }) {
     // The shore: pale sand, rippled, with a few stones; darker and wet towards the sea in the north.
     drawParchment(ctx, wide, high, 'ground', 0);
     ctx.fillStyle = 'rgb(226 212 176 / 0.6)'; ctx.fillRect(0, 0, wide, high);
@@ -103,6 +103,8 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, shore,
     // The terrace, and the causeway over the sand and the shallows: stone flags, with a kerb where they end.
     const [x0, y0] = px([paved[0], paved[1]]), [x1, y1] = px([paved[2], paved[3]]), stone = new Path2D();
     stone.roundRect(x0, y0, x1 - x0, y1 - y0, metre * 1.2);
+    const [ax, ay] = px([apron[0], apron[1]]), [bx, by] = px([apron[2], apron[3]]);
+    stone.roundRect(ax, ay, bx - ax, by - ay, metre * 1.2);
     const along = new Path2D();
     road.points.forEach((point, n) => (n ? along.lineTo(...px(point)) : along.moveTo(...px(point))));
     ctx.lineJoin = 'round'; ctx.lineCap = 'butt';

@@ -6,7 +6,7 @@
 import { FOLK } from '../data/court.js';
 import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
-import { EYE, GROUND, LANES, PAVED, PROPS, SEA, SHORE, SITES, START } from '../data/yard.js';
+import { APRON, EYE, GROUND, LANES, PAVED, PROPS, SEA, SHORE, SITES, START } from '../data/yard.js';
 import { formOf, gowned, partsOf } from '../form/body.js';
 import { blinks, GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
@@ -63,7 +63,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     const north = GROUND.at[1] - GROUND.deep / 2, inSea = ([x, z]) => [(x - SEA.at[0] + SEA.wide / 2) * SEA.px, (z - SEA.at[1] + SEA.deep / 2) * SEA.px];
     standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, seeded('sea'), { px: inSea, shore: SHORE, road, metre: SEA.px, north, shallow: GROUND.deep / 2, far: 24 })).put(SEA.at);
     standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
-        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, shore: SHORE, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
+        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, apron: APRON, shore: SHORE, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 
     const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
     // A thing is its painted picture where there is one (art), and its drawing until that is there.
