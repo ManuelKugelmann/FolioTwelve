@@ -5,32 +5,36 @@ import { disc, INK, paint, stroke } from './pen.js';
 const oval = (x, y, rx, ry) => { const out = new Path2D(); out.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); return out; };
 const BROWS = { flat: [0, 0], stern: [0.07, -0.05], soft: [-0.05, 0.04] }; // how far a brow is lifted at its inner and its outer end
 
-/** A face: large eyes with a coloured iris and a light in it under a dark lid, brows, a small nose and mouth, a little
- *  colour in the cheeks. face: { eyes: the ink of the iris, brows: flat, stern or soft, lashes, lenses };
- *  by: pixels for one head-radius along the skin (a radian). Drawn around the middle of the face. */
+/** A face: large eyes (an iris that is dark above and light below, two lights in it, a heavy upper lid with a flick at its
+ *  outer end), thin brows, a hint of a nose, a small mouth, a little colour in the cheeks.
+ *  face: { eyes: the ink of the iris, brows: flat, stern or soft, lashes, lenses }; by: units of one head-radius. Drawn around the middle of the face, y down. */
 function features(ctx, inks, by, face) {
-    ctx.save(); ctx.globalAlpha = 0.5;
-    for (const x of [-0.56, 0.56]) ctx.fillStyle = inks.rose, ctx.fill(oval(x * by, 0.3 * by, 0.17 * by, 0.11 * by));
+    ctx.save(); ctx.globalAlpha = 0.42;
+    for (const x of [-0.58, 0.58]) ctx.fillStyle = inks.rose, ctx.fill(oval(x * by, 0.34 * by, 0.17 * by, 0.09 * by));
     ctx.restore();
     const [inner, outer] = BROWS[face.brows ?? 'flat'];
     for (const side of [-1, 1]) {
-        const x = side * 0.31 * by, y = -0.05 * by, eye = oval(x, y, 0.135 * by, 0.2 * by);
+        const x = side * 0.34 * by, y = 0.0 * by, eye = oval(x, y, 0.17 * by, 0.235 * by);
         paint(ctx, eye, inks.white, 0);
         ctx.save(); ctx.clip(eye);
-        paint(ctx, oval(x, y + 0.035 * by, 0.115 * by, 0.165 * by), inks[face.eyes], 0);
-        paint(ctx, oval(x, y + 0.05 * by, 0.06 * by, 0.1 * by), inks.ink, 0);
-        paint(ctx, disc(x - 0.05 * by, y - 0.07 * by, 0.04 * by), '#fff', 0);
-        ctx.fillStyle = inks.ink; ctx.fillRect(x - 0.2 * by, y - 0.26 * by, 0.4 * by, 0.1 * by); // the shade of the lid
+        const iris = ctx.createLinearGradient(0, y - 0.2 * by, 0, y + 0.24 * by);
+        iris.addColorStop(0, inks.ink); iris.addColorStop(0.45, inks[face.eyes]); iris.addColorStop(1, '#fff');
+        ctx.fillStyle = iris; ctx.fill(oval(x, y + 0.03 * by, 0.145 * by, 0.215 * by));
+        paint(ctx, oval(x, y + 0.02 * by, 0.065 * by, 0.11 * by), inks.ink, 0);
+        paint(ctx, oval(x - 0.06 * by, y - 0.09 * by, 0.055 * by, 0.065 * by), '#fff', 0);
+        paint(ctx, disc(x + 0.055 * by, y + 0.1 * by, 0.028 * by), '#fff', 0);
+        ctx.fillStyle = inks.ink; ctx.globalAlpha = 0.45; ctx.fillRect(x - 0.2 * by, y - 0.26 * by, 0.4 * by, 0.09 * by); // the shade of the lid
         ctx.restore();
-        ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.035 * by; ctx.stroke(eye);
-        stroke(ctx, [[x - 0.16 * by, y - 0.13 * by], [x - 0.08 * by, y - 0.2 * by], [x + 0.08 * by, y - 0.2 * by], [x + 0.16 * by, y - 0.13 * by]], 0.055 * by);
-        if (face.lashes) stroke(ctx, [[x + side * 0.15 * by, y - 0.14 * by], [x + side * 0.23 * by, y - 0.2 * by]], 0.045 * by);
-        stroke(ctx, [[x - side * 0.15 * by, (-0.37 + inner) * by], [x + side * 0.15 * by, (-0.39 + outer) * by]], 0.075 * by);
-        if (face.lenses) { ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.05 * by; ctx.stroke(disc(x, y, 0.27 * by)); }
+        // The upper lid: a heavy line with a flick outwards; the lower one only a hint.
+        stroke(ctx, [[x - side * 0.17 * by, y - 0.1 * by], [x - side * 0.1 * by, y - 0.215 * by], [x + side * 0.08 * by, y - 0.225 * by], [x + side * 0.185 * by, y - 0.12 * by], [x + side * 0.24 * by, y - 0.17 * by]], 0.055 * by);
+        ctx.save(); ctx.globalAlpha = 0.5; stroke(ctx, [[x - side * 0.1 * by, y + 0.225 * by], [x + side * 0.1 * by, y + 0.225 * by]], 0.028 * by); ctx.restore();
+        if (face.lashes) stroke(ctx, [[x + side * 0.15 * by, y - 0.19 * by], [x + side * 0.23 * by, y - 0.27 * by]], 0.04 * by);
+        stroke(ctx, [[x - side * 0.16 * by, (-0.36 + inner) * by], [x + side * 0.16 * by, (-0.38 + outer) * by]], 0.05 * by);
+        if (face.lenses) { ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.035 * by; ctx.stroke(disc(x, y, 0.29 * by)); }
     }
-    if (face.lenses) stroke(ctx, [[-0.05 * by, -0.07 * by], [0.05 * by, -0.07 * by]], 0.05 * by);
-    stroke(ctx, [[0.03 * by, 0.2 * by], [-0.03 * by, 0.25 * by]], 0.04 * by);
-    stroke(ctx, [[-0.13 * by, 0.47 * by], [0, 0.5 * by], [0.13 * by, 0.46 * by]], 0.055 * by);
+    if (face.lenses) stroke(ctx, [[-0.05 * by, -0.03 * by], [0.05 * by, -0.03 * by]], 0.035 * by);
+    ctx.save(); ctx.globalAlpha = 0.6; stroke(ctx, [[0.02 * by, 0.27 * by], [-0.02 * by, 0.31 * by]], 0.03 * by); ctx.restore();
+    stroke(ctx, [[-0.1 * by, 0.5 * by], [0, 0.525 * by], [0.1 * by, 0.495 * by]], 0.04 * by);
 }
 
 /** The face on its card before a head (src/stage/figure.js): wide, high: the head's radii, in the units the card is drawn in (y up). */
@@ -60,6 +64,6 @@ export const WEAVES = {
 /** A figure's parts (src/form/body.js) as the stage wants them: each with the painting of its card, a head with that of its face. */
 export const solidOf = (parts, inks) => parts.map((part, n) => ({
     ...part,
-    paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], ink: inks.ink, weave: WEAVES[part.weave] ?? null, bare: part.bare, name: `${part.on}-${n}` }),
+    paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], ink: inks.ink, weave: WEAVES[part.weave] ?? null, stuff: part.stuff, bare: part.bare, name: `${part.on}-${n}` }),
     paintFace: part.face ? (ctx, wide, high) => paintFace(ctx, wide, high, part.face, inks) : null
 }));

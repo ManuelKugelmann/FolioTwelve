@@ -42,15 +42,62 @@ function weaveOf(ctx, draw) {
     return pattern;
 }
 
+const line = (ctx, points, broad, colour) => { ctx.beginPath(); points.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.lineWidth = broad; ctx.lineCap = 'round'; ctx.strokeStyle = colour; ctx.stroke(); };
+const bent = (ctx, [x0, y0], [x1, y1], [x2, y2], broad, colour) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.lineWidth = broad; ctx.lineCap = 'round'; ctx.strokeStyle = colour; ctx.stroke(); };
+
+/** What the brush adds for what a part is made of, inside its outline. wide, high: half its box. */
+const STUFF = {
+    /** Folds that fall from the upper half to the hem and spread, each a dark line with a light one beside it. */
+    cloth(ctx, what, wide, high, rng) {
+        if (what.kind === 'round' || wide < 3.4) return;
+        for (let n = 0, count = Math.round(wide / 3.4); n < count; n++) {
+            const x = ((n + 0.5) / count * 2 - 1 + (rng() - 0.5) * 0.3) * wide, from = high * (rng() * 0.7 - 0.1);
+            bent(ctx, [x * 0.5, from], [x * 0.72, (from - high) / 2], [x * 0.96, -high], 0.55, `rgb(${SHADE} / 0.3)`);
+            bent(ctx, [x * 0.5 - 0.8, from - 2], [x * 0.72 - 0.8, (from - high) / 2], [x * 0.96 - 0.8, -high], 0.7, `rgb(${LIGHT} / 0.2)`);
+        }
+    },
+    /** Strands along a lock; on a head of hair a broken ring of light, as hair shines. */
+    hair(ctx, what, wide, high, rng) {
+        if (what.kind === 'round') {
+            for (let n = 0; n < 9; n++) {
+                const x = (n / 8 * 1.5 - 0.75) * wide, y = high * (0.42 - 0.2 * (x / wide) ** 2), long = high * (0.16 + rng() * 0.16);
+                line(ctx, [[x, y + long / 2], [x + 0.3, y - long / 2]], wide * 0.11, `rgb(${LIGHT} / 0.5)`);
+            }
+            for (const x of [-0.55, -0.2, 0.2, 0.55]) bent(ctx, [x * wide * 0.3, high], [x * wide * 1.1, high * 0.5], [x * wide * 1.5, -high * 0.4], 0.45, `rgb(${SHADE} / 0.3)`);
+            return;
+        }
+        for (let n = 0, count = Math.max(1, Math.round(wide / 1.6)); n < count; n++) {
+            const x = ((n + 0.5) / count * 2 - 1) * wide * 0.6;
+            line(ctx, [[x, high * 0.8], [x * 0.5, -high * 0.8]], 0.4, `rgb(${SHADE} / 0.34)`);
+            if (n % 2 === 0) line(ctx, [[x - 0.7, high * 0.5], [x * 0.5 - 0.7, -high * 0.2]], 0.5, `rgb(${LIGHT} / 0.4)`);
+        }
+    },
+    /** A hard streak of light to the left, a dark one to the right. */
+    metal(ctx, what, wide, high) {
+        if (what.kind === 'round') {
+            ctx.fillStyle = `rgb(255 255 255 / 0.6)`; ctx.beginPath(); ctx.ellipse(-wide * 0.36, high * 0.38, wide * 0.2, high * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
+            return;
+        }
+        ctx.fillStyle = `rgb(255 255 255 / 0.5)`; ctx.fillRect(-wide * 0.55, -high, wide * 0.18, high * 2);
+        ctx.fillStyle = `rgb(255 255 255 / 0.25)`; ctx.fillRect(-wide * 0.3, -high, wide * 0.06, high * 2);
+        ctx.fillStyle = `rgb(${SHADE} / 0.3)`; ctx.fillRect(wide * 0.45, -high, wide * 0.3, high * 2);
+    }
+};
+
 /** what: the part as its card shows it (figure.js); color: its colour; ink: the colour of lines; weave: a tile of src/ink/face.js or null;
- *  bare: no line around it; name: it names the luck of its wash. */
-export function paintPart(ctx, what, { color, ink, weave = null, bare = false, name = '' }) {
+ *  stuff: what it is made of (hair, cloth, metal) or nothing; bare: no line around it; name: it names the luck of its wash. */
+export function paintPart(ctx, what, { color, ink, weave = null, stuff = null, bare = false, name = '' }) {
     const [path, wide, high] = outlineOf(what), rng = seeded(`wash-${name}`);
     ctx.fillStyle = color;
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
     if (weave) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = weaveOf(ctx, weave); ctx.fillRect(-wide, -high, wide * 2, high * 2); ctx.globalCompositeOperation = 'source-over'; }
+    // Colour laid on from above: lighter where it began, deeper and a little darker where it ran to.
+    const run = ctx.createLinearGradient(0, high, 0, -high);
+    run.addColorStop(0, `rgb(${LIGHT} / 0.13)`); run.addColorStop(0.45, `rgb(${LIGHT} / 0)`); run.addColorStop(1, `rgb(${SHADE} / 0.16)`);
+    ctx.fillStyle = run; ctx.fillRect(-wide, -high, wide * 2, high * 2);
+    STUFF[stuff]?.(ctx, what, wide, high, rng);
     // Where a part ends it is a little darker, as paint gathers at an edge (the light itself comes on the stage: figure.js).
     ctx.strokeStyle = `rgb(${SHADE} / 0.1)`; ctx.lineWidth = Math.min(3.2, wide * 0.7); ctx.stroke(path);
     // The wash: a few soft clouds, lighter and darker, as paint dries.
