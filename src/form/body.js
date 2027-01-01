@@ -107,8 +107,8 @@ function headOf(build, covered) {
         if (hair.cut === 'curls' && !covered) for (const [x, y, z] of CURLS) parts.push({ on: 'head', shape: 'ball', at: [x * round - 0.8, y * (high + over) + 0.6, z * round], r: [4.6, 4.6, 4.6], ink, stuff: 'hair' });
     }
     if (beard) {
-        parts.push({ on: 'head', shape: 'ball', at: [wide * 0.4, -high * 0.68, 0], r: [wide * 0.68, high * 0.5, wide * 0.86], ink: beard.ink, stuff: 'hair' });
-        if (beard.cut === 'long') parts.push({ on: 'head', shape: 'limb', from: [wide * 0.5, -high * 0.9, 0], to: [wide * 0.84, -high - 17, 0], r: [wide * 0.52, 1.5], ink: beard.ink, stuff: 'hair' });
+        parts.push({ on: 'head', shape: 'ball', at: [wide * 0.4, -high * 0.68, 0], r: [wide * 0.68, high * 0.5, wide * 0.86], ink: beard.ink, stuff: 'beard' });
+        if (beard.cut === 'long') parts.push({ on: 'head', shape: 'limb', from: [wide * 0.5, -high * 0.9, 0], to: [wide * 0.84, -high - 17, 0], r: [wide * 0.52, 1.5], ink: beard.ink, stuff: 'beard' });
     }
     return parts;
 }

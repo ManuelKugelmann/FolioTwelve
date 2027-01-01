@@ -48,7 +48,7 @@ export const WORN = {
 
     /** A cape or a cloak: it hangs from the shoulders down the back (on the joint `back`, which lifts it when the figure walks). */
     cape(build, item, girth) {
-        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, over = girth(top) + build.limb + 3.6, out = Math.max(girth(0) + (item.long ? 12 : 11), over + 1.5), open = item.long ? ROUND * 0.82 : ROUND * 0.56;
+        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, over = girth(top) + build.limb + 3.6, out = Math.max(girth(0) + (item.long ? 12 : 11), over + 1.5), open = item.long ? ROUND * 0.68 : ROUND * 0.56;
         const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [Math.max(girth(top / 2) + out * 0.42 + 3, over + 0.8), -long * 0.5], [over, -8], [over - 2.4, -2.6], [girth(top) * 0.55 + 1.5, 1.4]], arc: [BACK - open / 2, open], hang: [1.4, -long], ink: item.cloth, stuff: 'cloth' }]; // wider than what is worn under it and than the arms that hang under it, at every height; gathered at the neck
         parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.45, -long + 2.6]], arc: [BACK - open / 2, open], hang: [1.4, -long], ink: item.trim, bare: true });
         if (item.collar) parts.push(capelet(top - 1, girth, item.cloth));

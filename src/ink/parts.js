@@ -121,6 +121,13 @@ const STUFF = {
             if (n % 2 === 0) line(ctx, [[x - 0.7, high * 0.5], [x * 0.5 - 0.7, -high * 0.2]], 0.5, `rgb(${LIGHT} / 0.4)`);
         }
     },
+    /** A beard: strands that fall and spread from under the mouth, a few of them light. No ring of light: on a chin that is a row of teeth. */
+    beard(ctx, what, wide, high, rng) {
+        for (let n = 0, count = Math.max(3, Math.round(wide / 1.5)); n < count; n++) {
+            const x = ((n + 0.5) / count * 2 - 1) * wide * 0.8, from = high * (0.5 + rng() * 0.3);
+            bent(ctx, [x * 0.6, from], [x * 0.85, 0], [x, -high * (0.6 + rng() * 0.3)], 0.4, `rgb(${n % 3 ? SHADE : LIGHT} / ${n % 3 ? 0.3 : 0.32})`);
+        }
+    },
     /** A hard streak of light to the left, a dark one to the right. */
     metal(ctx, what, wide, high) {
         if (what.kind === 'shell') {
