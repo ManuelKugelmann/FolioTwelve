@@ -59,7 +59,7 @@ function wrapOn(f, ink) {
 }
 
 export const GARB = {
-    /** Tunic, gown, habit, padded jack, mail shirt: cloth from the shoulders down, by its cut and its weave. */
+    /** Tunic, gown, livery, padded jack, mail shirt: cloth from the shoulders down, by its cut and its weave. */
     coat: {
         on(f, item) {
             const { ctx, inks, pose } = f, top = pose.neck + 1.5, hip = pose.hip[1], low = item.long ? -4 : hip + item.hem, sway = item.long ? pose.swing * 2.5 : 0;

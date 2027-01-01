@@ -19,7 +19,7 @@ function leg(f, side) {
 
 /** What a hand carries, drawn around the hand at [x, y]. */
 const HELD = {
-    /** Nib's sword: a goose quill. */
+    /** Nib's sword: a swan quill. */
     quill({ ctx, inks, build }, [x, y], rng) {
         const tip = [x + 13, y - 40];
         paint(ctx, shape([[x + 4, y - 12], [x + 2, y - 32], tip, [x + 17, y - 24]], rng, { round: true, off: 0.5 }), inks.gold, 1.6);

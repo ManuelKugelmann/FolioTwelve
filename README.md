@@ -10,11 +10,14 @@ A 2.5D RPG kept in the margins of a manuscript. Runs in the browser and installs
 Open it in Chrome on a phone and tap **Install app** (or menu ⋮ → "Add to Home screen"). Release and dev install side by
 side and keep separate chronicles.
 
-![The abbey yard, after the red has come back](docs/yard.png)
+![The court yard of Dol Amroth](docs/yard.png)
 
-While the red ink dried, Brother Anselm drew three little men in the margin of folio twelve. Then the pot of vermilion
-was gone: no red, no feast days, no capitals, no rubrics. At Vespers the abbot scrapes the unfinished pages clean,
-margins first. The three doodles have nine candle-marks to find out who took it.
+Dol Amroth, the library of the Prince. While the red ink dried, Master Ivren drew three little men in the margin of
+folio twelve of the Book of the Swan-ships. Then the pot of vermilion was gone: no red, no capitals, no rubrics, no sails
+at sunset. At Sundown the Keeper of the Books scrapes the unfinished pages clean, margins first. The three doodles have
+nine candle-marks to find out who took it.
+
+The place is borrowed from The Lord of the Rings; the folk, the book and the story are this game's own.
 
 ## What it combines
 
@@ -22,28 +25,28 @@ margins first. The three doodles have nine candle-marks to find out who took it.
 |---|---|
 | **DraGo** | The tech and the way of working: Vite + plain JavaScript (ESM), no framework, three.js, an installable offline PWA, pictures drawn by code, drawn sheets standing in real depth so near things pass far ones, content as data, pure rules with tests. |
 | **Stick-figure comics** | The heroes are doodles and know it: they have stats, they throw dice, and they say so out loud. |
-| **AdventureCraft** | The abbey is a small deterministic world: folk have drives and roles, rules have no agency, knowledge is passed on and goes wrong on the way. Nobody scripts the thief: a seed is run through the morning and whoever was alone with the pot and wanted it enough took it. |
+| **AdventureCraft** | The court is a small deterministic world: folk have drives and roles, rules have no agency, knowledge is passed on and goes wrong on the way. Nobody scripts the thief: a seed is run through the morning and whoever was alone with the pot and wanted it enough took it. |
 | **Manuscripts** | The look: parchment, ink lines, flat colour, woodcut shade, rubrics. The world has no red until the pot is found. |
 
 ## What is in the draft
 
-- **One place in depth**: the abbey yard with scriptorium, chapel, cloister, well, gate and garden. Tap the page to walk,
+- **One place in depth**: the court yard with library, sea-tower, arcade, well, quay and garden. Tap the page to walk,
   folk to talk to them, places to search them.
 - **Three doodles, three approaches** (AdventureCraft's direct / indirect / structured):
   Nib asks straight out (Persuasion), Blot watches from the side and searches (Observation, Search),
   Gloss cross-examines what somebody said: seen, heard from somebody, or made up (Intrigue).
 - **A throw** is two dice plus the skill plus half of two attributes, against what the thing needs.
 - **Capes, cloth and armour**: the doodles have arms and legs with some width and a wardrobe (tab "Dress"): four slots,
-  sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the cellarer
-  and frightens the novice, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
+  sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the butler
+  and puts off the master of the library, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
   `?figures` shows every doodle in every thing.
-- **Bodies in space**: in the yard the doodles are solid figures (parts on joints, woodcut shade, an ink line around each
+- **Bodies in space**: in the yard the doodles and the folk are solid figures (parts on joints, woodcut shade, an ink line around each
   part), as Drago-Go's dragons are; they turn where they walk and look at the eye when they stand. `?figures=solid`.
-- **Five of the folk**, four of them suspects, one of them a goose. They move by the hour, gossip, and garble what they hear.
+- **Five of the folk**, four of them suspects, one of them a swan. They move by the hour, gossip, and garble what they hear.
   The thief has a story ready, and the pot lies where the thief went next.
-- **Nine candle-marks**: three to the hour, from Terce to Vespers. Then the abbot comes and somebody has to be named.
+- **Nine candle-marks**: three to the hour, from Forenoon to Sundown. Then the Keeper of the Books comes and somebody has to be named.
 - **A diary** of what was said, seen and found. The save is the seed and the list of actions; the game is their replay.
-- `?seed=anything` gives the same abbey again.
+- `?seed=anything` gives the same day again.
 
 ## Run it
 
@@ -58,8 +61,8 @@ npm run preview  # serves dist/ on :8090, with the real service worker
 ## Layout
 
 ```
-src/sim/      the rules: world.js (the abbey that runs by itself), check.js (a throw), game.js (act, replay). Pure.
-src/data/     the abbey, the doodles, the yard and every word the game says
+src/sim/      the rules: world.js (the court that runs by itself), check.js (a throw), game.js (act, replay). Pure.
+src/data/     the court, the doodles, the yard and every word the game says
 src/ink/      the pen: parchment, figures, scenery, ground, border. All pictures are drawn by code.
 src/stage/    sheets in real depth (the only file that talks to three.js), and walking as numbers
 src/play/     the open book: the yard as a scene, the text column, the way through a game

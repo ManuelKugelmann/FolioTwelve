@@ -29,27 +29,32 @@ How the first draft read that (Claude's reading, not the owner's word; change it
 - **AdventureCraft** (the owner's `adventurecraft_WIP`, `adventurecraft_HTN_GOAP`, `adventurecraft_SimpleSim` on GitHub):
   a deterministic world of nodes with drives, rules without agency, roles as reactive agency, knowledge that is passed on
   and goes wrong. No scripted story: the culprit comes out of the simulation.
-- **Pentiment-like**: the look of a manuscript, a mystery among the folk of an abbey, time that runs out before every lead
+- **Pentiment-like**: the look of a manuscript, a mystery among the folk of one place, time that runs out before every lead
   is followed.
+- **The place** is Dol Amroth, in the world of The Lord of the Rings (the owner's line of 2027-01-01 above): the Prince's
+  court by the sea, its library, sea-tower, arcade, well, quay and garden; swans, swan-ships, blue and white.
 
 Not in the brief = not decided. Genre details, setting, names, length, combat, fonts, sound, language: all open.
 
 ## Rules
 
-- **Inspiration only.** No characters, names, text, art or fonts from Order of the Stick, Pentiment or any other work.
-  Stick figures and the look of medieval manuscripts belong to nobody; the doodles, the abbey and every line are our own.
+- **The place is borrowed, the rest is our own.** Dol Amroth and its people (a Prince, his court, swan-ships) are the setting
+  by the owner's word. No character of the books or films appears or is named, no line of them is quoted, no design of the
+  films or of any illustrator is copied: the folk, the book, the story and every line are ours. No characters, names, text,
+  art or fonts from Order of the Stick, Pentiment or any other work either; stick figures and the look of medieval
+  manuscripts belong to nobody.
 - **Code is English**: identifiers, file and directory names, comments, docs, commit messages. UI text is English for now.
 - **Pure rules**: everything in `src/sim/` is deterministic: no DOM, no `Math.random`, no `Date.now`. Luck comes from
   `src/random.js`, named by seed, hour, rule and subject. A save is the seed and the list of actions; `replay` is the game.
   The page only sends actions and shows events.
 - **Fail early**: the rules throw on what must not happen; no silent fallbacks.
-- **No scripted events**: what happens in the abbey comes out of drives, roles and rules in `src/data/abbey.js`. A morning
+- **No scripted events**: what happens at the court comes out of drives, roles and rules in `src/data/court.js`. A morning
   without a theft is not patched, the next seed is tried.
 - **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
   choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
-- **Characters are bodies in space** (as Drago-Go's dragons are): parts on joints, flat colour with the shade of a woodcut,
+- **Characters are bodies in space** (as Drago-Go's dragons are), the doodles and the folk alike (the swan is a sheet): parts on joints, flat colour with the shade of a woodcut,
   an ink line around each part. What a figure is made of is a pure description (`src/form/`); `src/stage/figure.js` makes the
   solid thing of it. Scenery stays drawn or painted sheets; a figure takes its turn among them by the spot under its feet.
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
@@ -78,13 +83,13 @@ src/sw.js               the service worker: keeps the whole game on the device
 src/save.js             the chronicle on the device: seed and actions
 src/random.js           luck by name: chance(), pick(), die(), seeded()
 src/style.css           global style and colour tokens
-src/data/abbey.js       hours, places, the pot, folk with drives, roles, difficulties
+src/data/court.js       the court of Dol Amroth: hours, places, the pot, folk with drives, roles, difficulties
 src/data/party.js       the three doodles, their attributes and skills
 src/data/wearables.js   capes, cloth and armour: slots, things with traits, what each doodle has on, what traits do
-src/data/looks.js       how the folk look, the doodles' bodies (BUILDS), sizes of the figure sheets
+src/data/looks.js       the doodles' bodies (BUILDS), the folk's bodies and clothes (FOLK_LOOKS), name tags
 src/data/yard.js        what stands where in the yard, and the eye
 src/data/words.js       every word the game says; events become lines here
-src/sim/world.js        the abbey that runs by itself: tick(), createWorld()
+src/sim/world.js        the court that runs by itself: tick(), createWorld()
 src/sim/check.js        a throw of two dice and a skill, and what the doer's dress does to it
 src/sim/game.js         start(), act(game, action) -> { game, events }, replay()
 src/ink/                pen.js (lines, colours, hatching, limbs with width), parchment.js, folk.js, scenery.js, ground.js, border.js
@@ -107,7 +112,7 @@ tests/                  node --test
 
 ```bash
 npm install
-npm run dev        # http://localhost:8090   (?seed=anything for the same abbey again)
+npm run dev        # http://localhost:8090   (?seed=anything for the same day again)
 npm test
 npm run build      # -> dist/
 npm run preview    # serves dist/ on :8090 (real service worker)

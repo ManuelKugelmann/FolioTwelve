@@ -1,5 +1,6 @@
 // The title page: an illuminated leaf with the three doodles standing on its lower rule.
 import { ORDER } from './data/party.js';
+import { TITLE } from './data/words.js';
 import { drawBorder } from './ink/border.js';
 import { inksOf } from './ink/pen.js';
 import { drawStick } from './ink/stick.js';
@@ -28,10 +29,10 @@ export function showTitle(app, { saved, onOpen }) {
         <section class="title page">
             <canvas class="title-art"></canvas>
             <div class="title-text">
-                <p class="folio">fol. xii</p>
+                <p class="folio">${TITLE.folio}</p>
                 <h1><span class="initial">F</span>olio Twelve</h1>
-                <p class="sub">A chronicle kept in the margins</p>
-                <p class="blurb">The red ink is gone. At Vespers the abbot scrapes the unfinished pages clean, margins first. Three doodles have nine candle-marks to find out who took it.</p>
+                <p class="sub">${TITLE.sub}</p>
+                <p class="blurb">${TITLE.blurb}</p>
                 <div class="title-buttons"></div>
                 <p class="build">Draft ${__VERSION__} · ${__BUILD__}</p>
             </div>
@@ -47,6 +48,6 @@ export function showTitle(app, { saved, onOpen }) {
         one.addEventListener('click', () => { for (const each of buttons.children) each.disabled = true; watch.disconnect(); onOpen(chronicle); });
         buttons.append(one);
     };
-    if (saved) button('Go on with the chronicle', saved);
-    button(saved ? 'Begin a new page' : 'Open the book', null);
+    if (saved) button(TITLE.resume, saved);
+    button(saved ? TITLE.fresh : TITLE.open, null);
 }

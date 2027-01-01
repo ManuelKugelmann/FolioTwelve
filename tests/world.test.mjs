@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOLK, HOURS, MORNING, PLACES, POT } from '../src/data/abbey.js';
+import { FOLK, HOURS, MORNING, PLACES, POT } from '../src/data/court.js';
 import { createWorld, isReal, SUSPECTS, tick } from '../src/sim/world.js';
 
 const SEEDS = Array.from({ length: 60 }, (_, n) => `test-${n}`);
@@ -24,7 +24,7 @@ test('different seeds give different thieves', () => {
     assert.ok(thieves.size >= 3, [...thieves].join(', '));
 });
 
-test('the pot is in one place only: under a habit or hidden somewhere', () => {
+test('the pot is in one place only: under a cloak or hidden somewhere', () => {
     for (const seed of SEEDS) {
         const world = createWorld(seed);
         while (world.hour < HOURS.length - 1) {
@@ -33,7 +33,7 @@ test('the pot is in one place only: under a habit or hidden somewhere', () => {
             if (pot.at) { assert.ok(pot.hidden); assert.notEqual(pot.at, POT.home); assert.ok(PLACES[pot.at]); }
             tick(world);
         }
-        assert.equal(world.pot.heldBy, null, `${seed}: by Vespers the pot lies somewhere`);
+        assert.equal(world.pot.heldBy, null, `${seed}: by Sundown the pot lies somewhere`);
     }
 });
 

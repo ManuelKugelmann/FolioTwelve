@@ -1,15 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOLK } from '../src/data/abbey.js';
-import { BUILDS } from '../src/data/looks.js';
+import { FOLK } from '../src/data/court.js';
+import { BUILDS, FOLK_LOOKS } from '../src/data/looks.js';
 import { PARTY, SKILLS } from '../src/data/party.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
-import { partsOf } from '../src/form/body.js';
+import { formOf, partsOf } from '../src/form/body.js';
 import { jointsOf, poseOf, turnsOf } from '../src/form/pose.js';
 import { WORN } from '../src/form/worn.js';
 import { GARB } from '../src/ink/garb.js';
+import { inksOf } from '../src/ink/pen.js';
 import { dressOf, traitsOf } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
+
+const INKS = inksOf(true);
 
 const bare = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
 const dressed = (who, outfit) => ({ ...OUTFITS, [who]: { ...bare, ...outfit } });
@@ -30,7 +33,7 @@ test('the wardrobe is sound: every thing has a slot, a picture and known traits,
     for (const trait of Object.values(REGARD.speaks)) assert.ok(Object.values(FOLK).every((one) => trait in one.drives));
 });
 
-test('putting something on costs no time, is kept in the chronicle, and can be done at Vespers', () => {
+test('putting something on costs no time, is kept in the chronicle, and can be done at Sundown', () => {
     const game = start('wardrobe'), { game: next, events } = act(game, { type: 'wear', who: 'blot', slot: 'back', item: 'cloak' });
     assert.equal(next.outfits.blot.back, 'cloak');
     assert.equal(game.outfits.blot.back, null);
@@ -50,19 +53,19 @@ test('what cannot be worn is refused loudly', () => {
     assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'head', item: 'cloak' }), /nothing to wear/);
     assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'head', item: 'crown' }), /nothing to wear/);
     assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'tail', item: null }), /Nobody/);
-    assert.throws(() => act(game, { type: 'wear', who: 'anselm', slot: 'head', item: null }), /Nobody/);
+    assert.throws(() => act(game, { type: 'wear', who: 'ivren', slot: 'head', item: null }), /Nobody/);
 });
 
 test('folk judge a doodle by its dress, by their drives', () => {
     assert.deepEqual(traitsOf({ ...bare, head: 'pot', armour: 'mail' }).sort(), ['loud', 'martial']);
     // Anselm lives for knowledge and has no love of force; Odo is the other way round.
-    assert.deepEqual(dressOf('persuasion', dressed('nib', { body: 'gown' }), 'anselm'), { much: 1, liked: 'learned', scorned: null });
-    assert.deepEqual(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'anselm'), { much: -1, liked: null, scorned: 'martial' });
-    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail', body: 'gown' }), 'anselm').much, 0);
-    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'odo').much, 1);
-    assert.equal(dressOf('persuasion', dressed('nib', {}), 'odo').much, 0);
+    assert.deepEqual(dressOf('persuasion', dressed('nib', { body: 'gown' }), 'ivren'), { much: 1, liked: 'learned', scorned: null });
+    assert.deepEqual(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'ivren'), { much: -1, liked: null, scorned: 'martial' });
+    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail', body: 'gown' }), 'ivren').much, 0);
+    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'gwathor').much, 1);
+    assert.equal(dressOf('persuasion', dressed('nib', {}), 'gwathor').much, 0);
     // It is the dress of whoever does the thing: Gloss cross-examines, Nib's mail does not matter then.
-    assert.equal(dressOf('intrigue', { ...dressed('nib', { armour: 'mail' }), gloss: bare }, 'anselm').much, 0);
+    assert.equal(dressOf('intrigue', { ...dressed('nib', { armour: 'mail' }), gloss: bare }, 'ivren').much, 0);
     for (const [skill, { dress }] of Object.entries(SKILLS)) for (const who of Object.keys(FOLK)) {
         const { much } = dressOf(skill, OUTFITS, who);
         assert.ok(much >= -1 && much <= 1);
@@ -71,16 +74,16 @@ test('folk judge a doodle by its dress, by their drives', () => {
 });
 
 test('where a doodle wants to go unseen, soft cloth helps and iron clinks', () => {
-    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak' }), 'goose').much, 1);
-    assert.equal(dressOf('observation', dressed('blot', { armour: 'plate' }), 'goose').much, -1);
-    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak', armour: 'plate' }), 'goose').much, 0);
+    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak' }), 'swan').much, 1);
+    assert.equal(dressOf('observation', dressed('blot', { armour: 'plate' }), 'swan').much, -1);
+    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak', armour: 'plate' }), 'swan').much, 0);
     assert.equal(dressOf('search', dressed('blot', { back: 'cloak' }), null).much, 0);
 });
 
 test('the dress goes into the throw', () => {
-    const plain = act(start('thrown'), { type: 'watch', who: 'hilde' }).events[0];
+    const plain = act(start('thrown'), { type: 'watch', who: 'sirwen' }).events[0];
     const soft = replay('thrown', [{ type: 'wear', who: 'blot', slot: 'head', item: 'hood' }]);
-    const thrown = act(soft, { type: 'watch', who: 'hilde' }).events[0];
+    const thrown = act(soft, { type: 'watch', who: 'sirwen' }).events[0];
     assert.deepEqual(thrown.dice, plain.dice);
     assert.equal(thrown.total, plain.total + 1);
     assert.equal(thrown.dress.liked, 'quiet');
@@ -103,25 +106,42 @@ test('a doodle stands on the ground, whatever its step', () => {
     }
 });
 
+/** Everybody who is a body: the doodles, and the folk of the court but the swan. */
+const BODIES = { ...BUILDS, ...Object.fromEntries(Object.entries(FOLK_LOOKS).filter(([, look]) => look.build).map(([id, look]) => [id, look.build])) };
+
 test('a figure in space is made of sound parts on joints it has, whatever it wears', () => {
     const SHAPES = { ball: ['at', 'r'], limb: ['from', 'to', 'r'], turned: ['at', 'profile'], flat: ['at', 'points', 'thick'] };
     const numbers = (value) => (Array.isArray(value) ? value.every(numbers) : Number.isFinite(value));
-    for (const [id, build] of Object.entries(BUILDS)) {
+    const sound = (id, build, parts) => {
         const joints = jointsOf(build);
         for (const joint of Object.values(joints)) assert.ok(joint.in === null || joints[joint.in], `${id}: every joint sits in one that is there`);
-        const outfits = [OUTFITS[id], bare, ...Object.entries(WEARABLES).map(([key, item]) => ({ ...bare, [item.slot]: key }))];
-        for (const outfit of outfits) for (const part of partsOf(build, outfit)) {
+        for (const part of parts) {
             assert.ok(joints[part.on], `${id}: ${part.on} is a joint`);
             assert.ok(SHAPES[part.shape].every((name) => numbers(part[name])), `${id}: a ${part.shape} on ${part.on} has its measures`);
-            assert.ok(typeof part.ink === 'string');
+            assert.ok(part.ink in INKS, `${id}: ${part.ink} is an ink`);
             if (part.shape === 'turned') assert.ok(part.profile.every(([radius], n) => radius >= 0 && (n === 0 || part.profile[n][1] >= part.profile[n - 1][1])), `${id}: a turned part on ${part.on} goes from below to above`);
         }
+    };
+    for (const [id, build] of Object.entries(BUILDS)) {
+        for (const outfit of [OUTFITS[id], bare, ...Object.entries(WEARABLES).map(([key, item]) => ({ ...bare, [item.slot]: key }))]) sound(id, build, partsOf(build, outfit));
         assert.ok(partsOf(build, OUTFITS[id]).length >= partsOf(build, bare).length);
     }
 });
 
+test('everybody of the court has a look: a body with clothes that can be made, or a sheet, and a name over the head', () => {
+    assert.deepEqual(Object.keys(FOLK_LOOKS).sort(), Object.keys(FOLK).sort());
+    for (const [id, look] of Object.entries(FOLK_LOOKS)) {
+        assert.ok(look.tag && FOLK[id].name.includes(look.tag === 'Swan' ? 'swan' : look.tag), `${id}: the tag is their name`);
+        if (!look.build) { assert.ok(look.sheet && look.tops > 0); continue; }
+        for (const thing of look.garb) assert.ok(WORN[thing.draw], `${id}: a ${thing.draw} can be made`);
+        const parts = formOf(look.build, look.garb), joints = jointsOf(look.build);
+        assert.ok(parts.length > formOf(look.build, []).length);
+        for (const part of parts) assert.ok(joints[part.on] && part.ink in INKS && (part.shape !== 'turned' || part.profile.every(([radius], n) => radius >= 0 && (n === 0 || part.profile[n][1] >= part.profile[n - 1][1]))), `${id}: a sound ${part.shape} on ${part.on}`);
+    }
+});
+
 test('in space a figure stands on straight legs, and its feet reach where the step puts them', () => {
-    for (const [id, build] of Object.entries(BUILDS)) {
+    for (const [id, build] of Object.entries(BODIES)) {
         const still = turnsOf(build, 0);
         assert.equal(still.lift, 0);
         for (const side of ['Far', 'Near']) assert.deepEqual([still.turns[`leg${side}`], still.turns[`shin${side}`]], [[0, 0, 0], [0, 0, 0]]);

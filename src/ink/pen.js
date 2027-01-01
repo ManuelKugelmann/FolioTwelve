@@ -7,7 +7,7 @@ export const INK = '#2a1c12';
 /** The colours on the desk. Without the pot of vermilion there is no red in the world: what would be red stays a tired grey. */
 export const inksOf = (red) => ({
     ink: INK, parchment: '#ead9b2', white: '#f6eed8', skin: '#ecc9a2', stone: '#cdbf9e', shade: '#a99a78', wood: '#946338', dark: '#4c3a2b',
-    blue: '#2f5b8a', green: '#5b8353', leaf: '#7f9f58', ochre: '#cf9f3f', gold: '#d9a441', habit: '#3b3537', grey: '#8f8a83', brown: '#7a5638',
+    blue: '#2f5b8a', green: '#5b8353', leaf: '#7f9f58', ochre: '#cf9f3f', gold: '#d9a441', navy: '#2b3f60', grey: '#8f8a83', brown: '#7a5638',
     steel: '#b4bac0',
     red: red ? '#bf3a22' : '#a39c8c', rose: red ? '#c9707a' : '#b3aa9c'
 });

@@ -1,7 +1,7 @@
-// The abbey as a small world that runs by itself (after AdventureCraft: fundamental state only, rules without agency,
+// The court as a small world that runs by itself (after AdventureCraft: fundamental state only, rules without agency,
 // roles as reactive agency, knowledge as things that are passed on and go wrong on the way). Pure: no DOM, no clock,
 // no Math.random; the same seed gives the same morning. Nothing here knows who the thief "should" be.
-import { FOLK, GOSSIP, HOURS, MORNING, PLACES, POT, ROLES } from '../data/abbey.js';
+import { FOLK, GOSSIP, HOURS, MORNING, PLACES, POT, ROLES } from '../data/court.js';
 import { chance, pick } from '../random.js';
 
 const IDS = Object.keys(FOLK), SPEAKERS = IDS.filter((id) => FOLK[id].speaks);
@@ -24,7 +24,7 @@ function goes(world, id, hour) {
     return pick(rule.go, world.seed, hour, 'goes', id);
 }
 
-/** Rule: who carries the pot out of the scriptorium puts it down, out of sight, in the first place they come to. */
+/** Rule: who carries the pot out of the library puts it down, out of sight, in the first place they come to. */
 function stash(world, hour) {
     const { pot, where } = world;
     if (!pot.heldBy || where[pot.heldBy] === POT.home) return;
@@ -82,7 +82,7 @@ function gossip(world, hour) {
 /** One hour passes. -> who went where: [{ who, from, to }] */
 export function tick(world) {
     const hour = world.hour + 1, before = world.where;
-    if (hour >= HOURS.length) throw new Error('The day has no hour after Vespers.');
+    if (hour >= HOURS.length) throw new Error('The day has no hour after Sundown.');
     world.hour = hour;
     world.where = Object.fromEntries(IDS.map((id) => [id, goes(world, id, hour)]));
     world.log.push(world.where);
@@ -100,14 +100,14 @@ function morning(seed) {
     return world;
 }
 
-/** The abbey at the end of the morning, with the red ink gone. A morning in which nobody took it is no story: the next
+/** The court at the end of the morning, with the red ink gone. A morning in which nobody took it is no story: the next
  *  one is tried (AdventureCraft: tune the start until the world has the property that is wanted, then let it run). */
 export function createWorld(seed) {
     for (let n = 0; n < 500; n++) {
         const world = morning(`${seed}/${n}`);
         if (world.theft) return world;
     }
-    throw new Error(`No morning of seed ${seed} loses its red ink: the roles or drives in data/abbey.js no longer allow a theft.`);
+    throw new Error(`No morning of seed ${seed} loses its red ink: the roles or drives in data/court.js no longer allow a theft.`);
 }
 
 /** What the owner has to say about his pot: when he last saw it, and when he found it gone (null: he has not looked yet). */

@@ -1,6 +1,6 @@
 // The open book: the miniature of the yard above (or beside), the text column below, and the way through a game: walk,
 // talk, search, accuse. It only sends actions to the rules (src/sim/game.js) and shows what comes back.
-import { HOURS } from '../data/abbey.js';
+import { HOURS } from '../data/court.js';
 import { ACCUSE, CHOICES, DIARY, diaryLine, greeting, HINT, INTRO, linesOf, opener, placeLine, RESUMED, suspectChoice, walksOff } from '../data/words.js';
 import { inksOf } from '../ink/pen.js';
 import { clear, store } from '../save.js';
@@ -13,7 +13,7 @@ import { createYard } from './yard.js';
 /** seed, actions: the chronicle so far; onClose(): the book is shut. */
 export function openPlay(app, { seed, actions, onClose }) {
     let game = replay(seed, actions), busy = true;
-    /** busy: the doodles are in the middle of something; taps on the page wait, and so does the abbot. */
+    /** busy: the doodles are in the middle of something; taps on the page wait, and so does the Keeper. */
     const occupy = (now) => { busy = now; panel.free(!now); };
     const done = [...actions], hasRed = () => Boolean(game.found || game.over?.right);
     app.innerHTML = '<section class="play"><div class="miniature"><canvas class="stage"></canvas></div><aside class="panel page"></aside></section>';
@@ -59,7 +59,7 @@ export function openPlay(app, { seed, actions, onClose }) {
         }
     }
 
-    /** forced: it is Vespers, there is no "not yet". -> true when the chronicle is closed */
+    /** forced: it is Sundown, there is no "not yet". -> true when the chronicle is closed */
     async function accuse(forced) {
         const who = await panel.choose([...SUSPECTS.map(suspectChoice), ...(forced ? [] : [CHOICES.notYet])]);
         if (who === 'leave') return false;
@@ -71,7 +71,7 @@ export function openPlay(app, { seed, actions, onClose }) {
         return true;
     }
 
-    /** After anything: at Vespers the abbot comes; otherwise the page waits for a finger. */
+    /** After anything: at Sundown the Keeper comes; otherwise the page waits for a finger. */
     async function settle() {
         if (marksLeft(game) === 0 && await accuse(true)) return;
         occupy(false);

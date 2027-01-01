@@ -24,6 +24,21 @@ const HELD = {
         { shape: 'limb', from: [-2, 0, 0], to: [3, 0, 0], r: [5.4, 5.4], ink: 'blue' },
         { shape: 'ball', at: [8, 0, 0], r: [5.6, 5.6, 5], ink: 'white' },
         { shape: 'limb', from: [11, -0.8, 0], to: [25, -1.4, 0], r: [2.6, 2], ink: 'white' }
+    ],
+    /** A length of dyed cloth, over the hand. */
+    cloth: () => [{ shape: 'flat', at: [0, 0, 0], points: [[-5, 3], [6, 3.5], [9, -27], [2.5, -22], [-6, -30]], thick: 1.8, ink: 'red' }],
+    /** A ring of keys, hanging from the hand. */
+    keys: () => [
+        { shape: 'limb', from: [0, -2, 0], to: [0, -8, 0], r: [0.8, 0.8], ink: 'gold', bare: true },
+        { shape: 'ball', at: [0, -12, 0], r: [4.2, 4.2, 1.3], ink: 'gold' },
+        { shape: 'limb', from: [-1, -15, 0], to: [-4, -27, 0], r: [1.2, 1.6], ink: 'gold' },
+        { shape: 'limb', from: [1, -15, 0], to: [4.5, -25, 0], r: [1.2, 1.6], ink: 'gold' }
+    ],
+    /** A lance for a boy, with its pennon. */
+    pennon: () => [
+        { shape: 'limb', from: [0, -72, 0], to: [0, 62, 0], r: [1.5, 1.2], ink: 'wood' },
+        { shape: 'flat', at: [0, 0, 0], points: [[1, 60], [1, 44], [27, 52]], thick: 1.2, ink: 'white' },
+        { shape: 'ball', at: [0, 64, 0], r: [1.6, 3.4, 1.6], ink: 'steel' }
     ]
 };
 
@@ -35,7 +50,7 @@ export function girthOf(build) {
 }
 
 function bare(build) {
-    const { limb, arm, leg, skin, shoe } = build, high = build.hip - build.neck, [, , headWide, headHigh] = build.head, parts = [];
+    const { limb, arm, leg, skin, shoe } = build, hose = build.hose ?? skin, high = build.hip - build.neck, [, , headWide, headHigh] = build.head, parts = [];
     if (build.blob) {
         parts.push({ on: 'body', shape: 'ball', at: [0, high / 2, 0], r: [build.chest + 1, high / 2 + 4.5, build.chest + 1], ink: skin });
         for (const [x, y, z, r] of [[-23, 32, 6, 2.6], [25, -2, -5, 1.9], [-17, -16, 8, 1.6], [13, 69, -4, 2.1], [-11, 66, 7, 1.3]]) parts.push({ on: 'body', shape: 'ball', at: [x, y, z], r: [r, r, r], ink: skin, bare: true });
@@ -46,8 +61,8 @@ function bare(build) {
         parts.push(
             { on: `arm${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.44, limb * 0.42], ink: skin },
             { on: `fore${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.42, limb * 0.36], ink: skin },
-            { on: `leg${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2, 0], r: [limb * 0.55, limb * 0.5], ink: skin },
-            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: skin },
+            { on: `leg${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2, 0], r: [limb * 0.55, limb * 0.5], ink: hose },
+            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: hose },
             { on: `shin${side}`, shape: 'ball', at: [3, -leg / 2 + 2.5, 0], r: [6.2, 2.5, 3.3], ink: shoe });
         if (held) parts.push(...HELD[held.item]().map((part) => ({ on: `hand${side}`, ...part })));
         if (held?.item !== 'manicule') parts.push({ on: `hand${side}`, shape: 'ball', at: [0, 0, 0], r: [limb * 0.62, limb * 0.62, limb * 0.62], ink: skin });
@@ -55,8 +70,8 @@ function bare(build) {
     return parts;
 }
 
-/** outfit: { slot: a thing or null } -> the parts of the figure, the body first, then what it has on, from the skin outwards. */
-export function partsOf(build, outfit) {
-    const worn = [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean);
-    return [...bare(build), ...worn.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
-}
+/** things: what it has on, from the skin outwards -> the parts of the figure, the body first. */
+export const formOf = (build, things) => [...bare(build), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
+
+/** The same for a doodle and its wardrobe. outfit: { slot: a thing of data/wearables.js or null } */
+export const partsOf = (build, outfit) => formOf(build, [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean));

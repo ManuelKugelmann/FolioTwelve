@@ -1,5 +1,5 @@
 // A throw: two dice and what a doodle is good at against what the thing needs, and what its dress does to that. Pure.
-import { FOLK } from '../data/abbey.js';
+import { FOLK } from '../data/court.js';
 import { PARTY, SKILLS } from '../data/party.js';
 import { REGARD, STEALTH, WEARABLES } from '../data/wearables.js';
 import { die } from '../random.js';

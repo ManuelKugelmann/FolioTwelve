@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOLK, MARKS, MARKS_PER_HOUR, MORNING, PLACES } from '../src/data/abbey.js';
+import { FOLK, MARKS, MARKS_PER_HOUR, MORNING, PLACES } from '../src/data/court.js';
 import { bonusOf, roll } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
 import { SUSPECTS } from '../src/sim/world.js';
@@ -37,21 +37,21 @@ test('a game is its seed and its actions', () => {
 
 test('act leaves the game it was given alone', () => {
     const game = start('untouched'), copy = structuredClone(game);
-    act(game, { type: 'ask', who: 'hilde' });
+    act(game, { type: 'ask', who: 'sirwen' });
     assert.deepEqual(game, copy);
 });
 
-test('every action costs a mark, every third mark an hour, and then it is Vespers', () => {
+test('every action costs a mark, every third mark an hour, and then it is Sundown', () => {
     let game = start('marks');
     for (let n = 0; n < MARKS; n++) {
         const { game: next, events } = act(game, everything[n]);
         assert.equal(marksLeft(next), MARKS - n - 1);
         assert.equal(events.some((event) => event.type === 'hour'), (n + 1) % MARKS_PER_HOUR === 0);
-        assert.equal(events.some((event) => event.type === 'vespers'), n === MARKS - 1);
+        assert.equal(events.some((event) => event.type === 'sundown'), n === MARKS - 1);
         game = next;
     }
     assert.equal(game.world.hour, MORNING - 1 + MARKS / MARKS_PER_HOUR);
-    assert.throws(() => act(game, { type: 'watch', who: 'odo' }), /Vespers/);
+    assert.throws(() => act(game, { type: 'watch', who: 'gwathor' }), /Sundown/);
 });
 
 test('an accusation ends the game, rightly or wrongly', () => {
@@ -59,13 +59,13 @@ test('an accusation ends the game, rightly or wrongly', () => {
     const right = act(game, { type: 'accuse', who: thief }).game, wrong = act(game, { type: 'accuse', who: other }).game;
     assert.deepEqual(right.over, { accused: thief, thief, right: true });
     assert.equal(wrong.over.right, false);
-    assert.throws(() => act(right, { type: 'ask', who: 'hilde' }), /closed/);
-    assert.throws(() => act(game, { type: 'accuse', who: 'anselm' }), /accused/);
+    assert.throws(() => act(right, { type: 'ask', who: 'sirwen' }), /closed/);
+    assert.throws(() => act(game, { type: 'accuse', who: 'ivren' }), /accused/);
 });
 
 test('the page cannot send nonsense', () => {
     const game = start('nonsense');
-    assert.throws(() => act(game, { type: 'dance', who: 'odo' }), /Unknown action/);
+    assert.throws(() => act(game, { type: 'dance', who: 'gwathor' }), /Unknown action/);
     assert.throws(() => act(game, { type: 'ask', who: 'nobody' }));
     assert.throws(() => act(game, { type: 'search', where: 'moon' }));
 });

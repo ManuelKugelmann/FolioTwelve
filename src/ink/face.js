@@ -19,6 +19,28 @@ const FACES = {
         ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.09 * by;
         for (const x of [-0.31, 0.31]) ctx.stroke(disc(x * by, -0.1 * by, 0.27 * by));
         stroke(ctx, [[-0.05 * by, -0.12 * by], [0.05 * by, -0.12 * by]], 0.08 * by);
+    },
+    /** Somebody of the court, as in a miniature: small eyes under brows, a nose, a mouth, a little colour in the cheeks. */
+    folk(ctx, inks, by) {
+        ctx.save(); ctx.globalAlpha = 0.6;
+        for (const x of [-0.52, 0.52]) paint(ctx, disc(x * by, 0.22 * by, 0.2 * by), inks.rose, 0);
+        ctx.restore();
+        for (const x of [-0.3, 0.3]) { paint(ctx, disc(x * by, -0.1 * by, 0.085 * by), inks.ink, 0); stroke(ctx, [[(x - 0.14) * by, -0.27 * by], [(x + 0.14) * by, -0.29 * by]], 0.06 * by); }
+        stroke(ctx, [[0.02 * by, -0.08 * by], [0.1 * by, 0.2 * by], [-0.04 * by, 0.22 * by]], 0.06 * by);
+        stroke(ctx, [[-0.17 * by, 0.48 * by], [0.17 * by, 0.46 * by]], 0.08 * by);
+    },
+    /** The same with a white beard. */
+    elder(ctx, inks, by) {
+        const beard = new Path2D();
+        beard.moveTo(-0.62 * by, 0.2 * by);
+        beard.quadraticCurveTo(-0.3 * by, 0.42 * by, 0, 0.34 * by);
+        beard.quadraticCurveTo(0.3 * by, 0.42 * by, 0.62 * by, 0.2 * by);
+        beard.quadraticCurveTo(0.6 * by, 1.05 * by, 0, 1.3 * by);
+        beard.quadraticCurveTo(-0.6 * by, 1.05 * by, -0.62 * by, 0.2 * by);
+        FACES.folk(ctx, inks, by);
+        paint(ctx, beard, inks.white, 0.07 * by);
+        stroke(ctx, [[-0.15 * by, 0.56 * by], [0.15 * by, 0.55 * by]], 0.07 * by);
+        for (const x of [-0.25, 0, 0.25]) stroke(ctx, [[x * by, 0.75 * by], [x * 0.8 * by, 1.02 * by]], 0.04 * by);
     }
 };
 

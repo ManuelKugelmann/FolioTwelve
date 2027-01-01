@@ -1,6 +1,6 @@
 // The text column of the page: the hour and the candle-marks, the lines as they are written, and what can be done next.
 // Its sizes are fixed: nothing moves because a text or a number changed.
-import { MARKS } from '../data/abbey.js';
+import { MARKS } from '../data/court.js';
 import { PARTY, SKILLS } from '../data/party.js';
 
 const LETTER_MS = 22, LETTERS = 2, REST_MS = 420, KEPT = 8;
@@ -72,7 +72,7 @@ export function createPanel(node, { onTab }) {
                 }));
             });
         },
-        /** May the doodles change clothes or go to the abbot right now? Not in the middle of something else. */
+        /** May the doodles change clothes or go to the Keeper right now? Not in the middle of something else. */
         free(now) { for (const tab of node.querySelectorAll('[data-tab="accuse"], [data-tab="dress"]')) tab.disabled = !now; },
         /** hour: its name; left: candle-marks still to burn */
         status({ hour, left }) {

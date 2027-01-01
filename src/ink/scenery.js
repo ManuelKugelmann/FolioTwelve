@@ -1,4 +1,4 @@
-// The abbey yard, piece by piece: houses, well, garden, trees and the far hills, each on its own sheet that stands in the
+// The court yard, piece by piece: houses, well, garden, trees and the far hills, each on its own sheet that stands in the
 // scene. After woodcuts and miniatures: ink lines, flat colour, shade as strokes. Every piece gets (ctx, wide, high, inks, rng)
 // in pixels and is drawn in shares of a hundred of its sheet.
 import { arch, disc, hatch, paint, shape, stones, stroke, tiles } from './pen.js';
@@ -24,7 +24,7 @@ function roof(ctx, path, [left, top, right, bottom], { x, y, u }, inks, size = 4
 }
 
 export const SCENERY = {
-    scriptorium(ctx, wide, high, inks, rng) {
+    library(ctx, wide, high, inks, rng) {
         const s = sheet(wide, high, rng), { x, y, u, box } = s;
         wall(ctx, box(7, 40, 93, 100), [7, 40, 93, 100], s, inks, rng);
         roof(ctx, shape([[x(2), y(42)], [x(16), y(9)], [x(84), y(9)], [x(98), y(42)]], rng, { off: u * 0.4 }), [2, 9, 98, 42], s, inks);
@@ -43,12 +43,11 @@ export const SCENERY = {
         ctx.restore();
         stroke(ctx, [[x(45), y(83.5)], [x(85), y(83.5)]], u * 1.1);
     },
-    chapel(ctx, wide, high, inks, rng) {
+    tower(ctx, wide, high, inks, rng) {
         const s = sheet(wide, high, rng), { x, y, u, box } = s;
         wall(ctx, box(33, 22, 67, 62), [33, 22, 67, 62], s, inks, rng, 9);
         roof(ctx, shape([[x(28), y(24)], [x(50), y(5)], [x(72), y(24)]], rng, { off: u * 0.4 }), [28, 5, 72, 24], s, inks, 6);
         stroke(ctx, [[x(50), y(0.8)], [x(50), y(6)]], u * 1.1);
-        stroke(ctx, [[x(46.5), y(2.6)], [x(53.5), y(2.6)]], u * 1.1);
         paint(ctx, arch(x(45), y(31), x(10), y(12)), inks.dark, u * 0.7);
         wall(ctx, shape([[x(8), y(58)], [x(50), y(40)], [x(92), y(58)], [x(92), y(100)], [x(8), y(100)]], rng, { off: u * 0.5 }), [8, 40, 92, 100], s, inks, rng, 9);
         for (const [from, to] of [[[x(4), y(60)], [x(50), y(39)]], [[x(96), y(60)], [x(50), y(39)]]]) { stroke(ctx, [from, to], u * 3.4); stroke(ctx, [from, to], u * 2, inks.red); }
@@ -59,7 +58,7 @@ export const SCENERY = {
         for (let n = 0; n < 6; n++) paint(ctx, disc(x(50) + Math.cos(n * 1.047) * u * 4, y(61) + Math.sin(n * 1.047) * u * 4, u * 1.7), inks.red, u * 0.3);
         paint(ctx, disc(x(50), y(61), u * 1.6), inks.gold, u * 0.3);
     },
-    cloister(ctx, wide, high, inks, rng) {
+    arcade(ctx, wide, high, inks, rng) {
         const s = sheet(wide, high, rng), { x, y, u, box } = s;
         wall(ctx, box(2, 30, 98, 100), [2, 30, 98, 100], s, inks, rng, 4);
         roof(ctx, shape([[x(0), y(32)], [x(4), y(5)], [x(96), y(5)], [x(100), y(32)]], rng, { off: u * 0.3 }), [0, 5, 100, 32], s, inks, 2.6);
@@ -75,7 +74,7 @@ export const SCENERY = {
             paint(ctx, box(at - 0.8, 52, at + 3.2, 57, 0.1), inks.stone, u * 0.4);
         }
     },
-    gate(ctx, wide, high, inks, rng) {
+    quay(ctx, wide, high, inks, rng) {
         const s = sheet(wide, high, rng), { x, y, u, box } = s;
         for (let n = 0; n < 4; n++) paint(ctx, box(12 + n * 20.7, 10, 26 + n * 20.7, 22, 0.3), inks.stone, u * 1);
         wall(ctx, box(12, 20, 88, 100), [12, 20, 88, 100], s, inks, rng, 10);

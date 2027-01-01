@@ -7,7 +7,7 @@ import { watchUpdates } from './update.js';
 const app = document.querySelector('#app');
 document.documentElement.style.setProperty('--skin', skinUrl());
 
-/** A new chronicle: ?seed=… gives the same abbey again, for testing; otherwise the clock names it. */
+/** A new chronicle: ?seed=… gives the same court again, for testing; otherwise the clock names it. */
 const newSeed = () => new URLSearchParams(location.search).get('seed') ?? Date.now().toString(36);
 
 function title() {

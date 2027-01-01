@@ -1,6 +1,6 @@
 // The game as a reducer: act(game, action) -> { game, events }. Pure and deterministic, so a save is nothing but the
 // seed and the list of actions, and replay(seed, actions) is the game again. The page only shows events and sends actions.
-import { DIFFICULTY, FOLK, MARKS, MARKS_PER_HOUR, PLACES } from '../data/abbey.js';
+import { DIFFICULTY, FOLK, MARKS, MARKS_PER_HOUR, PLACES } from '../data/court.js';
 import { PARTY } from '../data/party.js';
 import { OUTFITS, SLOTS, WEARABLES } from '../data/wearables.js';
 import { dressOf, roll } from './check.js';
@@ -10,10 +10,10 @@ export const start = (seed) => ({ seed, world: createWorld(seed), marks: 0, diar
 
 export const marksLeft = (game) => MARKS - game.marks;
 
-/** What somebody says next, when they say something: their own story first, then what touches the scriptorium, first-hand before hearsay. */
+/** What somebody says next, when they say something: their own story first, then what touches the library, first-hand before hearsay. */
 function nextWord(game, who) {
     const { world } = game, said = game.told[who] ?? [];
-    const rank = (item) => (item.lie || item.kind === 'full' ? 0 : item.kind === 'entered' || item.where === 'scriptorium' ? 1 : 3) + (item.via.length ? 1 : 0);
+    const rank = (item) => (item.lie || item.kind === 'full' ? 0 : item.kind === 'entered' || item.where === 'library' ? 1 : 3) + (item.via.length ? 1 : 0);
     const all = who === ownersWord(world).by ? [ownersWord(world), ...world.knows[who]] : world.knows[who];
     return all.filter((item) => !said.includes(keyOf(item))).sort((a, b) => rank(a) - rank(b) || b.hour - a.hour)[0] ?? null;
 }
@@ -21,7 +21,7 @@ function nextWord(game, who) {
 const ACTS = {
     /** Nib asks straight out: one thing they know, if they care to tell. */
     ask(game, { who }, events) {
-        if (!FOLK[who].speaks) { events.push({ type: 'honk', who }); return; }
+        if (!FOLK[who].speaks) { events.push({ type: 'hiss', who }); return; }
         const thrown = roll('persuasion', DIFFICULTY.ask + FOLK[who].guard + (game.wary[who] ?? 0), dressOf('persuasion', game.outfits, who), game.seed, 'throw', game.marks);
         events.push(thrown);
         if (!thrown.ok) { game.wary[who] = (game.wary[who] ?? 0) + 1; events.push({ type: 'silent', who }); return; }
@@ -31,7 +31,7 @@ const ACTS = {
         game.diary.push({ kind: 'said', speaker: who, item, verdict: null, from: null });
         events.push({ type: 'statement', who, entry: game.diary.length - 1 });
     },
-    /** Blot watches from the side: hands, and what is under the habit. */
+    /** Blot watches from the side: hands, and what is under the cloak. */
     watch(game, { who }, events) {
         const thrown = roll('observation', DIFFICULTY.watch, dressOf('observation', game.outfits, who), game.seed, 'throw', game.marks), { world } = game;
         events.push(thrown);
@@ -42,7 +42,7 @@ const ACTS = {
     },
     /** Gloss goes through what somebody said: seen with their own eyes, heard from somebody, or made up. */
     cross(game, { who }, events) {
-        if (!FOLK[who].speaks) { events.push({ type: 'honk', who }); return; }
+        if (!FOLK[who].speaks) { events.push({ type: 'hiss', who }); return; }
         const open = game.diary.map((entry, index) => [entry, index]).filter(([entry]) => entry.kind === 'said' && entry.speaker === who && !entry.verdict);
         if (!open.length) { events.push({ type: 'unasked', who }); return; }
         const thrown = roll('intrigue', DIFFICULTY.cross + FOLK[who].deceit, dressOf('intrigue', game.outfits, who), game.seed, 'throw', game.marks);
@@ -82,11 +82,11 @@ export function act(before, action) {
     }
     if (!ACTS[action.type]) throw new Error(`Unknown action: ${action.type}`);
     if (action.type === 'search' ? !PLACES[action.where] : !FOLK[action.who]) throw new Error(`Action ${action.type} has nobody and nowhere to go to.`);
-    if (marksLeft(game) <= 0) throw new Error('It is Vespers: only an accusation is left.');
+    if (marksLeft(game) <= 0) throw new Error('It is Sundown: only an accusation is left.');
     ACTS[action.type](game, action, events);
     game.marks++;
     if (game.marks % MARKS_PER_HOUR === 0) events.push({ type: 'hour', hour: game.world.hour + 1, moves: tick(game.world) });
-    if (marksLeft(game) === 0) events.push({ type: 'vespers' });
+    if (marksLeft(game) === 0) events.push({ type: 'sundown' });
     return { game, events };
 }
 

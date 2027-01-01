@@ -19,3 +19,6 @@ There are no image, font or sound files in the repository. Fonts are those of th
 Ways of working and the idea of drawn sheets in real depth come from the owner's own DraGo. The simulation follows the
 owner's own AdventureCraft specification. Stick-figure comics and the manuscript mysteries of recent games are an
 inspiration for tone and look; no character, name, text, picture or font of any of them is in this game.
+
+The place, Dol Amroth, is from J. R. R. Tolkien's The Lord of the Rings. No character, text or picture of the books or
+of any film of them is in this game; this is a fan work without any tie to the rights holders.
