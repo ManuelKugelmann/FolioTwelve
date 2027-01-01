@@ -2,6 +2,14 @@
 
 A 2.5D RPG kept in the margins of a manuscript. Runs in the browser and installs as an app (PWA). **Draft.**
 
+| | Link | Branch |
+|---|---|---|
+| **Release** | https://manuelkugelmann.github.io/FolioTwelve/ | `main` |
+| **Dev** | https://manuelkugelmann.github.io/FolioTwelve/dev/ | `dev` |
+
+Open it in Chrome on a phone and tap **Install app** (or menu ⋮ → "Add to Home screen"). Release and dev install side by
+side and keep separate chronicles.
+
 ![The abbey yard, after the red has come back](docs/yard.png)
 
 While the red ink dried, Brother Anselm drew three little men in the margin of folio twelve. Then the pot of vermilion

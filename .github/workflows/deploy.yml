@@ -1,9 +1,11 @@
 name: Test, build, deploy
 
-# Every push is tested and built. While the repository is public the build is also published to GitHub Pages:
+# Every push is tested, built and published to GitHub Pages:
 #   main           -> https://<owner>.github.io/<repo>/            (release)
+#   dev            -> https://<owner>.github.io/<repo>/dev/        (dev)
 #   <other branch> -> https://<owner>.github.io/<repo>/<slug>/     (preview)
 # keep_files: true => a push only writes its own subfolder; other branches stay.
+# Branch deletes are cleaned up by cleanup.yml.
 
 on:
   push:
@@ -57,7 +59,21 @@ jobs:
         run: npm run build -- --base="${{ steps.vars.outputs.base }}"
 
       - name: Publish subfolder to gh-pages
-        if: ${{ !github.event.repository.private }}
+        id: publish
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: ${{ steps.vars.outputs.dest }}
+          keep_files: true
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          commit_message: 'deploy ${{ github.ref_name }} -> ${{ steps.vars.outputs.dest || ''<root>'' }} (${{ github.sha }})'
+
+      # Two branches may publish at the same time: the one that came second tries once more.
+      - name: Publish again if another branch pushed first
+        if: steps.publish.outcome == 'failure'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

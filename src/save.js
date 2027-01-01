@@ -1,7 +1,8 @@
 // The chronicle on the device: nothing but the seed and the list of what the doodles did (the game is their replay).
 import { replay } from './sim/game.js';
 
-const KEY = 'folioTwelve.save';
+// Release and previews of other branches share one origin: each keeps its own chronicle, named by the folder it is served from.
+const KEY = `folioTwelve.save:${location.pathname.replace(/[^/]*$/, '')}`;
 
 export function clear() {
     try { localStorage.removeItem(KEY); } catch { /* no store, nothing to clear */ }

@@ -10,6 +10,13 @@ Owner, 2027-01-01, verbatim:
 > create a new subfolder and github project for an 2.5d rpg. it will combine DraGO tech and look with order of the stick
 > and adventturecraft. pentimentlike. do a draft pwa
 
+Owner, 2027-01-01, after the first draft, verbatim:
+
+> Public repo, default releas and dev link. Refined OTS with arms and legs that have some width.. Capes, cloth. Armour,
+> changeable wearables.
+
+> Pentiment level of refinement. May use comfyui flux2 klein etc.
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -89,10 +96,15 @@ npm run preview    # serves dist/ on :8090 (real service worker)
 
 ## Branches and deploy
 
-- `.github/workflows/deploy.yml` tests and builds every push. It publishes to GitHub Pages only while the repository is
-  public: `main` to `/<repo>/`, any other branch to `/<repo>/<branch>/`.
-- The service worker has no navigation fallback on purpose (a release worker would otherwise answer a branch preview).
-  Keep manifest paths relative.
+- Release: https://manuelkugelmann.github.io/FolioTwelve/ (`main`)
+- Dev: https://manuelkugelmann.github.io/FolioTwelve/dev/ (`dev`)
+- Any other branch: `https://manuelkugelmann.github.io/FolioTwelve/<branch-slug>/`
+- Work happens on `dev` or on a branch off `dev`. **Never push to `main`**: a merge to `main` is a release, and only the
+  owner decides that.
+- Every push is tested, built and published (`.github/workflows/deploy.yml`); a red test blocks the deploy.
+- Release and dev share one origin. The service worker has no navigation fallback on purpose (the release worker would
+  otherwise answer `/dev/`), the save is named by the folder the game is served from (`src/save.js`), and manifest paths
+  stay relative.
 
 ## Environment traps (Windows)
 
