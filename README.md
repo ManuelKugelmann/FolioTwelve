@@ -54,7 +54,8 @@ tests/        node --test
 
 ## Not decided, not done
 
-Fonts are whatever the device has (a serif hand for the folk, a comic hand for the doodles). No sound. One scene, one
+The balance is untuned: watching the right suspect early catches a thief who still carries the pot, and makes gossip and
+cross-examination skippable in many games. Fonts are whatever the device has (a serif hand for the folk, a comic hand for the doodles). No sound. One scene, one
 mystery. The name is a working title. Pictures are code-drawn throughout; painted sheets can take their place one by one.
 
 Where the pictures and libraries come from: [`CREDITS.md`](CREDITS.md).

@@ -51,7 +51,7 @@ export const FOLK = {
         drives: { survival: 5, luxury: 3, dominance: 4, belonging: 1, knowledge: 0, lawful: 2, moral: 2 }
     },
     piet: {
-        name: 'Piet the novice', role: 'novice', speaks: true, suspect: true, guard: 0, deceit: 0,
+        name: 'Piet the novice', role: 'novice', speaks: true, suspect: true, guard: 0, deceit: 0, stained: true,
         drives: { survival: 2, luxury: 1, dominance: 0, belonging: 2, knowledge: 5, lawful: 2, moral: 4 }
     },
     goose: {

@@ -72,7 +72,6 @@ export function openPlay(app, { seed, actions, onClose }) {
     /** After anything: at Vespers the abbot comes; otherwise the page waits for a finger. */
     async function settle() {
         if (marksLeft(game) === 0 && await accuse(true)) return;
-        await panel.say([HINT]);
         occupy(false);
     }
 
@@ -113,7 +112,7 @@ export function openPlay(app, { seed, actions, onClose }) {
     show();
     occupy(true);
     (async () => {
-        await panel.say(done.length ? [RESUMED] : INTRO);
+        await panel.say([...(done.length ? [RESUMED] : INTRO), HINT]);
         await settle();
     })();
 }

@@ -34,7 +34,8 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Fail early**: the rules throw on what must not happen; no silent fallbacks.
 - **No scripted events**: what happens in the abbey comes out of drives, roles and rules in `src/data/abbey.js`. A morning
   without a theft is not patched, the next seed is tried.
-- **Content as data** in `src/data/`, not as special cases in code. Every word the player reads is in `src/data/words.js`.
+- **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
+  choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/stage.js` is the only file that talks to three.js.
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn

@@ -73,7 +73,7 @@ const NOTHING = { scriptorium: 'a dry ring on the desk', chapel: 'candle stubs',
 /** What somebody knows, as they say it. Seen, heard or made up: it sounds the same, that is what Gloss is for. */
 export function sentence({ kind, who, where, hour, gone }) {
     if (kind === 'full') return `The pot was brim-full when I left my desk at ${HOURS[hour]}. ${gone === null ? 'Gone? Nonsense. Nobody steals a colour.' : `When I sat down again at ${HOURS[gone]}: gone.`}`;
-    if (kind === 'entered') return `${cap(name(who))} went into the scriptorium at ${HOURS[hour]}. Alone.`;
+    if (kind === 'entered') return `${cap(name(who))} went into the scriptorium at ${HOURS[hour]}.`;
     return `${cap(name(who))} was ${PLACES[where].at} at ${HOURS[hour]}.`;
 }
 
@@ -84,9 +84,12 @@ const VERDICTS = {
     invented: ({ speaker }) => `still wet. ${cap(name(speaker))} made that up.`
 };
 
+/** Red hands that come with the trade (stained in data/abbey.js): why they prove nothing. */
+const TRADES = { hilde: 'Then again: a dyer. Madder root. It proves nothing, and she knows it.', piet: 'Then again: he grinds the pigments. It proves nothing, and he has not noticed.' };
+
 function seenText({ who, stained, carrying }) {
     const hands = who === 'goose' ? (stained ? 'There is red on its beak. It looks pleased.' : 'Its beak is the colour beaks are.')
-        : stained ? `${cap(name(who))}'s hands are red to the wrist.${FOLK[who].stained ? ' Then again: a dyer. Madder root. It proves nothing, and she knows it.' : ''}` : 'Clean hands. Not suspiciously clean. Just clean.';
+        : stained ? `${cap(name(who))}'s hands are red to the wrist.${FOLK[who].stained ? ` ${TRADES[who]}` : ''}` : 'Clean hands. Not suspiciously clean. Just clean.';
     return carrying ? `${hands} And there is something pot-shaped under the ${who === 'goose' ? 'wing' : 'cloak'}. It sloshes.` : hands;
 }
 
