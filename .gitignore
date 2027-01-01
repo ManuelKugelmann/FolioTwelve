@@ -1,0 +1,22 @@
+# Dependencies / build output
+node_modules/
+dist/
+dev-dist/
+
+# Local settings / OS / editor
+.claude/settings.local.json
+.env
+.env.*
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.log
+
+# Generated icons (npm run icons)
+public/pwa-*.png
+public/maskable-*.png
+
+# Local reference material and review pictures: never committed
+/References/
+/devlog/

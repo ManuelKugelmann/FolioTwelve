@@ -1,0 +1,60 @@
+# Folio Twelve
+
+A 2.5D RPG kept in the margins of a manuscript. Runs in the browser and installs as an app (PWA). **Draft.**
+
+![The abbey yard, after the red has come back](docs/yard.png)
+
+While the red ink dried, Brother Anselm drew three little men in the margin of folio twelve. Then the pot of vermilion
+was gone: no red, no feast days, no capitals, no rubrics. At Vespers the abbot scrapes the unfinished pages clean,
+margins first. The three doodles have nine candle-marks to find out who took it.
+
+## What it combines
+
+| From | What |
+|---|---|
+| **DraGo** | The tech and the way of working: Vite + plain JavaScript (ESM), no framework, three.js, an installable offline PWA, pictures drawn by code, drawn sheets standing in real depth so near things pass far ones, content as data, pure rules with tests. |
+| **Stick-figure comics** | The heroes are doodles and know it: they have stats, they throw dice, and they say so out loud. |
+| **AdventureCraft** | The abbey is a small deterministic world: folk have drives and roles, rules have no agency, knowledge is passed on and goes wrong on the way. Nobody scripts the thief: a seed is run through the morning and whoever was alone with the pot and wanted it enough took it. |
+| **Manuscripts** | The look: parchment, ink lines, flat colour, woodcut shade, rubrics. The world has no red until the pot is found. |
+
+## What is in the draft
+
+- **One place in depth**: the abbey yard with scriptorium, chapel, cloister, well, gate and garden. Tap the page to walk,
+  folk to talk to them, places to search them.
+- **Three doodles, three approaches** (AdventureCraft's direct / indirect / structured):
+  Nib asks straight out (Persuasion), Blot watches from the side and searches (Observation, Search),
+  Gloss cross-examines what somebody said: seen, heard from somebody, or made up (Intrigue).
+- **A throw** is two dice plus the skill plus half of two attributes, against what the thing needs.
+- **Five of the folk**, four of them suspects, one of them a goose. They move by the hour, gossip, and garble what they hear.
+  The thief has a story ready, and the pot lies where the thief went next.
+- **Nine candle-marks**: three to the hour, from Terce to Vespers. Then the abbot comes and somebody has to be named.
+- **A diary** of what was said, seen and found. The save is the seed and the list of actions; the game is their replay.
+- `?seed=anything` gives the same abbey again.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:8090
+npm test
+npm run build    # -> dist/
+npm run preview  # serves dist/ on :8090, with the real service worker
+```
+
+## Layout
+
+```
+src/sim/      the rules: world.js (the abbey that runs by itself), check.js (a throw), game.js (act, replay). Pure.
+src/data/     the abbey, the doodles, the yard and every word the game says
+src/ink/      the pen: parchment, figures, scenery, ground, border. All pictures are drawn by code.
+src/stage/    sheets in real depth (the only file that talks to three.js), and walking as numbers
+src/play/     the open book: the yard as a scene, the text column, the way through a game
+tests/        node --test
+```
+
+## Not decided, not done
+
+Fonts are whatever the device has (a serif hand for the folk, a comic hand for the doodles). No sound. One scene, one
+mystery. The name is a working title. Pictures are code-drawn throughout; painted sheets can take their place one by one.
+
+Where the pictures and libraries come from: [`CREDITS.md`](CREDITS.md).

@@ -1,0 +1,88 @@
+/* Folio Twelve: a page of parchment in a leather binding. Sizes are fixed or shares of the window: nothing moves because a text changed. */
+:root {
+    --parchment: #ead9b2;
+    --light: rgb(246 238 216 / 0.66);
+    --ink: #2a1c12;
+    --binding: #3d2417;
+    --blue: #2f5b8a;
+    --gold: #c99a3a;
+    --red: #948c7c; /* no red in the world until the pot is found: body.has-red brings it back */
+    --hand-scribe: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Noto Serif', Georgia, serif;
+    --hand-doodle: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', casual, cursive;
+    --skin: none; /* the parchment, drawn by src/ink/parchment.js */
+    --row: 52px; /* what a finger can hit */
+}
+body.has-red { --red: #b8341f; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--binding); color: var(--ink); font-family: var(--hand-scribe); -webkit-tap-highlight-color: transparent; user-select: none; }
+#app { height: 100dvh; display: grid; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.page { background: var(--parchment) var(--skin) center / 100% 100%; }
+
+/* what can be tapped: a line of the book that begins with a pilcrow */
+.choice { display: flex; align-items: center; gap: 0.5rem; min-height: var(--row); padding: 0.2rem 0.7rem; text-align: left; line-height: 1.15; background: var(--light); border: 1.5px solid var(--ink); border-radius: 4px 10px 5px 9px; box-shadow: 1px 2px 0 rgb(42 28 18 / 0.25); }
+.choice:active { transform: translate(1px, 2px); box-shadow: none; }
+.choice:disabled { opacity: 0.4; cursor: default; }
+.choice small { display: block; font-family: var(--hand-doodle); font-size: 0.7rem; color: var(--blue); }
+.choice small:empty { display: none; }
+.pilcrow { color: var(--red); font-weight: 700; font-size: 1.25rem; }
+
+/* title page */
+.title { position: relative; display: grid; place-items: center; overflow: hidden; border: 4px solid var(--binding); }
+.title-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.title-text { position: relative; width: min(30rem, 74vw); padding-bottom: 22vh; text-align: center; }
+.folio { margin: 0 0 0.6rem; color: var(--red); font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.title h1 { margin: 0; font-size: clamp(2.1rem, 9vw, 3.6rem); font-weight: 600; line-height: 1.15; letter-spacing: 0.02em; }
+.initial { display: inline-block; margin-right: 0.1em; padding: 0.04em 0.18em; color: #f6eed8; background: var(--red); border: 2px solid var(--ink); outline: 2px solid var(--gold); outline-offset: 2px; font-size: 1.2em; }
+.sub { margin: 0.6rem 0 1.1rem; font-style: italic; }
+.blurb { margin: 0 0 1.3rem; line-height: 1.5; }
+.title-buttons { display: grid; gap: 0.6rem; justify-content: center; }
+.title-buttons .choice { min-width: 15rem; }
+.build { margin: 1.1rem 0 0; font-size: 0.72rem; opacity: 0.6; }
+
+/* the open book: the miniature above the text, or beside it in a wide window */
+.play { position: relative; display: grid; grid-template-rows: 56fr 44fr; height: 100dvh; min-height: 0; }
+.miniature { position: relative; min-width: 0; min-height: 0; background: var(--parchment) var(--skin) center / cover; }
+.miniature::after { content: ''; position: absolute; inset: 0; pointer-events: none; border: 4px solid var(--binding); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--parchment), inset 0 0 0 6px var(--blue), inset 0 0 26px rgb(120 78 34 / 0.45); }
+.stage { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0.3rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom)); border: 4px solid var(--binding); border-top-width: 0; }
+@media (min-aspect-ratio: 11/10) {
+    .play { grid-template-rows: none; grid-template-columns: 1fr minmax(20rem, 34%); }
+    .panel { border-top-width: 4px; border-left-width: 0; }
+}
+
+.panel-head { flex: none; display: flex; align-items: center; gap: 0.5rem; height: 56px; border-bottom: 1px solid rgb(42 28 18 / 0.35); }
+.hour { width: 4.4em; color: var(--red); font-variant: small-caps; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.06em; }
+.marks { flex: 1; display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.mark { width: 7px; height: 18px; background: #f6eed8; border: 1.5px solid var(--ink); border-radius: 3px 3px 1px 1px; } /* a candle */
+.mark.spent { height: 5px; opacity: 0.45; }
+.tab:disabled { opacity: 0.4; cursor: default; }
+.tab { height: 48px; min-width: 48px; padding: 0 0.7rem; font-variant: small-caps; background: var(--light); border: 1.5px solid var(--ink); border-radius: 4px 9px 5px 8px; }
+
+.lines { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.32rem; padding: 0.4rem 0; mask-image: linear-gradient(to bottom, transparent, #000 1.7rem); }
+.line { flex: none; margin: 0; line-height: 1.34; }
+.line:not(:last-child) { opacity: 0.6; }
+.line .who { margin-right: 0.25em; color: var(--red); font-variant: small-caps; letter-spacing: 0.04em; }
+.todo { visibility: hidden; }
+.voice-scribe { font-style: italic; }
+.voice-scribe::first-letter { color: var(--red); font-size: 1.45em; font-style: normal; font-weight: 700; }
+.voice-doodle { font-family: var(--hand-doodle); font-size: 0.92rem; }
+.voice-doodle .who, .roll .who { color: var(--blue); font-variant: normal; }
+.roll { font-family: var(--hand-doodle); font-size: 0.85rem; }
+.roll .skill, .roll .needs { opacity: 0.75; }
+.die { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 2px; font-style: normal; font-weight: 700; background: #f6eed8; border: 1.5px solid var(--ink); border-radius: 4px; }
+.roll.made .mark-of { color: #3f7a3f; }
+.roll.missed .mark-of { color: var(--ink); }
+
+.choices { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; align-content: end; min-height: calc(2 * var(--row) + 0.4rem); }
+.choices .choice:only-child { grid-column: 1 / -1; }
+
+/* the diary lies on top of everything */
+.overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; padding: 1.2rem 1.2rem calc(1rem + env(safe-area-inset-bottom)); border: 4px solid var(--binding); user-select: text; }
+.overlay h2 { margin: 0 0 0.7rem; color: var(--red); font-variant: small-caps; letter-spacing: 0.05em; }
+.diary { flex: 1; min-height: 0; overflow-y: auto; margin: 0 0 0.8rem; padding-left: 1.5rem; line-height: 1.4; }
+.diary li { margin-bottom: 0.55rem; }
+.diary li.none { list-style: none; margin-left: -1.5rem; font-style: italic; }
+.diary em { display: block; color: var(--blue); font-size: 0.86rem; }
+.overlay .close { flex: none; align-self: center; min-width: 15rem; }

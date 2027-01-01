@@ -1,0 +1,146 @@
+// The abbey yard as a scene in depth: the ground, the houses, trees and far hills as standing sheets, the painted folk on
+// their spots and the three doodles who walk where a finger sends them. What stands where is data (src/data/yard.js).
+import { FOLK } from '../data/abbey.js';
+import { FOLK_SHEET, STICK_SHEET } from '../data/looks.js';
+import { ORDER } from '../data/party.js';
+import { BOUNDS, CROSSING, EYE, GROUND, PROPS, SITES, START } from '../data/yard.js';
+import { drawFolk } from '../ink/folk.js';
+import { drawGround } from '../ink/ground.js';
+import { inksOf } from '../ink/pen.js';
+import { drawMark, drawShadow, SCENERY } from '../ink/scenery.js';
+import { drawStick } from '../ink/stick.js';
+import { seeded } from '../random.js';
+import { createStage } from '../stage/stage.js';
+import { beside, inRow, toward, within } from '../stage/walk.js';
+
+const WALK = 3.6, STROLL = 2.2, GAP = 1.05, STRIDE = 5.2; // metres a second for doodles and folk; metres between doodles; how fast legs swing by the metre
+const LAYER = { ground: -10, shadow: -5, mark: -4 };
+const MARK_S = 0.9, SWAY = { far: 0.3, pace: 0.45 };
+const between = (value, [from, to]) => Math.min(to, Math.max(from, value));
+
+/** where: { id: place } of the folk; red: is there red in the world; onTouch({ kind: 'person' | 'place', id } | { kind: 'ground', at }) */
+export function createYard(canvas, { where, red, onTouch }) {
+    const stage = createStage(canvas, { across: EYE.across }), coloured = [];
+    let inks = inksOf(red);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /** A sheet painted with the colours on the desk: painted again when the red comes back. */
+    function standing(spec, draw, touch = null) {
+        const one = stage.sheet({ ...spec, draw, touch });
+        coloured.push(one);
+        one.paint(inks);
+        return one;
+    }
+    function shadow(wide) {
+        const one = stage.sheet({ wide, high: wide * 0.34, px: 24, lying: true, order: LAYER.shadow, draw: drawShadow });
+        one.paint();
+        return one;
+    }
+
+    const toPixel = ([x, z]) => [(x - GROUND.at[0] + GROUND.wide / 2) * GROUND.px, (z - GROUND.at[1] + GROUND.deep / 2) * GROUND.px];
+    const ways = [...Object.values(SITES).map(({ spot }) => [CROSSING, spot]), [CROSSING, START]];
+    standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
+        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
+
+    const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
+    things.forEach((thing, n) => {
+        standing(thing, (ctx, wide, high, colours) => SCENERY[thing.draw](ctx, wide, high, colours, seeded(`${thing.draw}-${n}`)), thing.touch).put(thing.at);
+        if (thing.shadow) shadow(thing.shadow).put(thing.at, 0.01);
+    });
+
+    const folk = Object.fromEntries(Object.keys(FOLK).map((id) => [id, {
+        sheet: standing(FOLK_SHEET, (ctx, wide, high, colours) => drawFolk(ctx, wide, high, id, colours), { kind: 'person', id }),
+        shade: shadow(id === 'goose' ? 1 : 1.5), at: [0, 0], goal: [0, 0]
+    }]));
+    /** Everybody goes to their place; walk false: they are there at once. */
+    function place(now, walk) {
+        const there = {};
+        for (const id of Object.keys(FOLK)) {
+            there[now[id]] = (there[now[id]] ?? -1) + 1;
+            folk[id].goal = beside(SITES[now[id]].spot, there[now[id]]);
+            if (!walk) folk[id].at = folk[id].goal;
+        }
+    }
+    place(where, false);
+
+    const party = ORDER.map((id, n) => {
+        const sheet = stage.sheet({ ...STICK_SHEET, draw: (ctx, wide, high, colours, phase) => drawStick(ctx, wide, high, id, colours, phase) });
+        sheet.paint(inks, 0);
+        return { sheet, shade: shadow(id === 'blot' ? 0.9 : 1.1), at: [START[0] - n * GAP, START[1] + n * 0.3], phase: 0, side: 1, walks: false };
+    });
+    const mark = stage.sheet({ wide: 0.9, high: 0.6, px: 64, lying: true, order: LAYER.mark, draw: drawMark });
+    mark.paint(inks);
+    mark.fade(0);
+
+    let goal = null, facing = null, arrived = null, marked = 0, eye = [between(START[0] * EYE.along[0], EYE.x), between(START[1] * EYE.along[1], EYE.z)];
+
+    function step(one, [x, z]) {
+        const far = Math.hypot(x - one.at[0], z - one.at[1]), walked = one.walks;
+        one.walks = far > 1e-4;
+        if (one.walks) {
+            one.phase += far * STRIDE;
+            if (Math.abs(x - one.at[0]) > 0.002) one.side = Math.sign(x - one.at[0]);
+            one.at = [x, z];
+        }
+        if (one.walks || walked) one.sheet.paint(inks, one.walks ? one.phase : 0);
+        one.sheet.face(one.side);
+        one.sheet.put(one.at);
+        one.shade.put(one.at, 0.01);
+    }
+
+    stage.run((passed, time) => {
+        const [lead] = party;
+        if (goal) {
+            const [x, z, there] = toward(lead.at, goal, WALK * passed);
+            step(lead, [x, z]);
+            if (there) { goal = null; lead.side = facing ?? lead.side; arrived?.(true); arrived = null; }
+        } else step(lead, lead.at);
+        for (let n = 1; n < party.length; n++) step(party[n], toward(party[n].at, inRow(lead.at, lead.side, n, GAP), WALK * 1.15 * passed));
+        for (const one of Object.values(folk)) {
+            const [x, z, there] = toward(one.at, one.goal, STROLL * passed);
+            one.at = [x, z];
+            one.sheet.put(one.at, there ? 0 : Math.abs(Math.sin(time * 9)) * 0.09);
+            one.shade.put(one.at, 0.01);
+        }
+        marked = Math.max(0, marked - passed);
+        mark.fade(marked / MARK_S);
+        const want = [between(lead.at[0] * EYE.along[0], EYE.x), between(lead.at[1] * EYE.along[1], EYE.z)], ease = Math.min(1, passed * 2.4);
+        eye = [eye[0] + (want[0] - eye[0]) * ease, eye[1] + (want[1] - eye[1]) * ease];
+        const sway = still ? 0 : Math.sin(time * SWAY.pace) * SWAY.far;
+        // A tall window sees far more above and below: the eye looks higher then, so the yard fills the picture and not the grass before it.
+        const lift = Math.max(0, stage.opening() - EYE.level) * EYE.rise;
+        stage.look([eye[0] + sway, EYE.high, eye[1] + EYE.back], [eye[0], EYE.down + lift, eye[1] - EYE.ahead]);
+    });
+
+    canvas.addEventListener('click', (event) => {
+        const hit = stage.under(event.clientX, event.clientY);
+        if (hit) onTouch(hit.touch ?? { kind: 'ground', at: within(hit.ground, BOUNDS) });
+    });
+
+    return {
+        place,
+        /** Sends the doodles to a spot. looks: which way they look when they are there (1 right, -1 left), or as they came.
+         *  -> a promise: true when they are there, false when they were sent elsewhere first. */
+        walkTo(at, looks = null) {
+            arrived?.(false);
+            goal = within(at, BOUNDS);
+            facing = looks;
+            mark.put(goal, 0.02);
+            marked = MARK_S;
+            return new Promise((done) => { arrived = done; });
+        },
+        /** Where the doodles stand to talk to somebody (to their left, looking at them) or to look at a place (to the right of the
+         *  spot where its folk stand, looking back at it): always a little nearer to the eye, and covering nobody. */
+        before({ kind, id }) {
+            const [x, z] = kind === 'person' ? folk[id].goal : SITES[id].spot;
+            return kind === 'person' ? [x - 1.5, z + 0.7] : [x + 1.2, z + 1.9];
+        },
+        /** The red comes back into the world, or leaves it. */
+        setRed(now) {
+            inks = inksOf(now);
+            for (const one of coloured) one.paint(inks);
+            mark.paint(inks);
+        },
+        close: stage.close
+    };
+}

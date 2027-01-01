@@ -1,0 +1,69 @@
+name: Test, build, deploy
+
+# Every push is tested and built. While the repository is public the build is also published to GitHub Pages:
+#   main           -> https://<owner>.github.io/<repo>/            (release)
+#   <other branch> -> https://<owner>.github.io/<repo>/<slug>/     (preview)
+# keep_files: true => a push only writes its own subfolder; other branches stay.
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+# One queue per branch, so pushing two branches together loses neither deploy.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    if: github.ref_name != 'gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compute deploy paths
+        id: vars
+        env:
+          REPO: ${{ github.event.repository.name }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then
+            dest=""
+            base="/$REPO/"
+          else
+            dest="$(echo "$BRANCH" | sed 's/[^a-zA-Z0-9]/-/g')"
+            base="/$REPO/$dest/"
+          fi
+          {
+            echo "dest=$dest"
+            echo "base=$base"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build -- --base="${{ steps.vars.outputs.base }}"
+
+      - name: Publish subfolder to gh-pages
+        if: ${{ !github.event.repository.private }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: ${{ steps.vars.outputs.dest }}
+          keep_files: true
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          commit_message: 'deploy ${{ github.ref_name }} -> ${{ steps.vars.outputs.dest || ''<root>'' }} (${{ github.sha }})'
