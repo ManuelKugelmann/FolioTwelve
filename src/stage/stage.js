@@ -17,9 +17,9 @@ const LIGHT = { sun: [-0.5, 0.74, 0.45], above: '#c3c6e6', below: '#c9b3b6', tin
 export function createStage(canvas, { across = 50, least = 40, most = 64 } = {}) {
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOST_PIXELS));
-    const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.5, 200), ray = new Raycaster(), sheets = [], figures = [];
+    const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.5, 200), ray = new Raycaster(), sheets = [], figures = [], turning = [];
     const seen = new Matrix4(), spot = new Vector3();
-    const light = { sun: { value: new Vector3(...LIGHT.sun).normalize() }, above: { value: new Color(LIGHT.above) }, below: { value: new Color(LIGHT.below) }, tint: { value: new Color(LIGHT.tint) } };
+    const light = { sun: { value: new Vector3(...LIGHT.sun).normalize() }, above: { value: new Color(LIGHT.above) }, below: { value: new Color(LIGHT.below) }, tint: { value: new Color(LIGHT.tint) }, range: { value: new Vector2(camera.near, camera.far) } };
     let frame = 0, last = 0, each = () => {};
 
     // A part of a figure stands in the row where the figure's feet are.
@@ -46,8 +46,9 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
     fit();
 
     /** A drawn sheet. draw(ctx, wide, high, ...what paint() is given), in pixels. lying: flat on the ground instead of upright on its lower edge.
-     *  order: what is drawn before what, where depth does not say it (ground, marks on it). cast: it throws its shadow on the ground. touch: what a tap on it means. */
-    function sheet({ wide, high, px = 96, draw, lying = false, order = 0, cast = false, touch = null }) {
+     *  order: what is drawn before what, where depth does not say it (ground, marks on it). cast: it throws its shadow on the ground. touch: what a tap on it means.
+     *  turns: it turns to the eye about its upright (a tree; its shadow stays). far: it has no spot, it stands so many metres before the eye wherever that looks (the far sea). */
+    function sheet({ wide, high, px = 96, draw, lying = false, order = 0, cast = false, touch = null, turns = false, far = 0 }) {
         const picture = document.createElement('canvas');
         picture.width = Math.round(wide * px); picture.height = Math.round(high * px);
         const ctx = picture.getContext('2d', { willReadFrequently: Boolean(touch) }), texture = new CanvasTexture(picture);
@@ -67,6 +68,7 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
             shade.userData.lay(mesh.position, 1);
             scene.add(shade);
         }
+        if (turns || far) turning.push({ mesh, far });
         const one = {
             mesh, touch, wide, high,
             paint(...given) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, picture.width, picture.height); draw(ctx, picture.width, picture.height, ...given); texture.needsUpdate = true; },
@@ -107,6 +109,13 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
         const passed = Math.min(0.1, (now - last) / 1000 || 0);
         last = now;
         each(passed, now / 1000);
+        // What turns to the eye does so now that the eye is where it is.
+        camera.getWorldDirection(spot);
+        const long = Math.hypot(spot.x, spot.z) || 1, ahead = [spot.x / long, spot.z / long];
+        for (const { mesh, far } of turning) {
+            if (far) { mesh.position.x = camera.position.x + ahead[0] * far; mesh.position.z = camera.position.z + ahead[1] * far; mesh.rotation.y = Math.atan2(-ahead[0], -ahead[1]); }
+            else mesh.rotation.y = Math.atan2(camera.position.x - mesh.position.x, camera.position.z - mesh.position.z);
+        }
         renderer.render(scene, camera);
     }
     const rest = () => { cancelAnimationFrame(frame); frame = 0; if (!document.hidden) { last = performance.now(); frame = requestAnimationFrame(turn); } };

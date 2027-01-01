@@ -189,7 +189,7 @@ export function drawShadow(ctx, wide, high) {
     ctx.restore();
 }
 
-/** The cross of ink where a finger sent the doodles. */
+/** The cross of ink where a finger sent the party. */
 export function drawMark(ctx, wide, high, inks) {
     const u = wide / 100;
     stroke(ctx, [[u * 26, high * 0.3], [u * 74, high * 0.7]], u * 6, inks.ink);

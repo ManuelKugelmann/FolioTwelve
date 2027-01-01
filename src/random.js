@@ -14,8 +14,8 @@ export function chance(...parts) {
 /** One of a list. */
 export const pick = (list, ...parts) => list[Math.floor(chance(...parts) * list.length)];
 
-/** A die, 1..6. */
-export const die = (...parts) => 1 + Math.floor(chance(...parts) * 6);
+/** A die of a hundred sides, 1..100. */
+export const d100 = (...parts) => 1 + Math.floor(chance(...parts) * 100);
 
 /** A row of numbers 0..1, for a hand that draws: the same seed draws the same line. */
 export function seeded(seed) {

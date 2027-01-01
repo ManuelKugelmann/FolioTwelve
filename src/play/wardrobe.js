@@ -1,4 +1,4 @@
-// The wardrobe: a page over the book where each doodle is dressed, slot by slot. It only asks for a change
+// The wardrobe: a page over the book where each of the party is dressed, slot by slot. It only asks for a change
 // (onWear) and shows the outfits it is given back; its sizes are fixed, whatever the things are called.
 import { BUILDS } from '../data/looks.js';
 import { ORDER, PARTY } from '../data/party.js';
@@ -8,7 +8,7 @@ import { partsOf } from '../form/body.js';
 import { createCast } from './cast.js';
 
 
-/** outfits: { doodle: { slot: thing or null } }; inks: the colours on the desk; onWear(who, slot, item) -> the outfits after that. */
+/** outfits: { who: { slot: thing or null } }; inks: the colours on the desk; onWear(who, slot, item) -> the outfits after that. */
 export function openWardrobe(section, { outfits, inks, onWear }) {
     const page = document.createElement('div');
     page.className = 'overlay page wardrobe';
@@ -22,7 +22,7 @@ export function openWardrobe(section, { outfits, inks, onWear }) {
     const wearers = Object.fromEntries(ORDER.map((id) => {
         const button = document.createElement('button'), canvas = document.createElement('canvas');
         button.className = 'wearer';
-        button.append(canvas, Object.assign(document.createElement('span'), { textContent: PARTY[id].name }));
+        button.append(canvas, Object.assign(document.createElement('span'), { textContent: PARTY[id].short }));
         button.addEventListener('click', () => { who = id; show(); });
         page.querySelector('.wearers').append(button);
         return [id, { button, canvas }];
@@ -56,7 +56,7 @@ export function openWardrobe(section, { outfits, inks, onWear }) {
 
     page.querySelector('.close').addEventListener('click', () => { for (const { cast } of Object.values(wearers)) cast.close(); page.remove(); });
     section.append(page);
-    // Each doodle stands in a small window of its own: they are made once the page has its size.
+    // Each stands in a small window of their own: they are made once the page has its size.
     const shown = {};
     for (const id of ORDER) wearers[id].cast = createCast(wearers[id].canvas, [BUILDS[id]]);
     show();

@@ -3,6 +3,7 @@
 // brown of the scenery with some of the part's own) nor the light is painted here: the stage lays both on, so that parts
 // which meet (a limb in its joint) have no seam. Drawn in the part's units: y up, the middle of the card at 0.
 import { seeded } from '../random.js';
+import { radiusOf, thickest } from '../form/shape.js';
 
 const TINT = 0.34, SCALLOP = 4.6, TILE = 48, TILE_UNITS = 9; // how much of the part's colour the line around it takes; units a scallop of a hem is broad; pixels and units of a tile of weave
 const SHADE = '45 34 72', LIGHT = '255 247 226', BROWN = '#4a3222'; // the line is the fine brown one of the painted scenery, whatever the ink of the page
@@ -16,14 +17,22 @@ export const lineOf = (ink, color) => { const a = parts(BROWN), b = parts(color)
 function outlineOf(what) {
     const path = new Path2D();
     if (what.kind === 'tube') {
-        const { r0, r1, long } = what;
+        // A limb with flesh on it: round at both ends, and as thick between them as shape.js says.
+        const { r0, r1, long } = what, STEPS = 12, side = Array.from({ length: STEPS + 1 }, (_, n) => [radiusOf(what, n / STEPS), (n / STEPS - 0.5) * long]);
         path.arc(0, -long / 2, r0, Math.PI, Math.PI * 2);
+        for (const [r, y] of side) path.lineTo(r, y);
         path.arc(0, long / 2, r1, 0, Math.PI);
+        for (const [r, y] of side.reverse()) path.lineTo(-r, y);
         path.closePath();
-        return [path, Math.max(r0, r1), long / 2 + Math.max(r0, r1)];
+        return [path, thickest(what), long / 2 + Math.max(r0, r1)];
     }
     if (what.kind === 'round') {
-        path.ellipse(0, 0, what.rx, what.ry, 0, 0, Math.PI * 2);
+        if (!what.chin) path.ellipse(0, 0, what.rx, what.ry, 0, 0, Math.PI * 2);
+        // A head: round above, narrower towards the chin.
+        else for (let n = 0; n <= 40; n++) {
+            const turn = n / 40 * Math.PI * 2, down = Math.max(0, -Math.sin(turn)), x = Math.cos(turn) * what.rx * (1 - what.chin * down ** 1.5), y = Math.sin(turn) * what.ry;
+            if (n) path.lineTo(x, y); else path.moveTo(x, y);
+        }
         return [path, what.rx, what.ry];
     }
     if (what.kind === 'turned') {

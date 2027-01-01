@@ -8,7 +8,7 @@
     --gold: #c99a3a;
     --red: #948c7c; /* no red in the world until the pot is found: body.has-red brings it back */
     --hand-scribe: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Noto Serif', Georgia, serif;
-    --hand-doodle: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', casual, cursive;
+    --hand-party: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', casual, cursive;
     --skin: none; /* the parchment, drawn by src/ink/parchment.js */
     --row: 52px; /* what a finger can hit */
 }
@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .choice { display: flex; align-items: center; gap: 0.5rem; min-height: var(--row); padding: 0.2rem 0.7rem; text-align: left; line-height: 1.15; background: var(--light); border: 1.5px solid var(--ink); border-radius: 4px 10px 5px 9px; box-shadow: 1px 2px 0 rgb(42 28 18 / 0.25); }
 .choice:active { transform: translate(1px, 2px); box-shadow: none; }
 .choice:disabled { opacity: 0.4; cursor: default; }
-.choice small { display: block; font-family: var(--hand-doodle); font-size: 0.7rem; color: var(--blue); }
+.choice small { display: block; font-family: var(--hand-party); font-size: 0.7rem; color: var(--blue); }
 .choice small:empty { display: none; }
 .pilcrow { color: var(--red); font-weight: 700; font-size: 1.25rem; }
 
@@ -68,11 +68,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .todo { visibility: hidden; }
 .voice-scribe { font-style: italic; }
 .voice-scribe::first-letter { color: var(--red); font-size: 1.45em; font-style: normal; font-weight: 700; }
-.voice-doodle { font-family: var(--hand-doodle); font-size: 0.92rem; }
-.voice-doodle .who, .roll .who { color: var(--blue); font-variant: normal; }
-.roll { font-family: var(--hand-doodle); font-size: 0.85rem; }
+.voice-party { font-family: var(--hand-party); font-size: 0.92rem; }
+.voice-party .who, .roll .who { color: var(--blue); font-variant: normal; }
+.roll { font-family: var(--hand-party); font-size: 0.85rem; }
 .roll .skill, .roll .needs { opacity: 0.75; }
-.die { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 2px; font-style: normal; font-weight: 700; background: #f6eed8; border: 1.5px solid var(--ink); border-radius: 4px; }
+.die { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.45em; padding: 0 0.15em; margin-right: 2px; font-style: normal; font-weight: 700; background: #f6eed8; border: 1.5px solid var(--ink); border-radius: 4px; }
 .roll.made .mark-of { color: #3f7a3f; }
 .roll.missed .mark-of { color: var(--ink); }
 
@@ -91,17 +91,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the wardrobe: fixed sizes, whatever a thing is called */
 .wardrobe { gap: 0.5rem; }
 .wardrobe h2 { margin: 0; }
-.wearers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-.wearer { display: grid; justify-items: center; padding: 0.2rem; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.wearers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.2rem; }
+.wearer { display: grid; justify-items: center; min-width: 0; padding: 0.2rem 0; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .wearer.chosen { border-color: var(--ink); background: var(--light); }
-.wearer canvas { width: 108px; height: 126px; }
+.wearer canvas { width: 100%; max-width: 92px; aspect-ratio: 4 / 7; }
+.wearer span { max-width: 100%; font-size: clamp(0.62rem, 2.6vw, 0.9rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .slots { display: grid; gap: 0.3rem; }
 .slot { display: grid; grid-template-columns: 4.2rem var(--row) 1fr var(--row); align-items: center; gap: 0.3rem; height: var(--row); }
 .slot-name { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
 .turn { width: var(--row); height: var(--row); border: 1.5px solid var(--ink); border-radius: 6px; background: var(--light); color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .thing { min-width: 0; text-align: center; }
 .thing b, .thing small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.thing small { height: 1rem; font-family: var(--hand-doodle); font-size: 0.72rem; opacity: 0.75; }
+.thing small { height: 1rem; font-family: var(--hand-party); font-size: 0.72rem; opacity: 0.75; }
 .wardrobe .hint { margin: 0; min-height: 2.4rem; font-size: 0.85rem; font-style: italic; }
 .roll .dress { color: var(--blue); font-weight: 700; }
 

@@ -1,8 +1,8 @@
 // For looking at the figures (open the game with ?figures; &pale for the world without red; &turn=2.4 to see them from
 // another side; &show=peoples, cast or wardrobe for one part only). From the front row to the back:
 //   peoples   every people in its range of skin and hair, in plain clothes
-//   cast      the doodles and the folk of the court, standing and in a step
-//   wardrobe  each doodle bare, in every thing of the wardrobe, and in a few whole outfits
+//   cast      the party and the folk of the court, standing and in a step
+//   wardrobe  each of the party bare, in every thing of the wardrobe, and in a few whole outfits
 import { BUILDS, FOLK_LOOKS, UNIT } from './data/looks.js';
 import { ORDER } from './data/party.js';
 import { PEOPLES } from './data/peoples.js';

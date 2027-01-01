@@ -1,18 +1,21 @@
 {
     "library": {
-        "from": "stern/library-b.png",
+        "from": "realm/library-b.png",
         "most": 960,
-        "key": true
+        "key": true,
+        "keen": true
     },
     "tower": {
-        "from": "stern/tower.png",
+        "from": "realm/tower-c.png",
         "most": 1000,
-        "key": true
+        "key": true,
+        "keen": true
     },
     "arcade": {
-        "from": "stern/arcade.png",
+        "from": "realm/arcade.png",
         "most": 1200,
-        "key": true
+        "key": true,
+        "keen": true
     },
     "quay": {
         "from": "stern/quay-d.png",
@@ -20,9 +23,10 @@
         "key": true
     },
     "well": {
-        "from": "gondor/well.png",
+        "from": "realm/well-c.png",
         "most": 640,
-        "key": true
+        "key": true,
+        "keen": true
     },
     "garden": {
         "from": "painted/garden.png",
@@ -55,8 +59,9 @@
         ]
     },
     "castle": {
-        "from": "stern/castle.png",
+        "from": "realm/castle-b.png",
         "most": 1200,
-        "key": true
+        "key": true,
+        "keen": true
     }
 }

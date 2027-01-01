@@ -5,11 +5,13 @@ import { PARTY, SKILLS } from '../data/party.js';
 
 const LETTER_MS = 22, LETTERS = 2, REST_MS = 420, KEPT = 8;
 
-function rollNode({ by, skill, dice, bonus, dress, total, needs, ok }) {
+/** A throw as it is written: every die as it fell (one that was thrown again and added or taken off has its sign), what
+ *  the doer adds, what the dress does, what it comes to and what it had to reach. */
+function rollNode({ by, skill, throws, rolled, bonus, dress, total, needs, ok }) {
     const row = document.createElement('span');
     row.className = `roll ${ok ? 'made' : 'missed'}`;
-    row.innerHTML = `<b class="who"></b> <span class="skill"></span> <i class="die">${dice[0]}</i><i class="die">${dice[1]}</i> +${bonus}${dress.much ? ` <span class="dress">${dress.much > 0 ? '+' : '−'}1</span>` : ''} = <b>${total}</b> <span class="needs">needs ${needs}</span> <b class="mark-of">${ok ? '✓' : '✗'}</b>`;
-    row.querySelector('.who').textContent = PARTY[by].name;
+    row.innerHTML = `<b class="who"></b> <span class="skill"></span> ${throws.map((die, n) => `<i class="die">${n ? (rolled > throws[0] ? '+' : '−') : ''}${die}</i>`).join('')} ${bonus < 0 ? '−' : '+'}${Math.abs(bonus)}${dress.much ? ` <span class="dress">${dress.much > 0 ? '+' : '−'}${Math.abs(dress.much)}</span>` : ''} = <b>${total}</b> <span class="needs">needs ${needs}</span> <b class="mark-of">${ok ? '✓' : '✗'}</b>`;
+    row.querySelector('.who').textContent = PARTY[by].short;
     row.querySelector('.skill').textContent = SKILLS[skill].name;
     return row;
 }
@@ -72,7 +74,7 @@ export function createPanel(node, { onTab }) {
                 }));
             });
         },
-        /** May the doodles change clothes or go to the Keeper right now? Not in the middle of something else. */
+        /** May the party change clothes or go to the Keeper right now? Not in the middle of something else. */
         free(now) { for (const tab of node.querySelectorAll('[data-tab="accuse"], [data-tab="dress"]')) tab.disabled = !now; },
         /** hour: its name; left: candle-marks still to burn */
         status({ hour, left }) {

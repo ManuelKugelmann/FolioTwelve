@@ -5,6 +5,7 @@ writes what the game needs to know of them to src/data/art.js.
   python scripts/paint/cut.py well,sea   only these
 
 cut.json: { name: { from: a picture under devlog/paint/out/, most: its longer side in pixels,
+                    keen: true - with key: also a faint pink haze is background (white things; not for a thing with rose or violet in it)
                     key: true - it stands alone on a flat background, which is taken away; it is cut to what is left and stands on its lower edge
                     crop: [left, top, right, bottom] in shares of the picture, before anything else } }
 """
@@ -15,10 +16,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE, OUT, DATA = ROOT / 'devlog' / 'paint' / 'out', ROOT / 'public' / 'art', ROOT / 'src' / 'data' / 'art.js'
+KEEN = 12, 36  # the same for a picture with `keen`: a white thing on which the background has left a pink haze
 THING, BACK = 34, 80  # how pink a colour is (red and blue over green): below THING it is the thing, above BACK the background; less where the background itself is pale
 
 
-def keyed(picture):
+def keyed(picture, keen=False):
     """The picture without its flat pink background: soft at the edge, and the background's colour taken out of the edge.
     Pink is asked for because nothing in these pictures is pink: what is as red and as blue at once, over its green, is background."""
     rgb = np.asarray(picture.convert('RGB')).astype(np.float32)
@@ -26,8 +28,8 @@ def keyed(picture):
     back = np.median(edge, axis=0)
     pink = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
     paleness = float(min(back[0], back[2]) - back[1])
-    thing = min(THING, 0.3 * paleness)
-    alpha = 1 - np.clip((pink - thing) / (max(thing + 15, min(BACK, 0.62 * paleness)) - thing), 0, 1)
+    thing = min(KEEN[0] if keen else THING, 0.3 * paleness)
+    alpha = 1 - np.clip((pink - thing) / (max(thing + 15, min(KEEN[1] if keen else BACK, 0.62 * paleness)) - thing), 0, 1)
     # Single stray pixels, inside and outside: a small median takes both.
     alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))).astype(np.float32) / 255
     solid = np.maximum(alpha, 0.05)[..., None]
@@ -52,7 +54,7 @@ def main():
         if 'crop' in how:
             left, top, right, bottom = how['crop']
             picture = picture.crop((round(left * picture.width), round(top * picture.height), round(right * picture.width), round(bottom * picture.height)))
-        picture = keyed(picture) if how.get('key') else picture.convert('RGB')
+        picture = keyed(picture, how.get('keen', False)) if how.get('key') else picture.convert('RGB')
         picture.thumbnail((how['most'], how['most']), Image.LANCZOS)
         picture.save(OUT / f'{name}.webp', quality=86, method=6)
         print(name, picture.size, f'{(OUT / f"{name}.webp").stat().st_size / 1024:.0f} KiB')

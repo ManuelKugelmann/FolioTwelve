@@ -1,6 +1,6 @@
 // The game as a reducer: act(game, action) -> { game, events }. Pure and deterministic, so a save is nothing but the
 // seed and the list of actions, and replay(seed, actions) is the game again. The page only shows events and sends actions.
-import { DIFFICULTY, FOLK, MARKS, MARKS_PER_HOUR, PLACES } from '../data/court.js';
+import { DIFFICULTY, FOLK, GRADE, MARKS, MARKS_PER_HOUR, PLACES } from '../data/court.js';
 import { PARTY } from '../data/party.js';
 import { OUTFITS, SLOTS, WEARABLES } from '../data/wearables.js';
 import { dressOf, roll } from './check.js';
@@ -19,10 +19,10 @@ function nextWord(game, who) {
 }
 
 const ACTS = {
-    /** Nib asks straight out: one thing they know, if they care to tell. */
+    /** Astaron asks straight out: one thing they know, if they care to tell. */
     ask(game, { who }, events) {
         if (!FOLK[who].speaks) { events.push({ type: 'hiss', who }); return; }
-        const thrown = roll('persuasion', DIFFICULTY.ask + FOLK[who].guard + (game.wary[who] ?? 0), dressOf('persuasion', game.outfits, who), game.seed, 'throw', game.marks);
+        const thrown = roll('persuasion', DIFFICULTY.ask + GRADE * (FOLK[who].guard + (game.wary[who] ?? 0)), dressOf('persuasion', game.outfits, who), game.seed, 'throw', game.marks);
         events.push(thrown);
         if (!thrown.ok) { game.wary[who] = (game.wary[who] ?? 0) + 1; events.push({ type: 'silent', who }); return; }
         const item = nextWord(game, who);
@@ -31,7 +31,7 @@ const ACTS = {
         game.diary.push({ kind: 'said', speaker: who, item, verdict: null, from: null });
         events.push({ type: 'statement', who, entry: game.diary.length - 1 });
     },
-    /** Blot watches from the side: hands, and what is under the cloak. */
+    /** Drûn watches from the side: hands, and what is under the cloak. */
     watch(game, { who }, events) {
         const thrown = roll('observation', DIFFICULTY.watch, dressOf('observation', game.outfits, who), game.seed, 'throw', game.marks), { world } = game;
         events.push(thrown);
@@ -40,18 +40,18 @@ const ACTS = {
         game.diary.push(seen);
         events.push({ type: 'seen', who, entry: game.diary.length - 1 });
     },
-    /** Gloss goes through what somebody said: seen with their own eyes, heard from somebody, or made up. */
+    /** Sûlwen goes through what somebody said: seen with their own eyes, heard from somebody, or made up. */
     cross(game, { who }, events) {
         if (!FOLK[who].speaks) { events.push({ type: 'hiss', who }); return; }
         const open = game.diary.map((entry, index) => [entry, index]).filter(([entry]) => entry.kind === 'said' && entry.speaker === who && !entry.verdict);
         if (!open.length) { events.push({ type: 'unasked', who }); return; }
-        const thrown = roll('intrigue', DIFFICULTY.cross + FOLK[who].deceit, dressOf('intrigue', game.outfits, who), game.seed, 'throw', game.marks);
+        const thrown = roll('lore', DIFFICULTY.cross + GRADE * FOLK[who].deceit, dressOf('lore', game.outfits, who), game.seed, 'throw', game.marks);
         events.push(thrown);
         if (!thrown.ok) { game.wary[who] = (game.wary[who] ?? 0) + 1; events.push({ type: 'slipped', who }); return; }
         for (const [entry] of open) Object.assign(entry, entry.item.lie ? { verdict: 'invented' } : entry.item.via.length ? { verdict: 'heard', from: entry.item.via.at(-1) } : { verdict: 'seen' });
         events.push({ type: 'verdicts', who, entries: open.map(([, index]) => index) });
     },
-    /** Blot looks into the dark corners of a place. */
+    /** Hâgbart looks into the dark corners of a place. */
     search(game, { where }, events) {
         const thrown = roll('search', DIFFICULTY.search, dressOf('search', game.outfits, null), game.seed, 'throw', game.marks), { pot, hour } = game.world;
         events.push(thrown);
@@ -63,7 +63,7 @@ const ACTS = {
     }
 };
 
-/** One thing the doodles do. Fails loudly on what the page must never send. */
+/** One thing the companions do. Fails loudly on what the page must never send. */
 export function act(before, action) {
     if (before.over) throw new Error('The chronicle is closed: nothing more can be done.');
     const game = structuredClone(before), events = [];
@@ -72,7 +72,7 @@ export function act(before, action) {
         game.over = { accused: action.who, thief: game.world.theft.by, right: action.who === game.world.theft.by };
         return { game, events: [{ type: 'ended', ...game.over }] };
     }
-    // Changing clothes takes no time: a doodle is redrawn in a moment, at any hour.
+    // Changing clothes takes no time, at any hour.
     if (action.type === 'wear') {
         const { who, slot, item } = action;
         if (!PARTY[who] || !SLOTS.includes(slot)) throw new Error(`Nobody called ${who} has a ${slot} to dress.`);

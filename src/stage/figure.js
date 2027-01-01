@@ -6,8 +6,9 @@
 //           (a cape, long hair) becomes fins: narrow cards side by side along the arc, each about its own line from top to hem
 //   flat    a card about the upright that narrows as the sheet is seen from its edge, and is mirrored from the other side
 //   a face  one more card before a head, that slides to the side and narrows as the head turns away, and is gone behind it
-// Each card stands at the front of what it shows (pushed towards the eye by its girth), so the depth of the picture sorts
-// what covers what as the figure turns. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
+// What covers what: a card is flat, but every spot of it knows how far the round thing it shows stands out there (bulgeOf),
+// and is that much nearer to the eye in the depth of the picture. So a sleeve lies before a gown and a leg inside it, as
+// with bodies, from wherever the figure is seen. What is on a head is laid over each other as a drawing is (pushed to its front). It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
 // in the part's own units (y up, the middle of the card at 0), `line`, the colour of the line around it (none: no line, no
 // shadow), and paintFace(ctx, wide, high) for a head.
 //
@@ -15,12 +16,12 @@
 // sun lights it in two tones as it would a body, with a warm seam where light turns to shade, the sky on what faces up and
 // the ground on what faces down. Shadow: every card falls on the ground along the sun, and where several fall on one
 // spot the ground is darkened once (a stencil), as one shadow.
+import { radiusOf, thickest } from '../form/shape.js';
 import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
 const BEHIND = 0.42, HAIR = 1 + Math.cos(1.78), FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8, out: 0.5, gone: -0.15, least: 0.3 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
 const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
-const UNDER = 14; // units a part under a gown stands back from the eye
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
@@ -30,9 +31,8 @@ const SHEET = new PlaneGeometry(1, 1);
 function lieOf(what) {
     if (what.kind === 'round') return (x, y) => [x / what.rx, y / what.ry];
     if (what.kind === 'tube') {
-        const { r0, r1, long } = what;
         // Round across only, also at its ends: so two limbs that meet in a joint are lit as one.
-        return (x, y) => [x / (r0 + (r1 - r0) * Math.min(1, Math.max(0, y / long + 0.5))), 0];
+        return (x, y) => [x / radiusOf(what, y / what.long + 0.5), 0];
     }
     if (what.kind === 'turned') {
         const { profile } = what, most = Math.max(...profile.map(([radius]) => radius));
@@ -48,14 +48,35 @@ function lieOf(what) {
     return () => [0, 0];
 }
 
-/** The picture of how a card is rounded: red to the right, green upwards. */
-function lying(lie, wide, high) {
+/** How far each spot of a card stands out towards the eye from the card, as the thing it shows is round: (x, y) -> 0 .. 1 of
+ *  deepOf. So parts cover each other spot by spot as bodies do (a sleeve before a gown, a leg inside it), though each is a flat card. */
+function bulgeOf(what) {
+    if (what.kind === 'round') return (x, y) => Math.sqrt(Math.max(0, 1 - (x / what.rx) ** 2 - (y / what.ry) ** 2));
+    if (what.kind === 'tube') {
+        const most = thickest(what), half = what.long / 2;
+        return (x, y) => {
+            const over = Math.max(0, Math.abs(y) - half), r = radiusOf(what, y / what.long + 0.5);
+            return Math.sqrt(Math.max(0, r * r - over * over - x * x)) / most;
+        };
+    }
+    if (what.kind === 'turned') {
+        const girth = lieOf(what), most = Math.max(...what.profile.map(([radius]) => radius));
+        return (x, y) => { const [lean] = girth(x, y), r = lean ? x / lean : 0; return Math.sqrt(Math.max(0, r * r - x * x)) / most; };
+    }
+    return () => 0;
+}
+/** Units the thing a card shows stands out towards the eye where it is thickest; a ball: that is asked for as it turns. */
+const deepOf = (what) => (what.kind === 'tube' ? thickest(what) : what.kind === 'turned' ? Math.max(...what.profile.map(([radius]) => radius)) : 0);
+
+/** The picture of how a card is rounded: red to the right, green upwards, blue how far it stands out (bulge: none, it is flat). */
+function lying(lie, bulge, wide, high) {
     const across = Math.max(2, Math.ceil(wide * LIE_PX)), up = Math.max(2, Math.ceil(high * LIE_PX)), data = new Uint8Array(across * up * 4);
     for (let row = 0; row < up; row++) for (let column = 0; column < across; column++) {
-        let [x, y] = lie(((column + 0.5) / across - 0.5) * wide, ((row + 0.5) / up - 0.5) * high);
+        const at = [((column + 0.5) / across - 0.5) * wide, ((row + 0.5) / up - 0.5) * high];
+        let [x, y] = lie(...at);
         const long = Math.hypot(x, y);
         if (long > 0.97) { x *= 0.97 / long; y *= 0.97 / long; }
-        data.set([Math.round(x * 127 + 128), Math.round(y * 127 + 128), 0, 255], (row * across + column) * 4);
+        data.set([Math.round(x * 127 + 128), Math.round(y * 127 + 128), bulge ? Math.round(bulge(...at) * 255) : 0, 255], (row * across + column) * 4);
     }
     const texture = new DataTexture(data, across, up);
     texture.magFilter = texture.minFilter = LinearFilter;
@@ -64,23 +85,30 @@ function lying(lie, wide, high) {
 }
 
 /** A card's colours in the light. light: { sun, above, below } as uniforms, shared by all figures of a stage. */
-function lit(light, map, lie) {
+function lit(light, map, lie, deep) {
     const material = new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, alphaToCoverage: true, side: DoubleSide });
     material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, light, { lie: { value: lie } });
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;')
+        Object.assign(shader.uniforms, light, { lie: { value: lie }, deep });
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;\nvarying float vViewZ;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvViewZ = mvPosition.z;')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRight = normalize(modelMatrix[0].xyz);\nvUp = normalize(modelMatrix[1].xyz);\nvNear = normalize(modelMatrix[2].xyz);');
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
                 varying vec3 vRight;
                 varying vec3 vUp;
                 varying vec3 vNear;
+                varying float vViewZ;
                 uniform sampler2D lie;
+                uniform float deep;
+                uniform vec2 range;
                 const float ROUND = .6; // how round a flat card is taken to be: the light is a wash over a drawing, not the light on a solid
                 uniform vec3 sun;
                 uniform vec3 above;
                 uniform vec3 below;`)
             .replace('#include <map_fragment>', `#include <map_fragment>
-                vec2 lean = (texture2D(lie, vMapUv).rg * 2. - 1.) * ROUND;
+                vec3 lies = texture2D(lie, vMapUv).rgb;
+                vec2 lean = (lies.rg * 2. - 1.) * ROUND;
+                float viewZ = min(-range.x, vViewZ + lies.b * deep);
+                gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
                 vec3 facing = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear);
                 float sunny = smoothstep(.44, .6, dot(facing, sun) * .5 + .5);
                 diffuseColor.rgb *= mix(mix(below, above, smoothstep(-.4, .4, facing.y)), vec3(1.04, 1., .94), sunny);
@@ -90,15 +118,18 @@ function lit(light, map, lie) {
     return material;
 }
 
-/** The line around a part: the part's own picture in one colour, a little larger and a little behind it. So where two parts of
+/** deep, back: { value: metres } the line stands out as its part does, and behind that.
+ *  The line around a part: the part's own picture in one colour, a little larger and a little behind it. So where two parts of
  *  a figure meet (a limb in its joint, a sleeve on a shoulder) there is no line between them, only around them. */
-function edged(map, colour) {
+function edged(map, colour, lie, deep, back, range) {
     return new ShaderMaterial({
-        uniforms: { map: { value: map }, tint: { value: new Color(colour) } },
-        vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 vAt;
+        uniforms: { map: { value: map }, tint: { value: new Color(colour) }, lie: { value: lie }, deep, back, range },
+        vertexShader: 'varying vec2 vAt; varying float vViewZ; void main() { vAt = uv; vec4 seen = modelViewMatrix * vec4(position, 1.); vViewZ = seen.z; gl_Position = projectionMatrix * seen; }',
+        fragmentShader: `uniform sampler2D map; uniform sampler2D lie; uniform vec3 tint; uniform float deep; uniform float back; uniform vec2 range; varying vec2 vAt; varying float vViewZ;
             void main() {
                 float solid = texture2D(map, vAt).a;
+                float viewZ = min(-range.x, vViewZ + texture2D(lie, vAt).b * deep - back);
+                gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
                 solid = clamp((solid - .5) / max(fwidth(solid), .0001) + .5, 0., 1.);
                 if (solid < .02) discard;
                 gl_FragColor = vec4(tint, solid);
@@ -122,20 +153,23 @@ export function fallen(map, tint) {
 
 /** Where a part's cards are and how large, in the units of its joint. */
 function cardOf(part) {
+    // What is on a head stays flat and is pushed to the front of what it shows: a face, hair and a hat are laid over each other
+    // as a drawing is. Everything else stands out spot by spot as it is round (bulgeOf).
+    const solid = part.on !== 'head';
     if (part.shape === 'limb') {
-        const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, r = Math.max(r0, r1);
-        return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: part.under ? -UNDER : r, least: 2 * (r + ROOM), what: { kind: 'tube', r0, r1, long } }];
+        const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);
+        return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: solid ? 0 : r, solid, least: 2 * (r + ROOM), what }];
     }
     if (part.shape === 'ball') {
         const [rx, ry, rz] = part.r, centre = new Vector3(...part.at), r = Math.max(rx, rz);
         // A shell around a head leaves the face free: its card sits towards where the shell is, behind (so far that it stands behind the
         // head when that looks at the eye, as a rim around it, and before it from the back) and above (less, the farther down it reaches).
         if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]) * (1 + Math.cos(part.hood[0])) / HAIR, 0).multiplyScalar(r * BEHIND));
-        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: part.under ? -UNDER : (rx + rz) / 2, round: [rx, rz, r], what: { kind: 'round', rx: r, ry } }];
+        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: solid && !part.hood ? 0 : (rx + rz) / 2, solid: solid && !part.hood, round: [rx, rz, r], what: { kind: 'round', rx: r, ry, chin: part.chin } }];
     }
     if (part.shape === 'turned') {
         const ys = part.profile.map(([, y]) => y), low = Math.min(...ys), top = Math.max(...ys), r = Math.max(...part.profile.map(([radius]) => radius)), middle = (low + top) / 2;
-        if (!part.arc) return [{ centre: new Vector3(part.at[0], part.at[1] + middle, part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: top - low + 2 * ROOM, push: r, what: { kind: 'turned', profile: part.profile.map(([radius, y]) => [radius, y - middle]) } }];
+        if (!part.arc) return [{ centre: new Vector3(part.at[0], part.at[1] + middle, part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: top - low + 2 * ROOM, push: solid ? 0 : r, solid, what: { kind: 'turned', profile: part.profile.map(([radius, y]) => [radius, y - middle]) } }];
         // Fins: each stands where the middle of its share of the arc is, leans as the part widens, and is as broad as that share.
         const [from, far] = part.arc, count = Math.max(2, Math.ceil(far / FIN)), share = far / count, broad = Math.sin(share / 2) * LAP, out = Math.cos(share / 2);
         return Array.from({ length: count }, (_, n) => {
@@ -171,9 +205,10 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         const ctx = picture.getContext('2d');
         ctx.setTransform(wide / where.wide, 0, 0, -high / where.high, wide / 2, high / 2);
         draw(ctx);
-        const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.wide, where.high);
+        const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.solid ? bulgeOf(where.what) : null, where.wide, where.high);
+        const deep = { value: 0 }, back = { value: 0 };
         texture.colorSpace = SRGBColorSpace;
-        const mesh = new Mesh(SHEET, lit(light, texture, lean)), shade = line ? new Mesh(SHEET, fallen(texture, light.tint)) : null, rim = line ? new Mesh(SHEET, edged(texture, line)) : null;
+        const mesh = new Mesh(SHEET, lit(light, texture, lean, deep)), shade = line ? new Mesh(SHEET, fallen(texture, light.tint)) : null, rim = line ? new Mesh(SHEET, edged(texture, line, lean, deep, back, light.range)) : null;
         mesh.matrixAutoUpdate = false;
         mesh.userData.foot = root;
         // A card is touched only where something is drawn on it.
@@ -181,7 +216,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         cards.add(mesh);
         if (rim) { rim.matrixAutoUpdate = false; rim.userData.foot = root; rim.raycast = () => {}; cards.add(rim); }
         if (shade) { shade.matrixAutoUpdate = false; shade.frustumCulled = false; shade.renderOrder = order; shades.add(shade); }
-        made.push({ ...where, on, mesh, shade, rim, lean, rank });
+        made.push({ ...where, on, mesh, shade, rim, lean, rank, deep, back, stands: where.solid ? deepOf(where.what) : 0 });
     }
     function undress() {
         for (const { mesh, shade, rim, lean } of made) {
@@ -234,10 +269,14 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                 const turned = forward.dot(near);
                 let wide = one.wide;
                 const high = long, push = one.push;
+                let stands = one.stands;
                 if (one.round) {
                     const [rx, rz, r] = one.round;
                     wide *= (Math.sqrt(rz * rz * turned * turned + rx * rx * (1 - turned * turned)) + ROOM) / (r + ROOM);
+                    if (one.solid) stands = Math.sqrt(rx * rx * turned * turned + rz * rz * (1 - turned * turned));
                 }
+                one.deep.value = stands * size;
+                one.back.value = BACK * size;
                 one.mesh.visible = !one.face || turned > FACE.gone;
                 if (one.face) wide *= Math.max(FACE.least, turned);
                 if (one.sheet) { const along = forward.dot(right); wide *= Math.max(EDGE, Math.abs(along)) * (along < 0 ? -1 : 1); }
@@ -247,7 +286,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                 one.mesh.matrixWorld.copy(placed);
                 if (!one.rim) continue;
                 const span = right.length() / size, rise = up.length() / size;
-                placed.makeBasis(view.copy(right).multiplyScalar(1 + LINE / Math.max(0.3, span / 2 - ROOM)), forward.copy(up).multiplyScalar(1 + LINE / Math.max(0.3, rise / 2 - ROOM)), near).setPosition(centre.x - near.x * BACK * size, centre.y - near.y * BACK * size, centre.z - near.z * BACK * size);
+                placed.makeBasis(view.copy(right).multiplyScalar(1 + LINE / Math.max(0.3, span / 2 - ROOM)), forward.copy(up).multiplyScalar(1 + LINE / Math.max(0.3, rise / 2 - ROOM)), near).setPosition(centre);
                 one.rim.matrix.copy(placed);
                 one.rim.matrixWorld.copy(placed);
                 // Its shadow: the same card, fallen along the sun (from where the part is, not from where its card was pushed to).

@@ -1,4 +1,4 @@
-// The title page: an illuminated leaf with the three doodles standing on its lower rule. The doodles are bodies in
+// The title page: an illuminated leaf with the six companions standing on its lower rule. They are bodies in
 // space: they come a moment later, with the 3D library (src/play/cast.js).
 import { TITLE } from './data/words.js';
 import { drawBorder } from './ink/border.js';
@@ -7,7 +7,7 @@ import { seeded } from './random.js';
 
 const MOST_PIXELS = 2;
 
-/** Draws the leaf and says where the doodles stand: { edge: pixels from the lower rim to the rule, tall: how high their window is } */
+/** Draws the leaf and says where the party stands: { edge: pixels from the lower rim to the rule, tall: how high their window is } */
 function drawArt(canvas) {
     const wide = canvas.clientWidth, high = canvas.clientHeight, ratio = Math.min(window.devicePixelRatio || 1, MOST_PIXELS);
     if (!wide || !high) return null;
@@ -35,7 +35,7 @@ export function showTitle(app, { saved, onOpen }) {
     const canvas = app.querySelector('.title-art'), stand = app.querySelector('.title-cast'), buttons = app.querySelector('.title-buttons');
     const watch = new ResizeObserver(() => {
         const place = drawArt(canvas);
-        if (place) Object.assign(stand.style, { bottom: `${place.edge - 2}px`, height: `${place.tall}px`, width: `${place.tall * 2.4}px` });
+        if (place) Object.assign(stand.style, { bottom: `${place.edge - 2}px`, height: `${place.tall}px`, width: `${place.tall * 2.8}px` }); // six stand side by side
     });
     watch.observe(canvas);
     let cast = null, open = true;

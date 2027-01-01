@@ -3,7 +3,7 @@
 import { drawParchment } from './parchment.js';
 import { disc, paint, stroke } from './pen.js';
 
-/** px([x, z]) -> the pixel of a spot in the yard; ways: [[from, to]] in metres; round: where cobbles lie; metre: pixels in one. */
+/** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; round: where cobbles lie; metre: pixels in one. */
 export function drawGround(ctx, wide, high, inks, rng, { px, ways, round, metre }) {
     drawParchment(ctx, wide, high, 'ground', 0);
     ctx.fillStyle = 'rgb(206 203 194 / 0.72)'; ctx.fillRect(0, 0, wide, high);
@@ -26,11 +26,14 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, round, metre 
         y += deep;
     }
     // The ways are worn smooth and lighter.
-    for (const [broad, colour] of [[2.1, 'rgb(84 78 66 / 0.1)'], [1.6, 'rgb(236 232 220 / 0.5)']]) {
-        ctx.strokeStyle = colour; ctx.lineWidth = broad * metre;
-        for (const [from, to] of ways) {
-            const [ax, ay] = px(from), [bx, by] = px(to);
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + bx) / 2 + (by - ay) * 0.12, (ay + by) / 2 - (bx - ax) * 0.12, bx, by); ctx.stroke();
+    ctx.lineJoin = 'round';
+    for (const [broad, colour] of [[0.5, 'rgb(84 78 66 / 0.12)'], [0, 'rgb(238 234 222 / 0.55)']]) {
+        ctx.strokeStyle = colour;
+        for (const { points, wide: lane } of ways) {
+            ctx.lineWidth = (lane + broad) * metre;
+            ctx.beginPath();
+            points.forEach((point, n) => (n ? ctx.lineTo(...px(point)) : ctx.moveTo(...px(point))));
+            ctx.stroke();
         }
     }
     const [cx, cy] = px(round);

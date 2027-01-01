@@ -10,7 +10,7 @@ import { GOWNED, jointsOf, movedOf, poseOf, roundOf, turnsOf, walks } from '../s
 import { MOVES } from '../src/data/moves.js';
 import { WORN } from '../src/form/worn.js';
 import { inksOf } from '../src/ink/pen.js';
-import { dressOf, traitsOf } from '../src/sim/check.js';
+import { DRESS, dressOf, traitsOf } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
 
 const INKS = inksOf(true);
@@ -18,7 +18,7 @@ const INKS = inksOf(true);
 const bare = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
 const dressed = (who, outfit) => ({ ...OUTFITS, [who]: { ...bare, ...outfit } });
 
-test('the wardrobe is sound: every thing has a slot, a picture and known traits, every doodle an outfit that fits', () => {
+test('the wardrobe is sound: every thing has a slot, a picture and known traits, everybody of the party an outfit that fits', () => {
     const known = [...Object.keys(REGARD.speaks), ...STEALTH.helps, ...STEALTH.hinders];
     for (const [key, item] of Object.entries(WEARABLES)) {
         assert.ok(SLOTS.includes(item.slot), `${key} has a slot`);
@@ -35,62 +35,63 @@ test('the wardrobe is sound: every thing has a slot, a picture and known traits,
 });
 
 test('putting something on costs no time, is kept in the chronicle, and can be done at Sundown', () => {
-    const game = start('wardrobe'), { game: next, events } = act(game, { type: 'wear', who: 'blot', slot: 'back', item: 'cloak' });
-    assert.equal(next.outfits.blot.back, 'cloak');
-    assert.equal(game.outfits.blot.back, null);
+    const game = start('wardrobe'), { game: next, events } = act(game, { type: 'wear', who: 'drun', slot: 'back', item: 'cloak' });
+    assert.equal(next.outfits.drun.back, 'cloak');
+    assert.equal(game.outfits.drun.back, null);
     assert.equal(marksLeft(next), marksLeft(game));
-    assert.deepEqual(events, [{ type: 'worn', who: 'blot', slot: 'back', item: 'cloak' }]);
-    assert.equal(act(next, { type: 'wear', who: 'blot', slot: 'back', item: null }).game.outfits.blot.back, null);
-    const actions = [{ type: 'wear', who: 'nib', slot: 'armour', item: 'mail' }, ...Array.from({ length: 9 }, () => ({ type: 'search', where: 'garden' })), { type: 'wear', who: 'gloss', slot: 'head', item: 'hood' }];
+    assert.deepEqual(events, [{ type: 'worn', who: 'drun', slot: 'back', item: 'cloak' }]);
+    assert.equal(act(next, { type: 'wear', who: 'drun', slot: 'back', item: null }).game.outfits.drun.back, null);
+    const actions = [{ type: 'wear', who: 'astaron', slot: 'armour', item: 'mail' }, ...Array.from({ length: 9 }, () => ({ type: 'search', where: 'garden' })), { type: 'wear', who: 'sulwen', slot: 'head', item: 'hood' }];
     const late = replay('wardrobe', actions);
     assert.equal(marksLeft(late), 0);
-    assert.equal(late.outfits.nib.armour, 'mail');
-    assert.equal(late.outfits.gloss.head, 'hood');
+    assert.equal(late.outfits.astaron.armour, 'mail');
+    assert.equal(late.outfits.sulwen.head, 'hood');
     assert.deepEqual(replay('wardrobe', actions), late);
 });
 
 test('what cannot be worn is refused loudly', () => {
     const game = start('refused');
-    assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'head', item: 'cloak' }), /nothing to wear/);
-    assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'head', item: 'crown' }), /nothing to wear/);
-    assert.throws(() => act(game, { type: 'wear', who: 'nib', slot: 'tail', item: null }), /Nobody/);
+    assert.throws(() => act(game, { type: 'wear', who: 'astaron', slot: 'head', item: 'cloak' }), /nothing to wear/);
+    assert.throws(() => act(game, { type: 'wear', who: 'astaron', slot: 'head', item: 'crown' }), /nothing to wear/);
+    assert.throws(() => act(game, { type: 'wear', who: 'astaron', slot: 'tail', item: null }), /Nobody/);
     assert.throws(() => act(game, { type: 'wear', who: 'ivren', slot: 'head', item: null }), /Nobody/);
 });
 
-test('folk judge a doodle by its dress, by their drives', () => {
+test('folk judge a companion by their dress, by their drives', () => {
     assert.deepEqual(traitsOf({ ...bare, head: 'pot', armour: 'mail' }).sort(), ['loud', 'martial']);
-    // Anselm lives for knowledge and has no love of force; Odo is the other way round.
-    assert.deepEqual(dressOf('persuasion', dressed('nib', { body: 'gown' }), 'ivren'), { much: 1, liked: 'learned', scorned: null });
-    assert.deepEqual(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'ivren'), { much: -1, liked: null, scorned: 'martial' });
-    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail', body: 'gown' }), 'ivren').much, 0);
-    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'brokk').much, 1);
-    assert.equal(dressOf('persuasion', dressed('nib', {}), 'brokk').much, 0);
-    // It is the dress of whoever does the thing: Gloss cross-examines, Nib's mail does not matter then.
-    assert.equal(dressOf('intrigue', { ...dressed('nib', { armour: 'mail' }), gloss: bare }, 'ivren').much, 0);
+    // Ivren lives for knowledge and has no love of force; Brokk is the other way round.
+    assert.deepEqual(dressOf('persuasion', dressed('astaron', { body: 'gown' }), 'ivren'), { much: DRESS, liked: 'learned', scorned: null });
+    assert.deepEqual(dressOf('persuasion', dressed('astaron', { armour: 'mail' }), 'ivren'), { much: -DRESS, liked: null, scorned: 'martial' });
+    assert.equal(dressOf('persuasion', dressed('astaron', { armour: 'mail', body: 'gown' }), 'ivren').much, 0);
+    assert.equal(dressOf('persuasion', dressed('astaron', { armour: 'mail' }), 'brokk').much, DRESS);
+    assert.equal(dressOf('persuasion', dressed('astaron', {}), 'brokk').much, 0);
+    // It is the dress of whoever does the thing: Sûlwen cross-examines, Astaron's mail does not matter then.
+    assert.equal(dressOf('lore', { ...dressed('astaron', { armour: 'mail' }), sulwen: bare }, 'ivren').much, 0);
     for (const [skill, { dress }] of Object.entries(SKILLS)) for (const who of Object.keys(FOLK)) {
         const { much } = dressOf(skill, OUTFITS, who);
-        assert.ok(much >= -1 && much <= 1);
+        assert.ok([-DRESS, 0, DRESS].includes(much));
         if (!dress) assert.equal(much, 0);
     }
 });
 
-test('where a doodle wants to go unseen, soft cloth helps and iron clinks', () => {
-    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak' }), 'swan').much, 1);
-    assert.equal(dressOf('observation', dressed('blot', { armour: 'plate' }), 'swan').much, -1);
-    assert.equal(dressOf('observation', dressed('blot', { back: 'cloak', armour: 'plate' }), 'swan').much, 0);
-    assert.equal(dressOf('search', dressed('blot', { back: 'cloak' }), null).much, 0);
+test('where somebody wants to go unseen, soft cloth helps and iron clinks', () => {
+    assert.equal(dressOf('observation', dressed('drun', { back: 'cloak' }), 'swan').much, DRESS);
+    assert.equal(dressOf('observation', dressed('drun', { armour: 'plate' }), 'swan').much, -DRESS);
+    assert.equal(dressOf('observation', dressed('drun', { back: 'cloak', armour: 'plate' }), 'swan').much, 0);
+    assert.equal(dressOf('search', dressed('drun', { back: 'cloak' }), null).much, 0);
 });
 
 test('the dress goes into the throw', () => {
-    const plain = act(start('thrown'), { type: 'watch', who: 'sirwen' }).events[0];
-    const soft = replay('thrown', [{ type: 'wear', who: 'blot', slot: 'head', item: 'hood' }]);
+    const bareHeaded = replay('thrown', [{ type: 'wear', who: 'drun', slot: 'head', item: null }]), plain = act(bareHeaded, { type: 'watch', who: 'sirwen' }).events[0];
+    const soft = replay('thrown', [{ type: 'wear', who: 'drun', slot: 'head', item: 'hood' }]);
     const thrown = act(soft, { type: 'watch', who: 'sirwen' }).events[0];
-    assert.deepEqual(thrown.dice, plain.dice);
-    assert.equal(thrown.total, plain.total + 1);
+    assert.equal(plain.dress.much, 0);
+    assert.deepEqual(thrown.throws, plain.throws);
+    assert.equal(thrown.total, plain.total + DRESS);
     assert.equal(thrown.dress.liked, 'quiet');
 });
 
-test('a doodle stands on the ground, whatever its step', () => {
+test('one of the party stands on the ground, whatever the step', () => {
     for (const [id, build] of Object.entries(BUILDS)) {
         const still = poseOf(build, 0);
         assert.ok(Math.abs(still.far.leg[2][1]) < 1e-9 && Math.abs(still.near.leg[2][1]) < 1e-9, `${id} stands on both feet`);
@@ -107,7 +108,7 @@ test('a doodle stands on the ground, whatever its step', () => {
     }
 });
 
-/** Everybody who is a body: the doodles, and the folk of the court but the swan. */
+/** Everybody who is a body: the party, and the folk of the court but the swan. */
 const BODIES = { ...BUILDS, ...Object.fromEntries(Object.entries(FOLK_LOOKS).filter(([, look]) => look.build).map(([id, look]) => [id, look.build])) };
 
 test('a figure in space is made of sound parts on joints it has, whatever it wears', () => {
@@ -192,7 +193,7 @@ test('a move taken from people moving: every bone points somewhere, a foot is on
         assert.deepEqual(movedOf(build, 'walk', 0.25), movedOf(build, 'walk', 1.25));
         const front = (at) => movedOf(build, 'walk', at).aims.legNear[0] - movedOf(build, 'walk', at).aims.legFar[0];
         assert.ok([0, 0.1, 0.2, 0.3, 0.4].some((at) => front(at) * front(at + 0.5) < 0), `${id} walks on two legs`);
-        const far = roundOf(build, 'walk', 0.011 * build.tall);
-        assert.ok(far > 0.3 && far < 1.6 && roundOf(build, 'walk', 0.011 * build.tall, GOWNED) < far, `${id} gets ${far} m in a round`);
+        const far = roundOf(build, 'walk', 0.0149 * build.tall);
+        assert.ok(far > 0.3 && far < 1.6 && roundOf(build, 'walk', 0.0149 * build.tall, GOWNED) < far, `${id} gets ${far} m in a round`);
     }
 });

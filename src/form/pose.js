@@ -9,7 +9,7 @@ const STEP = 0.38, ARMS = 0.42, LIFT = 6, KNEE = 2.4, BEND = 8, FOREARM = 0.35, 
 const along = ([x, y], angle, far) => [x + Math.sin(angle) * far, y + Math.cos(angle) * far];
 const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
-/** phase: where the legs are in their step, in radians; 0 stands still. Feet at 0, up is minus, the doodle looks to the right.
+/** phase: where the legs are in their step, in radians; 0 stands still. Feet at 0, up is minus, the figure looks to the right.
  *  -> { head: [x, y, half wide, half high], neck, hip, far, near: { arm: [shoulder, elbow, hand], leg: [hip, knee, foot] }, swing, walks } */
 export function poseOf(build, phase = 0) {
     const walks = phase !== 0, swing = Math.sin(phase), spread = Math.asin(build.stance / build.leg);

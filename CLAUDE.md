@@ -63,6 +63,20 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 (then four pictures without words, not in this repo: a party of small figures in single file seen from the side on a path through a wood; the same party on a log over a river before far hazy mountains; on a hilltop looking over ridge after ridge to the horizon; a crowded hall. Read as how scenes are laid out: the party in a row on a lane seen from the side, ridge behind ridge in haze, the way bending to a far goal, things in the foreground overlapping. Nothing of those pictures is copied.)
 
+> More gondorian architecture, not so european
+
+> Clothes layering, z correct. More natural limbs
+
+> Half-chibi proportions. Similar to order of the stick.
+
+> Lane = 2.5d walkable strip like in castle smashers.
+
+> Headpos / shape
+
+> A little bit of shape. Simple. Nose, ears, ...
+
+> Haircards. Look at drag-go for details on dragon meshes
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -75,6 +89,14 @@ How the first draft read that (Claude's reading, not the owner's word; change it
   is followed.
 - **The place** is Dol Amroth, in the world of The Lord of the Rings (the owner's line of 2027-01-01 above): the Prince's
   court by the sea, its library, sea-tower, arcade, well, quay and garden; swans, swan-ships, blue and white.
+
+- **The party** is six, by the owner's word: Astaron (a quarter elf among the High Men, arms master; swears by the stars,
+  leads, stands in front), Drûn (a woman of the coast, thief with a little magic), Erdan Fuxfell (fire mage), Hâgbart
+  (sailor), an elven storm mage and a plainsman martial artist. The last two have no names from the owner yet: `Sûlwen`
+  and `Tarn` are placeholders of our own (`src/data/party.js`). The six replaced the three doodles of the first drafts;
+  the book now tells of six companions who came to Dol Amroth, and an unfinished page is scraped with their tale on it.
+- **Proportions** went from four heads to six ("More natural poses and proportions") and back to a little under five
+  ("Half-chibi proportions. Similar to order of the stick."): `src/data/peoples.js`. The last word counts.
 
 Not in the brief = not decided. Genre details, setting, names, length, combat, fonts, sound, language: all open.
 
@@ -92,7 +114,7 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Fail early**: the rules throw on what must not happen; no silent fallbacks.
 - **No scripted events**: what happens at the court comes out of drives, roles and rules in `src/data/court.js`. A morning
   without a theft is not patched, the next seed is tried.
-- **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
+- **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and the party say,
   choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
 - **Everybody is of a people** (`src/data/peoples.js`: Men of the coast, High Men, Elves, Halflings, Dwarves, Orcs), in the
   normal range of skin and hair. Figures are stick figures with a little more to them (hair, ears, beards, large eyes, flat
@@ -109,19 +131,41 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
   A picture may have red in it: the game takes it out until the pot is found (`src/ink/art.js`).
   The look (the owner's lines "John howe lord of the rings, lord of the rings movies restyled", "'Realistic' fantasy",
-  "Less disney, more gondor, minas ..."): the stonework of an old, proud, fading sea-kingdom of Men: monumental and austere,
-  great pale ashlar, round arches, plain strong towers, slate and old bronze, weathered and real in form and material, under
-  a grey sea light; painted in watercolour over fine pencil, muted. No fairy-tale shapes, no bright colours, no ornament
-  painted on walls. Said in the prompts as qualities, never with the name of an artist, a film or a game. The set in the game
-  is `stern/…` (house, tower, arcade, citadel, ship, sea) with trees, well and garden of the sets before it; the earlier
-  sets (`art/…` woodcuts, `nouveau/…` posters, `painted/…` washes with ornament, `gondor/…` too sweet) stay in `jobs.json`.
+  "Less disney, more gondor, minas ...", "More gondorian architecture, not so european"): the stonework of an ancient
+  sea-empire in its long decline, older than the Middle Ages: colossal smooth white walls that lean inward, almost without
+  windows, shallow domes, round arches on plain thick columns, flat roofs and terraces, bronze doors green with age, a few
+  carved emblems; weathered, solemn, real in form and material, under a hazy sea light; painted in watercolour over fine
+  pencil, muted. Not medieval Europe: no battlements, no pointed arches, no turret roofs. Said in the prompts as qualities,
+  never with the name of an artist, a film or a game. The set in the game is `realm/…` (house of records, sea-tower,
+  arcade, well, the citadel on its rock) with the ship and sea of `stern/…` and trees and garden of the sets before; all
+  earlier sets stay in `jobs.json`. Pictures are cut from a flat pink background (`cut.py`; `keen` for white things).
   The ground is pale flagstones (`src/ink/ground.js`). The swan-ship keeps a small plain carved swan's head on her prow.
+- **The rules are our own, percentile, open-ended** (the owner: "Rolemaster rpg system adjacent": in spirit only; no table,
+  number set or text of any published game is copied). A sheet (`src/data/party.js`) has eight stats from 1 to 100 and
+  skills in ranks; `statBonus` and `rankBonus` say what they add. A throw (`src/sim/check.js`) is one d100, thrown again and
+  added from 96 up, thrown again and taken off from 5 down, plus the two stats of the skill, its ranks and ±10 for dress,
+  against what the thing needs (`DIFFICULTY`, `GRADE` in `src/data/court.js`; 101 is an even task). Every die is named by
+  seed, rule, mark and its place in the chain (`src/random.js`), so a replay throws the same. Who does a skill is the best
+  of the party at it (`SKILLS[...].by`; a test holds that). When the rules change what a saved chronicle would replay
+  into, raise the number in the save key (`src/save.js`).
+- **One walks on lanes** (`src/stage/lane.js`, pure; the lanes of a scene are data, `LANES` in `src/data/yard.js`): a lane is
+  a strip of ground with depth, as in a side-scroller, from junction to junction, and may run any course seen from above
+  (a curve, a ring around a castle). A tap sends the party to the nearest place on a lane; they go the shortest way over
+  the junctions, one behind the other on the way the first one came. The eye goes along and looks a little the way they
+  walk (`EYE`), so the lane runs into the picture and what lies ahead (the citadel) stands at the horizon; it never turns
+  far from looking across the yard, because houses are flat sheets that face it. What only stands there and is round
+  (trees, name tags, far landmarks) turns to the eye about its upright; the far sea stands before the eye wherever it looks.
+  Walking is only shown: the sim and the save know places, not spots.
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
-- **Characters are drawings on a skeleton in space**, the doodles and the folk alike (the swan is a sheet): the joints are
+- **Characters are drawings on a skeleton in space**, the party and the folk alike (the swan is a sheet): the joints are
   in space, but what is seen is never a solid, only flat drawn cards along limbs, head and face, and fins for what hangs
   (capes, long hair), each turning to the eye; so a figure reads as a drawing. Thin lines that take some of the colour
-  they surround, and only around a figure's parts, never between two that meet: limbs have no seams. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
+  they surround, and only around a figure's parts, never between two that meet: limbs have no seams. Limbs have flesh
+  (`src/form/shape.js`), a head has a chin, a nose and ears: a little shape, kept simple. What covers what is right from
+  everywhere: every spot of a card knows how far the round thing it shows stands out and is that much nearer in the depth
+  of the picture (`bulgeOf` in `figure.js`), so a sleeve lies before a gown and a leg inside it; only what is on a head is
+  laid over each other as a drawing is. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
   `src/stage/figure.js` puts the cards on the joints, lights them and lets them throw shadows.
 - **Light and shadow** (tricks read in Drago-Go): a card knows how the thing it shows is rounded (a picture of slopes,
   as a normal map), and the sun lights it in two tones with a warm seam, the sky on what faces up and the ground on what
@@ -146,7 +190,7 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 ```
 index.html              shell
 src/main.js             title page, opens the book (the yard and three.js load then); ?figures opens figures.js
-src/figures.js          everybody on one stage: the peoples in their range, the cast, every doodle in every thing
+src/figures.js          everybody on one stage: the peoples in their range, the cast, everybody of the party in every thing
 src/title.js            the title page
 src/update.js           registers the service worker; a new version is shown on the next visit to the title page
 src/sw.js               the service worker: keeps the whole game on the device
@@ -154,11 +198,11 @@ src/save.js             the chronicle on the device: seed and actions
 src/random.js           luck by name: chance(), pick(), die(), seeded()
 src/style.css           global style and colour tokens
 src/data/court.js       the court of Dol Amroth: hours, places, the pot, folk with drives, roles, difficulties
-src/data/party.js       the three doodles, their attributes and skills
-src/data/wearables.js   capes, cloth and armour: slots, things with traits, what each doodle has on, what traits do
+src/data/party.js       the party of six: their sheets (stats, skills in ranks)
+src/data/wearables.js   capes, cloth and armour: slots, things with traits, what each of the party has on, what traits do
 src/data/peoples.js     the peoples: how each is built, its ears, its range of skin and hair
-src/data/looks.js       who is of which people and what is their own: the doodles (BUILDS), the folk and their clothes (FOLK_LOOKS)
-src/data/yard.js        what stands where in the yard, and the eye
+src/data/looks.js       who is of which people and what is their own: the party (BUILDS), the folk and their clothes (FOLK_LOOKS)
+src/data/yard.js        what stands where in the yard, its lanes, and the eye
 src/data/words.js       every word the game says; events become lines here
 src/sim/world.js        the court that runs by itself: tick(), createWorld()
 src/sim/check.js        a throw of two dice and a skill, and what the doer's dress does to it
@@ -170,11 +214,11 @@ public/art/             the painted pictures (webp)
 src/ink/face.js         what is drawn on a face, and the weaves of cloth; parts.js: a part of a figure painted on its card
 src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
-src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; walk.js: walking as numbers (pure)
-src/play/yard.js        the yard as a scene: sheets, folk, doodles, the eye
+src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; walk.js, lane.js: walking and lanes as numbers (pure)
+src/play/yard.js        the yard as a scene: sheets, folk, the party on its lanes, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game
-src/play/wardrobe.js    the page where the doodles are dressed
+src/play/wardrobe.js    the page where the party is dressed
 src/play/cast.js        a few figures in a small window of their own (wardrobe, title page)
 public/manifest.json    PWA manifest (relative paths)
 scripts/gen-icons.mjs   draws the PWA icons (prebuild)

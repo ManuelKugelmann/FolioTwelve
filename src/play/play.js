@@ -13,7 +13,7 @@ import { createYard } from './yard.js';
 /** seed, actions: the chronicle so far; onClose(): the book is shut. */
 export function openPlay(app, { seed, actions, onClose }) {
     let game = replay(seed, actions), busy = true;
-    /** busy: the doodles are in the middle of something; taps on the page wait, and so does the Keeper. */
+    /** busy: the party is in the middle of something; taps on the page wait, and so does the Keeper. */
     const occupy = (now) => { busy = now; panel.free(!now); };
     const done = [...actions], hasRed = () => Boolean(game.found || game.over?.right);
     app.innerHTML = '<section class="play"><div class="miniature"><canvas class="stage"></canvas></div><aside class="panel page"></aside></section>';
@@ -82,7 +82,8 @@ export function openPlay(app, { seed, actions, onClose }) {
         if (section.querySelector('.overlay')) return;
         if (hit.kind === 'ground') { yard.walkTo(hit.at); return; }
         occupy(true);
-        await yard.walkTo(yard.before(hit), hit.kind === 'person' ? 1 : -1);
+        const stand = yard.before(hit);
+        await yard.walkTo(stand.at, stand.face);
         await (hit.kind === 'person' ? talk(hit.id) : search(hit.id));
         await settle();
     }
@@ -94,7 +95,7 @@ export function openPlay(app, { seed, actions, onClose }) {
         if (!await accuse(false)) await settle();
     }
 
-    /** One thing put on or taken off: it takes no time and says nothing; the doodles in the yard are drawn again. */
+    /** One thing put on or taken off: it takes no time and says nothing; the party in the yard is drawn again. */
     function wear(who, slot, item) {
         const action = { type: 'wear', who, slot, item };
         game = act(game, action).game;

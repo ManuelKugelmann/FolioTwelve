@@ -1,10 +1,10 @@
 // The Prince's court at Dol Amroth as data: its hours, places, folk and what they do all day. The rules in src/sim/ read this and nothing else;
 // who takes the red ink is nowhere written down, it comes out of the drives and roles below and the luck of the seed.
 
-/** The hours of the day. The world runs by itself through the first MORNING of them, then the doodles wake. */
+/** The hours of the day. The world runs by itself through the first MORNING of them, then the companions come. */
 export const HOURS = ['Midnight', 'Cockcrow', 'Sunrise', 'Forenoon', 'Noon', 'Waning', 'Sundown'];
 export const MORNING = 4;
-/** Candle-marks: so many things the doodles can do in an hour. At Sundown the Keeper comes. */
+/** Candle-marks: so many things the companions can do in an hour. At Sundown the Keeper comes. */
 export const MARKS_PER_HOUR = 3;
 export const MARKS = MARKS_PER_HOUR * (HOURS.length - MORNING);
 
@@ -32,12 +32,14 @@ export const POT = {
 /** Hearsay: how often a thing is passed on wrong, with somebody else in it. */
 export const GOSSIP = { garbled: 0.3 };
 
-/** What a throw of two dice and a skill has to reach. */
-export const DIFFICULTY = { ask: 10, watch: 9, cross: 10, search: 10 };
+/** What a throw (src/sim/check.js) has to reach. 101 is an even task; these are routine for who is good at them, and
+ *  watching somebody unseen is a little harder. GRADE: what one step of guard, deceit or wariness adds to that. */
+const EVEN = 101, ROUTINE = EVEN - 30;
+export const DIFFICULTY = { ask: ROUTINE, watch: ROUTINE + 10, cross: ROUTINE, search: ROUTINE }, GRADE = 12;
 
 /** drives 0..5 (AdventureCraft: survival, luxury, dominance, belonging, knowledge, lawful, moral). They also say what
- *  somebody makes of a doodle's dress (REGARD in data/wearables.js).
- *  guard: how hard they are to talk round; deceit: how well they hold a story together; stained: red hands for a good reason. */
+ *  somebody makes of a companion's dress (REGARD in data/wearables.js).
+ *  guard: how hard they are to talk round; deceit: how well they hold a story together, both in grades (GRADE); stained: red hands for a good reason. */
 export const FOLK = {
     ivren: {
         name: 'Master Ivren', role: 'scribe', speaks: true, suspect: false, guard: 0, deceit: 0,
