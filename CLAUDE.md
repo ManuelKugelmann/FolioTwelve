@@ -190,8 +190,8 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   one bendy card for each arm and leg (a `hose`: it bows where the two bones make a corner, a little thicker where it
   begins, with a hint of flesh: between a plain tube and a muscled limb), cards for trunk and clothes.
   What sits on a head and what hangs has real depth and its own place (`src/stage/shapes.js`): a cape as a sheet around
-  the back (fins of cards flickered against what was under them): gathered at the neck, wider than the arms under
-  it, falling in folds to a scalloped hem, darker inside, its line a second sheet a little further around, hats turned on a lathe, the head, a cap of hair or a
+  the back (fins of cards flickered against what was under them): held together at the throat and falling open from there to its
+  arc at the hem, wider than the arms under it, in folds to a scalloped hem, its open edges turned in, darker inside, its line a second sheet a little further around, hats turned on a lathe, the head, a cap of hair or a
   hood as shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
   with one picture), the face as its drawing laid on the front of the head as from a lantern, so it goes around with it.
   Thin lines that take some of the colour they surround, and only around a figure's parts, never between two that meet.

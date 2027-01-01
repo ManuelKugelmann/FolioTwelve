@@ -193,7 +193,7 @@ function cardOf(part, rest) {
         // A hat, and a cape (only an arc of the round): turned on a lathe around the upright of its joint, a real one.
         const { shape, wide, high, hem } = latheShape(part), [x, y, z] = part.at, most = Math.max(...part.profile.map(([radius]) => radius)), more = 1 + LINE / most;
         // The line of a cape: the same sheet a little further around at both ends, so its open edges have one too.
-        const edge = part.arc ? latheShape({ ...part, arc: [part.arc[0] - LINE / most, part.arc[1] + 2 * LINE / most] }).shape : null;
+        const edge = part.arc ? latheShape({ ...part, arc: [part.arc[0] - LINE / most, part.arc[1] + 2 * LINE / most], hem }).shape : null;
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
         return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, edge, inside: part.arc ? INSIDE : 0, what: { kind: 'shell', wide, high, jags: 0, hem } }];
     }
