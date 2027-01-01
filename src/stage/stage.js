@@ -6,19 +6,21 @@
 // What covers what: sheets are drawn from far to near by the spot they stand on, without asking the depth of a pixel.
 // A figure takes its turn in that row by the spot under its feet, as if it were one sheet, and only its own parts (and
 // other figures) cover each other pixel by pixel.
-import { CanvasTexture, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { CanvasTexture, Color, DoubleSide, Frustum, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Sphere, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import { createFigure, fallen } from './figure.js';
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0), MOST_PIXELS = 2, SEEN = 40, SHADE = -5; // SEEN: how solid a spot of a sheet must be to be touched, of 255; SHADE: when shadows are drawn: after the ground (less), before all that stands (0)
 // Where the sun stands (towards it), what the sky gives to what faces up and the ground to what faces down, and the tone of a shadow on the ground.
 const LIGHT = { sun: [-0.5, 0.74, 0.45], above: '#dcdcec', below: '#c9b3b6', tint: '#b9bcd8' }; // above: the tone of what is turned from the sun (not far from white: the shading is slight)
 
+const ROOM = 2.6; // metres around a figure within which all of it and its shadow lie
+
 /** across: degrees the eye sees from left to right in a tall window; in a wide one it sees at least `least` degrees from top to bottom, and more to the sides. */
 export function createStage(canvas, { across = 50, least = 40, most = 64 } = {}) {
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOST_PIXELS));
     const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.5, 200), ray = new Raycaster(), sheets = [], figures = [], turning = [];
-    const seen = new Matrix4(), spot = new Vector3();
+    const seen = new Matrix4(), spot = new Vector3(), view = new Frustum(), room = new Sphere(new Vector3(), ROOM);
     const light = { sun: { value: new Vector3(...LIGHT.sun).normalize() }, above: { value: new Color(LIGHT.above) }, below: { value: new Color(LIGHT.below) }, tint: { value: new Color(LIGHT.tint) }, range: { value: new Vector2(camera.near, camera.far) } };
     let frame = 0, last = 0, each = () => {};
 
@@ -27,7 +29,12 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
     renderer.setTransparentSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || depth(b) - depth(a) || a.id - b.id);
     scene.onBeforeRender = () => {
         seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        view.setFromProjectionMatrix(seen);
         for (const one of figures) {
+            // A figure that is out of sight is not drawn or turned to the eye, and neither is its shadow (its many cards are not looked through one by one).
+            room.center.setFromMatrixPosition(one.root.matrixWorld).y += ROOM / 2;
+            one.cards.visible = one.shades.visible = view.intersectsSphere(room);
+            if (!one.cards.visible) continue;
             one.root.userData.depth = spot.setFromMatrixPosition(one.root.matrixWorld).applyMatrix4(seen).z;
             one.face(camera);
         }
