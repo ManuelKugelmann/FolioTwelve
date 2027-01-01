@@ -52,11 +52,10 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
     // A thing is its painted picture where there is one (art), and its drawing until that is there.
     const pictured = things.map((thing, n) => {
-        const one = standing(thing, (ctx, wide, high, colours) => (painted(thing.art) ? drawArt(ctx, wide, high, thing.art, reddened, thing.fade)
+        const one = standing({ ...thing, cast: !thing.fade }, (ctx, wide, high, colours) => (painted(thing.art) ? drawArt(ctx, wide, high, thing.art, reddened, thing.fade)
             : SCENERY[thing.draw](ctx, wide, high, colours, seeded(`${thing.draw}-${n}`))), thing.touch);
         one.put(thing.at);
         if (thing.flip) one.face(-1);
-        if (thing.shadow) shadow(thing.shadow).put(thing.at, 0.01);
         return thing.art ? one : null;
     }).filter(Boolean);
     loadArt().then(() => { if (open) for (const one of pictured) one.paint(inks); });
@@ -70,9 +69,9 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     const folk = Object.fromEntries(Object.keys(FOLK).map((id) => {
         const look = FOLK_LOOKS[id], touch = { kind: 'person', id };
         const body = look.build ? { ...walker(look.build, () => formOf(look.build, look.garb), FRONT, touch), side: -1, yaw: Math.PI - FRONT }
-            : { sheet: standing(look.sheet, drawSwan, touch) };
+            : { sheet: standing({ ...look.sheet, cast: true }, drawSwan, touch) };
         return [id, {
-            ...body, shade: shadow(look.build ? 1.5 : 1), at: [0, 0], goal: [0, 0],
+            ...body, shade: shadow(look.build ? 1.1 * look.build.tall : 0.8), at: [0, 0], goal: [0, 0],
             tag: standing(TAG, (ctx, wide, high, colours) => drawTag(ctx, wide, high, look.tag, colours, FOLK[id].speaks), touch),
             tops: look.tops ?? (look.build.head[3] - look.build.head[1] + 8) * UNIT * look.build.tall
         }];
@@ -108,7 +107,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
             if (Math.abs(x - one.at[0]) > 0.002) one.side = Math.sign(x - one.at[0]);
             one.at = [x, z];
         }
-        if (one.stale) one.figure.dress(solidOf(one.parts(), inks), inks.ink);
+        if (one.stale) one.figure.dress(solidOf(one.parts(), inks));
         one.stale = false;
         one.yaw += nearest(want - one.yaw) * Math.min(1, passed * TURN);
         // The head looks a little towards the eye, unless that is behind its back.

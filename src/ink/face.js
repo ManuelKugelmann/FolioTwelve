@@ -1,5 +1,5 @@
-// What is drawn on a head in space, and the weaves of cloth: small pictures that src/stage/figure.js lays on its parts.
-// A head's picture goes once around it: its middle is the middle of the face, and it is twice as wide as high.
+// What is drawn on a head, and the weaves of cloth; and a figure's parts made ready for the stage, each with its painting.
+import { paintPart } from './parts.js';
 import { disc, INK, paint, stroke } from './pen.js';
 
 const oval = (x, y, rx, ry) => { const out = new Path2D(); out.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); return out; };
@@ -33,14 +33,10 @@ function features(ctx, inks, by, face) {
     stroke(ctx, [[-0.13 * by, 0.47 * by], [0, 0.5 * by], [0.13 * by, 0.46 * by]], 0.055 * by);
 }
 
-/** face: what the build says of it (data/looks.js); skin: the colour of the head. */
-export function drawFace(ctx, wide, high, face, skin, inks) {
-    ctx.fillStyle = skin;
-    ctx.fillRect(0, 0, wide, high);
-    ctx.save();
-    ctx.translate(wide / 2, high / 2);
-    features(ctx, inks, wide / (Math.PI * 2), face);
-    ctx.restore();
+/** The face on its card before a head (src/stage/figure.js): wide, high: the head's radii, in the units the card is drawn in (y up). */
+export function paintFace(ctx, wide, high, face, inks) {
+    ctx.scale(1, -high / wide);
+    features(ctx, inks, wide * 0.95, face);
 }
 
 /** Cloth as a tile that repeats: white where the colour of the cloth shows, ink where it is stitched or linked. */
@@ -61,8 +57,9 @@ export const WEAVES = {
     }
 };
 
-/** A figure's parts (src/form/body.js) as the stage wants them: colours of the desk, the face and the weave as small pictures. */
-export const solidOf = (parts, inks) => parts.map((part) => ({
-    ...part, color: inks[part.ink], tile: WEAVES[part.weave] ?? null,
-    texture: part.face ? (ctx, wide, high) => drawFace(ctx, wide, high, part.face, inks[part.ink], inks) : null
+/** A figure's parts (src/form/body.js) as the stage wants them: each with the painting of its card, a head with that of its face. */
+export const solidOf = (parts, inks) => parts.map((part, n) => ({
+    ...part,
+    paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], ink: inks.ink, weave: WEAVES[part.weave] ?? null, bare: part.bare, name: `${part.on}-${n}` }),
+    paintFace: part.face ? (ctx, wide, high) => paintFace(ctx, wide, high, part.face, inks) : null
 }));

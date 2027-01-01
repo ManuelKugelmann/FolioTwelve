@@ -4,7 +4,7 @@ export const ART = {
     library: { file: 'art/library.webp', wide: 843, high: 708 },
     tower: { file: 'art/tower.webp', wide: 426, high: 930 },
     arcade: { file: 'art/arcade.webp', wide: 1064, high: 393 },
-    quay: { file: 'art/quay.webp', wide: 1071, high: 830 },
+    quay: { file: 'art/quay.webp', wide: 1026, high: 768 },
     well: { file: 'art/well.webp', wide: 341, high: 640 },
     garden: { file: 'art/garden.webp', wide: 1200, high: 218 },
     pine: { file: 'art/pine.webp', wide: 474, high: 800 },

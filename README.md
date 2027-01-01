@@ -40,8 +40,9 @@ The place is borrowed from The Lord of the Rings; the folk, the book and the sto
 - **Capes, cloth and armour**: the doodles have arms and legs with some width and a wardrobe (tab "Dress"): four slots,
   sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the butler
   and puts off the master of the library, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
-- **Bodies in space**: the doodles and the folk are solid figures (parts on joints, flat colour with one tone of shade, an
-  ink line around each part), as Drago-Go's dragons are; they turn where they walk and look at the eye when they stand.
+- **Drawings on a skeleton**: the doodles and the folk have their joints in space, but what is seen is flat drawn cards
+  along limbs, head and face, and fins for capes and hair, each turning to the eye. The sun lights them in two tones
+  (every card knows how the thing it shows is rounded) and they throw shadows on the ground, as the houses and trees do.
 - **The peoples of Middle-earth**: everybody is one of a people (Men of the coast, High Men, Elves, Halflings, Dwarves,
   Orcs), each with its build, its ears and a range of skin and hair; stick figures with a little more to them: hair,
   beards, large eyes. `?figures` shows every people, the cast, and every doodle in every thing.

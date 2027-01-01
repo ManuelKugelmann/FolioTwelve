@@ -1,24 +1,25 @@
-// A small stage in real depth: drawn sheets that stand upright on their spots or lie on the ground, and figures that are
-// solid things (figure.js), seen by one eye, so nearer things pass farther ones when the eye moves. This folder is the
+// A small stage in real depth: drawn sheets that stand upright on their spots or lie on the ground, and figures whose
+// joints are in space and whose parts are drawn cards (figure.js), seen by one eye, so nearer things pass farther ones when the eye moves. This folder is the
 // only one that talks to three.js; a scene uses the stage through what createStage returns, so another renderer can take
 // its place without a scene noticing.
 //
 // What covers what: sheets are drawn from far to near by the spot they stand on, without asking the depth of a pixel.
 // A figure takes its turn in that row by the spot under its feet, as if it were one sheet, and only its own parts (and
 // other figures) cover each other pixel by pixel.
-import { CanvasTexture, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
-import { createFigure } from './figure.js';
+import { CanvasTexture, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { createFigure, fallen } from './figure.js';
 
-const GROUND = new Plane(new Vector3(0, 1, 0), 0), MOST_PIXELS = 2, LINE = 2, GRAIN = 4.5, SUN = [-0.45, 0.8, 0.55], SEEN = 40; // SEEN: how solid a spot of a sheet must be to be touched, of 255
+const GROUND = new Plane(new Vector3(0, 1, 0), 0), MOST_PIXELS = 2, SEEN = 40, SHADE = -5; // SEEN: how solid a spot of a sheet must be to be touched, of 255; SHADE: when shadows are drawn: after the ground (less), before all that stands (0)
+// Where the sun stands (towards it), what the sky gives to what faces up and the ground to what faces down, and the tone of a shadow on the ground.
+const LIGHT = { sun: [-0.5, 0.74, 0.45], above: '#c3c6e6', below: '#c9b3b6', tint: '#b9bcd8' };
 
 /** across: degrees the eye sees from left to right in a tall window; in a wide one it sees at least `least` degrees from top to bottom, and more to the sides. */
 export function createStage(canvas, { across = 50, least = 40, most = 64 } = {}) {
-    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOST_PIXELS));
     const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.5, 200), ray = new Raycaster(), sheets = [], figures = [];
-    const pixels = renderer.getPixelRatio(), seen = new Matrix4(), spot = new Vector3();
-    // What all figures share: where the light comes from, how wide the strokes of the shade and the ink line are, in pixels of the picture.
-    const light = { sun: { value: new Vector3(...SUN).normalize() }, grain: { value: GRAIN * pixels } }, pen = { line: { value: LINE * pixels }, size: { value: new Vector2(1, 1) } };
+    const seen = new Matrix4(), spot = new Vector3();
+    const light = { sun: { value: new Vector3(...LIGHT.sun).normalize() }, above: { value: new Color(LIGHT.above) }, below: { value: new Color(LIGHT.below) }, tint: { value: new Color(LIGHT.tint) } };
     let frame = 0, last = 0, each = () => {};
 
     // A part of a figure stands in the row where the figure's feet are.
@@ -26,14 +27,16 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
     renderer.setTransparentSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || depth(b) - depth(a) || a.id - b.id);
     scene.onBeforeRender = () => {
         seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-        for (const { root } of figures) root.userData.depth = spot.setFromMatrixPosition(root.matrixWorld).applyMatrix4(seen).z;
+        for (const one of figures) {
+            one.root.userData.depth = spot.setFromMatrixPosition(one.root.matrixWorld).applyMatrix4(seen).z;
+            one.face(camera);
+        }
     };
 
     function fit() {
         const wide = canvas.clientWidth, high = canvas.clientHeight;
         if (!wide || !high) return;
         renderer.setSize(wide, high, false);
-        renderer.getDrawingBufferSize(pen.size.value);
         camera.aspect = wide / high;
         camera.fov = Math.min(most, Math.max(least, 2 * Math.atan(Math.tan(across * Math.PI / 360) / camera.aspect) * 180 / Math.PI));
         camera.updateProjectionMatrix();
@@ -43,8 +46,8 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
     fit();
 
     /** A drawn sheet. draw(ctx, wide, high, ...what paint() is given), in pixels. lying: flat on the ground instead of upright on its lower edge.
-     *  order: what is drawn before what, where depth does not say it (ground, shadows). touch: what a tap on it means. */
-    function sheet({ wide, high, px = 96, draw, lying = false, order = 0, touch = null }) {
+     *  order: what is drawn before what, where depth does not say it (ground, marks on it). cast: it throws its shadow on the ground. touch: what a tap on it means. */
+    function sheet({ wide, high, px = 96, draw, lying = false, order = 0, cast = false, touch = null }) {
         const picture = document.createElement('canvas');
         picture.width = Math.round(wide * px); picture.height = Math.round(high * px);
         const ctx = picture.getContext('2d', { willReadFrequently: Boolean(touch) }), texture = new CanvasTexture(picture);
@@ -55,24 +58,33 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
         const mesh = new Mesh(shape, new MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, side: DoubleSide }));
         mesh.renderOrder = order;
         scene.add(mesh);
+        // Its shadow: the same picture, laid down along the sun from its lower edge.
+        const shade = cast ? new Mesh(shape, fallen(texture, light.tint)) : null;
+        if (shade) {
+            const { x, y, z } = light.sun.value;
+            shade.matrixAutoUpdate = false; shade.frustumCulled = false; shade.renderOrder = SHADE;
+            shade.userData.lay = (at, side) => { shade.matrix.makeBasis(new Vector3(side, 0, 0), new Vector3(-x / y, 0, -z / y), new Vector3(0, 1, 0)).setPosition(at.x, 0.012, at.z); shade.matrixWorld.copy(shade.matrix); };
+            shade.userData.lay(mesh.position, 1);
+            scene.add(shade);
+        }
         const one = {
             mesh, touch, wide, high,
             paint(...given) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, picture.width, picture.height); draw(ctx, picture.width, picture.height, ...given); texture.needsUpdate = true; },
             /** Puts it on a spot of the ground; lift: metres over it. */
-            put([x, z], lift = 0) { mesh.position.set(x, lift, z); },
+            put([x, z], lift = 0) { mesh.position.set(x, lift, z); shade?.userData.lay(mesh.position, mesh.scale.x); },
             /** Mirrors it: -1 looks the other way. */
-            face(side) { mesh.scale.x = side; },
-            fade(much) { mesh.material.opacity = much; mesh.visible = much > 0; },
+            face(side) { mesh.scale.x = side; shade?.userData.lay(mesh.position, side); },
+            fade(much) { mesh.material.opacity = much; mesh.visible = much > 0; if (shade) shade.visible = much > 0.5; },
             solidAt({ x, y }) { return ctx.getImageData(Math.min(picture.width - 1, Math.floor(x * picture.width)), Math.min(picture.height - 1, Math.floor((1 - y) * picture.height)), 1, 1).data[3] > SEEN; }
         };
         sheets.push(one);
         return one;
     }
 
-    /** A solid figure (figure.js): { joints, scale, touch } -> { dress(parts, line), put, turn, pose, touch, close } */
+    /** A figure of cards on joints (figure.js): { joints, scale, touch } -> { dress(parts), put, turn, pose, touch, close } */
     function figure(spec) {
-        const one = createFigure(spec, { light, pen });
-        scene.add(one.root);
+        const one = createFigure(spec, light, SHADE);
+        scene.add(one.root, one.cards, one.shades);
         figures.push(one);
         return one;
     }
@@ -83,7 +95,7 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
         ray.setFromCamera(new Vector2((clientX - box.left) / box.width * 2 - 1, 1 - (clientY - box.top) / box.height * 2), camera);
         const hit = ray.intersectObjects(sheets.filter((one) => one.touch && one.mesh.visible).map((one) => one.mesh), false)
             .find(({ object, uv }) => sheets.find((one) => one.mesh === object).solidAt(uv));
-        const body = ray.intersectObjects(figures.filter((one) => one.touch).map((one) => one.root), true)[0];
+        const body = ray.intersectObjects(figures.filter((one) => one.touch).map((one) => one.cards), true)[0];
         if (body && (!hit || body.distance < hit.distance)) return { touch: figures.find((one) => one.root === body.object.userData.foot).touch };
         if (hit) return { touch: sheets.find((one) => one.mesh === hit.object).touch };
         const point = ray.ray.intersectPlane(GROUND, new Vector3());
@@ -113,6 +125,7 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
             document.removeEventListener('visibilitychange', rest);
             watch.disconnect();
             for (const { mesh } of sheets) { mesh.material.map.dispose(); mesh.material.dispose(); mesh.geometry.dispose(); }
+            scene.traverse((it) => { if (it.material?.isShaderMaterial) it.material.dispose(); });
             for (const one of figures) one.close();
             renderer.dispose();
             renderer.forceContextLoss(); // a browser gives a page only so many of these

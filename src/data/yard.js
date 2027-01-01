@@ -22,19 +22,19 @@ export const SITES = {
     tower: { draw: 'tower', ...picture('tower', 8), at: [-2.6, -9], spot: [-3, -6] },
     arcade: { draw: 'arcade', ...picture('arcade', 12), at: [5.6, -7.2], spot: [5.2, -5.2] },
     quay: { draw: 'quay', ...picture('quay', 10), at: [16.5, -6], spot: [12.6, -3.4] },
-    well: { draw: 'well', ...picture('well', 2.5), at: [1, -0.6], spot: [3.6, -0.2], shadow: 3 },
+    well: { draw: 'well', ...picture('well', 2.5), at: [1, -0.6], spot: [3.6, -0.2] },
     garden: { draw: 'garden', ...picture('garden', 7), at: [9.4, 2.6], spot: [9.2, 1.5] }
 };
 
 /** What only stands there. fade: its lower edge runs out into the page; flip: it is seen mirrored. */
 export const PROPS = [
     { draw: 'hills', ...picture('sea', 104), at: [0, -24.5], fade: true },
-    { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3], shadow: 3.4 },
-    { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11], shadow: 2 },
-    { draw: 'tree', ...picture('cypress', 1.8), at: [11.6, -10.5], shadow: 2, flip: true },
-    { draw: 'tree', ...picture('stonepine', 4.8), at: [21.5, -1], shadow: 3.6 },
-    { draw: 'tree', ...picture('stonepine', 5.2), at: [-19, 5.5], shadow: 3.8, flip: true },
-    { draw: 'tree', ...picture('pine', 5.2), at: [20.5, 7], shadow: 3.8, flip: true }
+    { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3] },
+    { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11] },
+    { draw: 'tree', ...picture('cypress', 1.8), at: [11.6, -10.5], flip: true },
+    { draw: 'tree', ...picture('stonepine', 4.8), at: [21.5, -1] },
+    { draw: 'tree', ...picture('stonepine', 5.2), at: [-19, 5.5], flip: true },
+    { draw: 'tree', ...picture('pine', 5.2), at: [20.5, 7], flip: true }
 ];
 
 /** Trodden ways, from the middle of the yard to every place. */

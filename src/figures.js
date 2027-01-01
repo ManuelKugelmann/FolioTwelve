@@ -51,7 +51,7 @@ export function showFigures(app, red, turn, show) {
         const all = figures();
         all.forEach(([build, parts, phase], n) => {
             const figure = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall }), pose = turnsOf(build, phase), line = Math.min(LINE, all.length - Math.floor(n / LINE) * LINE);
-            figure.dress(solidOf(parts, inks), inks.ink);
+            figure.dress(solidOf(parts, inks));
             pose.turns.back = [0, 0, phase ? -0.2 : 0];
             figure.pose(pose);
             figure.turn(turn);

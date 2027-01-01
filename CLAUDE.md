@@ -33,6 +33,22 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > Songs of Silence
 
+> Refine characters
+
+(then a link to a picture: an illustration by Alphonse Mucha, about 1898, and:)
+
+> Thinner outlines, more painted/anime/pentiment/mucha/art deco
+
+> The 3d nature of the jnderlying tech shoikd not be apparent. Use masked fins and cards along limbs, face, etc
+
+> Shadows snd lighting. Normalmaps ? Check Drago-go rendering tricks.
+
+> Lodoss war.
+>
+> Use an oodn animations library for skeletal mesh characters
+
+> Chibi chars (not in proportions, but detail and paint style)
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -75,9 +91,15 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   A picture may have red in it: the game takes it out until the pot is found (`src/ink/art.js`).
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
-- **Characters are bodies in space** (as Drago-Go's dragons are), the doodles and the folk alike (the swan is a sheet): parts on joints, flat colour with the shade of a woodcut,
-  an ink line around each part. What a figure is made of is a pure description (`src/form/`); `src/stage/figure.js` makes the
-  solid thing of it. Scenery stays drawn or painted sheets; a figure takes its turn among them by the spot under its feet.
+- **Characters are drawings on a skeleton in space**, the doodles and the folk alike (the swan is a sheet): the joints are
+  in space, but what is seen is never a solid, only flat drawn cards along limbs, head and face, and fins for what hangs
+  (capes, long hair), each turning to the eye; so a figure reads as a drawing. Thin lines that take some of the colour
+  they surround. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
+  `src/stage/figure.js` puts the cards on the joints, lights them and lets them throw shadows.
+- **Light and shadow** (tricks read in Drago-Go): a card knows how the thing it shows is rounded (a picture of slopes,
+  as a normal map), and the sun lights it in two tones with a warm seam, the sky on what faces up and the ground on what
+  faces down. Figures and standing sheets throw their shadow on the ground along the same sun; where several fall on one
+  spot the ground is darkened once (a stencil). One sun for all: `LIGHT` in `src/stage/stage.js`.
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
   one later, never the other way round as a requirement.
 - **The red**: the world has no red until the pot is found (`inksOf(red)`, `body.has-red`). Never show the stolen red early.
@@ -118,10 +140,10 @@ src/ink/                pen.js (lines, colours, hatching, limbs with width), par
 src/ink/art.js          fetches the painted pictures and draws them on sheets; without the pot their red is grey
 src/data/art.js         the painted pictures and their sizes (written by scripts/paint/cut.py)
 public/art/             the painted pictures (webp)
-src/ink/face.js         what is drawn on a head in space, and the weaves of cloth
+src/ink/face.js         what is drawn on a face, and the weaves of cloth; parts.js: a part of a figure painted on its card
 src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
-src/stage/stage.js      sheets and figures in real depth; figure.js: a figure as a solid thing; walk.js: walking as numbers (pure)
+src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; walk.js: walking as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, doodles, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game

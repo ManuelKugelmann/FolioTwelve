@@ -66,7 +66,7 @@ function headOf(build, covered) {
         if (hair.cut === 'tuft') parts.push({ on: 'head', shape: 'limb', from: [-1, high - 1, 0], to: [-6, high + 8, 0], r: [3, 0.6], ink });
         else parts.push({ on: 'head', shape: 'ball', at: [-0.8, 0.6, 0], r: [round, high + over, round], hood: [1.78, 0.78], ink });
         // A fringe: locks that fall from the hairline over the forehead.
-        if (hair.fringe) for (const [z, far] of [[-7, 0.2], [-2.6, 0.08], [2, 0.16], [6.6, 0.02]]) parts.push({ on: 'head', shape: 'limb', from: [round * 0.72, high * 0.66, z], to: [round * (0.96 - far * 0.1), high * (0.12 + far), z * 1.12], r: [3.2, 0.7], ink });
+        if (hair.fringe) for (const [z, far] of [[-7, 0.2], [-2.6, 0.08], [2, 0.16], [6.6, 0.02]]) parts.push({ on: 'head', shape: 'limb', from: [round * 0.72, high * 0.66, z], to: [round * (0.96 - far * 0.1), high * (0.3 + far), z * 1.12], r: [3, 0.7], ink });
         if (hair.cut === 'long') {
             parts.push({ on: 'head', shape: 'turned', at: [-0.8, 0, 0], profile: [[wide * 0.72, -high - 17], [round + 0.4, -high * 0.3], [round, 3]], arc: [BACK - 1.5, 3], ink });
             for (const [, z] of SIDES) parts.push({ on: 'head', shape: 'limb', from: [2.5, 3, z * (round - 1)], to: [4, -high - 10, z * (wide - 2.5)], r: [2.8, 1.1], ink });

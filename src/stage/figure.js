@@ -1,74 +1,136 @@
-// A figure as a solid thing on the stage: parts on joints, each in flat colour with the shade of a woodcut and an ink
-// line around it (the part once more, turned inside out and a few pixels larger). It knows nothing of who it shows:
-// a part is { on: a joint, shape, ..., color, bare, tile(ctx, size), texture(ctx, wide, high) } (shapes: src/form/body.js).
-import { BackSide, CanvasTexture, DoubleSide, ExtrudeGeometry, FrontSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, Quaternion, RepeatWrapping, Shape, SphereGeometry, SRGBColorSpace, Vector2, Vector3 } from 'three';
+// A figure on the stage: a skeleton of joints in space, and on it nothing but flat drawn cards that turn to the eye, so
+// what is seen is a drawing and never a solid. Every part of the figure (shapes: src/form/body.js) becomes one card:
+//   limb    a card along the limb, turned about it to face the eye
+//   ball    a card that faces the eye; as wide as the ball is seen from there; a shell (hood) sits behind and above its middle
+//   turned  a card about the upright of its joint, showing the part's outline; a part that is only an arc of the round
+//           (a cape, long hair) becomes fins: narrow cards side by side along the arc, each about its own line from top to hem
+//   flat    a card about the upright that narrows as the sheet is seen from its edge, and is mirrored from the other side
+//   a face  one more card before a head, that slides to the side and narrows as the head turns away, and is gone behind it
+// Each card stands at the front of what it shows (pushed towards the eye by its girth), so the depth of the picture sorts
+// what covers what as the figure turns. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
+// in the part's own units (y up, the middle of the card at 0), and paintFace(ctx, wide, high) for a head.
+//
+// Light: a card is flat, but it knows how the thing it shows is rounded (lieOf: which way each spot of it faces), so the
+// sun lights it in two tones as it would a body, with a warm seam where light turns to shade, the sky on what faces up and
+// the ground on what faces down. Shadow: every card falls on the ground along the sun, and where several fall on one
+// spot the ground is darkened once (a stencil), as one shadow.
+import { CanvasTexture, DataTexture, DoubleSide, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
-const UP = new Vector3(0, 1, 0), ROUND = Math.PI * 2, TILE = 64, TILE_UNITS = 9, FACE = [512, 256];
-const quarter = (radius, from, lift) => Array.from({ length: 5 }, (_, n) => { const a = from + n / 4 * Math.PI / 2; return new Vector2(Math.max(0, radius * Math.cos(a)), lift + radius * Math.sin(a)); });
+const PX = 6, MOST = 512, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
+const BEHIND = 0.42, HAIR = 1 + Math.cos(1.78), FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8, out: 0.5, gone: -0.15, least: 0.3 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
+const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
+const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
+const SHEET = new PlaneGeometry(1, 1);
 
-const SHAPES = {
-    ball({ at, r, hood }) {
-        const shape = hood ? new SphereGeometry(1, 28, 18, 0, ROUND, 0, hood[0]) : new SphereGeometry(1, 28, 18);
-        if (hood) shape.rotateZ(hood[1]);
-        shape.scale(...r);
-        // The normals of a ball that was pressed flat: they lean towards where it was pressed.
-        const spots = shape.attributes.position, normals = shape.attributes.normal, out = new Vector3();
-        for (let n = 0; n < spots.count; n++) {
-            out.set(spots.getX(n) / r[0] ** 2, spots.getY(n) / r[1] ** 2, spots.getZ(n) / r[2] ** 2).normalize();
-            normals.setXYZ(n, out.x, out.y, out.z);
-        }
-        return shape.translate(...at);
-    },
-    limb({ from, to, r }) {
-        const way = new Vector3(...to).sub(new Vector3(...from)), long = way.length();
-        const shape = new LatheGeometry([...quarter(r[0], -Math.PI / 2, 0), ...quarter(r[1], 0, long)], 14);
-        shape.applyQuaternion(new Quaternion().setFromUnitVectors(UP, way.normalize()));
-        return shape.translate(...from);
-    },
-    turned({ at, profile, arc = [0, ROUND] }) {
-        return new LatheGeometry(profile.map(([radius, y]) => new Vector2(radius, y)), 32, arc[0], arc[1]).translate(...at);
-    },
-    flat({ at, points, thick }) {
-        return new ExtrudeGeometry(new Shape(points.map(([x, y]) => new Vector2(x, y))), { depth: thick, bevelEnabled: false }).translate(at[0], at[1], at[2] - thick / 2);
+/** Which way each spot of a card faces: (x, y) in the card's units -> [to the right, upwards], each -1 .. 1; what is left of 1 faces the eye. */
+function lieOf(what) {
+    if (what.kind === 'round') return (x, y) => [x / what.rx, y / what.ry];
+    if (what.kind === 'tube') {
+        const { r0, r1, long } = what;
+        return (x, y) => (y < -long / 2 ? [x / r0, (y + long / 2) / r0] : y > long / 2 ? [x / r1, (y - long / 2) / r1] : [x / (r0 + (r1 - r0) * (y / long + 0.5)), 0]);
     }
-};
+    if (what.kind === 'turned') {
+        const { profile } = what, most = Math.max(...profile.map(([radius]) => radius));
+        return (x, y) => {
+            let r = 0;
+            for (let n = 1; n < profile.length; n++) {
+                const [r0, y0] = profile[n - 1], [r1, y1] = profile[n];
+                if (y >= Math.min(y0, y1) && y <= Math.max(y0, y1)) r = Math.max(r, y1 === y0 ? Math.max(r0, r1) : r0 + (r1 - r0) * (y - y0) / (y1 - y0));
+            }
+            return [x / (r || most), 0];
+        };
+    }
+    return () => [0, 0];
+}
 
-/** Flat colour, and in shade one darker, cooler tone with a breath of a woodcut's hatching. light: { sun, grain } as uniforms. */
-function coloured(light, options) {
-    const material = new MeshBasicMaterial({ ...options, transparent: true });
+/** The picture of how a card is rounded: red to the right, green upwards. */
+function lying(lie, wide, high) {
+    const across = Math.max(2, Math.ceil(wide * LIE_PX)), up = Math.max(2, Math.ceil(high * LIE_PX)), data = new Uint8Array(across * up * 4);
+    for (let row = 0; row < up; row++) for (let column = 0; column < across; column++) {
+        let [x, y] = lie(((column + 0.5) / across - 0.5) * wide, ((row + 0.5) / up - 0.5) * high);
+        const long = Math.hypot(x, y);
+        if (long > 0.97) { x *= 0.97 / long; y *= 0.97 / long; }
+        data.set([Math.round(x * 127 + 128), Math.round(y * 127 + 128), 0, 255], (row * across + column) * 4);
+    }
+    const texture = new DataTexture(data, across, up);
+    texture.magFilter = texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+}
+
+/** A card's colours in the light. light: { sun, above, below } as uniforms, shared by all figures of a stage. */
+function lit(light, map, lie) {
+    const material = new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, alphaToCoverage: true, side: DoubleSide });
     material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, light);
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFacing;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacing = normalize(mat3(modelMatrix) * normal);');
-        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFacing;\nuniform vec3 sun;\nuniform float grain;')
+        Object.assign(shader.uniforms, light, { lie: { value: lie } });
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRight = normalize(modelMatrix[0].xyz);\nvUp = normalize(modelMatrix[1].xyz);\nvNear = normalize(modelMatrix[2].xyz);');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+                varying vec3 vRight;
+                varying vec3 vUp;
+                varying vec3 vNear;
+                uniform sampler2D lie;
+                uniform vec3 sun;
+                uniform vec3 above;
+                uniform vec3 below;`)
             .replace('#include <map_fragment>', `#include <map_fragment>
-                vec3 facing = normalize(vFacing) * (gl_FrontFacing ? 1. : -1.);
-                float lit = smoothstep(.36, .54, dot(facing, sun) * .5 + .5);
-                float stroke = smoothstep(.3, .42, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / grain) - .5));
-                diffuseColor.rgb *= mix(vec3(.74, .75, .85) * mix(.9, 1., stroke), vec3(1.), lit);`);
+                vec2 lean = texture2D(lie, vMapUv).rg * 2. - 1.;
+                vec3 facing = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear);
+                float sunny = smoothstep(.5, .535, dot(facing, sun) * .5 + .5);
+                diffuseColor.rgb *= mix(mix(below, above, smoothstep(-.4, .4, facing.y)), vec3(1.04, 1., .94), sunny);
+                diffuseColor.rgb *= 1. + 4. * sunny * (1. - sunny) * vec3(.1, .01, -.05);
+                diffuseColor.a = clamp((diffuseColor.a - .5) / max(fwidth(diffuseColor.a), .0001) + .5, 0., 1.);`);
     };
     return material;
 }
 
-/** The ink line: the back of a part, pushed outwards by `line` pixels on the screen. pen: { line, size } as uniforms. */
-function inked(pen, color) {
-    const material = new MeshBasicMaterial({ color, side: BackSide, transparent: true });
-    material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, pen);
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float line;\nuniform vec2 size;')
-            .replace('#include <project_vertex>', `#include <project_vertex>
-                vec2 away = (projectionMatrix * vec4(normalize(normalMatrix * normal), 0.)).xy;
-                gl_Position.xy += normalize(away + 1e-6) * line * 2. / size * gl_Position.w;
-                gl_Position.z += 0.0006 * gl_Position.w;`);
-    };
-    return material;
+/** What falls on the ground from a picture: its outline in one tone, laid on the ground once where several lie over each other. tint: { value: a Color } */
+export function fallen(map, tint) {
+    return new ShaderMaterial({
+        uniforms: { map: { value: map }, tint },
+        vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'uniform sampler2D map; uniform vec3 tint; varying vec2 vAt; void main() { if (texture2D(map, vAt).a < .5) discard; gl_FragColor = vec4(tint, 1.); }',
+        transparent: true, depthTest: false, depthWrite: false, side: DoubleSide,
+        blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcColorFactor,
+        stencilWrite: true, stencilFunc: NotEqualStencilFunc, stencilRef: 1, stencilZPass: ReplaceStencilOp
+    });
 }
 
-/** joints: { name: { in: a joint or null, at: [x, y, z] } } in the figure's own units; scale: metres a unit; ink: the colour of the line;
- *  light, pen: uniforms of the stage. Its parts come with dress(). */
-export function createFigure({ joints, scale, touch = null }, { light, pen }) {
-    const root = new Group(), at = {}, rest = {}, made = [], tiles = new Map();
+/** Where a part's cards are and how large, in the units of its joint. */
+function cardOf(part) {
+    if (part.shape === 'limb') {
+        const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, r = Math.max(r0, r1);
+        return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: r, least: 2 * (r + ROOM), what: { kind: 'tube', r0, r1, long } }];
+    }
+    if (part.shape === 'ball') {
+        const [rx, ry, rz] = part.r, centre = new Vector3(...part.at), r = Math.max(rx, rz);
+        // A shell around a head leaves the face free: its card sits towards where the shell is, behind and above.
+        if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]), 0).multiplyScalar(r * BEHIND * (1 + Math.cos(part.hood[0])) / HAIR));
+        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: (rx + rz) / 2, round: [rx, rz, r], what: { kind: 'round', rx: r, ry } }];
+    }
+    if (part.shape === 'turned') {
+        const ys = part.profile.map(([, y]) => y), low = Math.min(...ys), top = Math.max(...ys), r = Math.max(...part.profile.map(([radius]) => radius)), middle = (low + top) / 2;
+        if (!part.arc) return [{ centre: new Vector3(part.at[0], part.at[1] + middle, part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: top - low + 2 * ROOM, push: r, what: { kind: 'turned', profile: part.profile.map(([radius, y]) => [radius, y - middle]) } }];
+        // Fins: each stands where the middle of its share of the arc is, leans as the part widens, and is as broad as that share.
+        const [from, far] = part.arc, count = Math.max(2, Math.ceil(far / FIN)), share = far / count, broad = Math.sin(share / 2) * LAP, out = Math.cos(share / 2);
+        return Array.from({ length: count }, (_, n) => {
+            const angle = from + (n + 0.5) * share, to = new Vector3(Math.sin(angle), 0, Math.cos(angle)), spots = part.profile.map(([radius, y]) => new Vector3(...part.at).addScaledVector(to, radius * out).add(new Vector3(0, y, 0)));
+            const foot = spots[0], head = spots.at(-1), axis = head.clone().sub(foot).normalize(), centre = foot.clone().add(head).multiplyScalar(0.5);
+            const profile = part.profile.map(([radius], at) => [Math.max(0.3, radius * broad), spots[at].clone().sub(centre).dot(axis)]);
+            return { centre, axis, wide: 2 * (r * broad + ROOM), high: foot.distanceTo(head) + 2 * ROOM, push: 0.6, what: { kind: 'turned', profile } };
+        });
+    }
+    const xs = part.points.map(([x]) => x), ys = part.points.map(([, y]) => y), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return [{ centre: new Vector3(part.at[0] + x, part.at[1] + y, part.at[2]), axis: new Vector3(0, 1, 0), wide: Math.max(...xs) - Math.min(...xs) + 2 * ROOM, high: Math.max(...ys) - Math.min(...ys) + 2 * ROOM, push: part.thick,
+        sheet: true, what: { kind: 'cut', points: part.points.map(([px, py]) => [px - x, py - y]) } }];
+}
+
+/** joints: { name: { in: a joint or null, at: [x, y, z] } } in the figure's own units; scale: metres a unit. Its parts come with dress().
+ *  light: { sun, above, below, tint } as uniforms; order: when its shadow is drawn. */
+export function createFigure({ joints, scale, touch = null }, light, order) {
+    const root = new Group(), cards = new Group(), shades = new Group(), at = {}, rest = {}, made = [];
     root.scale.setScalar(scale);
+    cards.userData.foot = root;
     for (const [name, joint] of Object.entries(joints)) {
         at[name] = new Group();
         at[name].position.set(...joint.at);
@@ -76,40 +138,87 @@ export function createFigure({ joints, scale, touch = null }, { light, pen }) {
         (joint.in ? at[joint.in] : root).add(at[name]);
     }
 
-    function drawn(draw, wide, high, repeat) {
-        const picture = Object.assign(document.createElement('canvas'), { width: wide, height: high });
-        draw(picture.getContext('2d'), wide, high);
-        const texture = new CanvasTexture(picture);
+    function card(on, where, draw, rank) {
+        const wide = Math.min(MOST, Math.ceil(where.wide * PX)), high = Math.min(MOST, Math.ceil(where.high * PX)), picture = Object.assign(document.createElement('canvas'), { width: wide, height: high });
+        const ctx = picture.getContext('2d');
+        ctx.setTransform(wide / where.wide, 0, 0, -high / where.high, wide / 2, high / 2);
+        draw(ctx);
+        const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.wide, where.high);
         texture.colorSpace = SRGBColorSpace;
-        if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;
-        return texture;
+        const mesh = new Mesh(SHEET, lit(light, texture, lean)), shade = where.face ? null : new Mesh(SHEET, fallen(texture, light.tint));
+        mesh.matrixAutoUpdate = false;
+        mesh.userData.foot = root;
+        cards.add(mesh);
+        if (shade) { shade.matrixAutoUpdate = false; shade.frustumCulled = false; shade.renderOrder = order; shades.add(shade); }
+        made.push({ ...where, on, mesh, shade, lean, rank });
     }
     function undress() {
-        for (const mesh of made) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.map?.dispose(); mesh.material.dispose(); }
+        for (const { mesh, shade, lean } of made) {
+            mesh.removeFromParent(); mesh.material.map.dispose(); mesh.material.dispose(); lean.dispose();
+            if (shade) { shade.removeFromParent(); shade.material.dispose(); }
+        }
         made.length = 0;
-        tiles.clear();
     }
 
+    const centre = new Vector3(), up = new Vector3(), forward = new Vector3(), view = new Vector3(), right = new Vector3(), near = new Vector3(), placed = new Matrix4(), ground = new Vector3(0, 1, 0);
+    /** Where something falls on the ground along the sun: a spot if it is one, else a length. */
+    const fall = (it, spot) => it.addScaledVector(light.sun.value, -(it.y - (spot ? LIFT : 0)) / light.sun.value.y);
+
     return {
-        root, touch,
-        /** What it is made of from now on: parts, and the colour of the line around them. */
-        dress(parts, line) {
+        root, cards, shades, touch,
+        /** What it is made of from now on: parts, the body first, then what lies over it. */
+        dress(parts) {
             undress();
-            for (const part of parts) {
-                const shape = SHAPES[part.shape](part), open = Boolean(part.hood || part.arc);
-                let map = null;
-                if (part.texture) map = drawn(part.texture, ...FACE, false);
-                else if (part.tile) {
-                    if (!tiles.has(part.tile)) tiles.set(part.tile, drawn((ctx) => part.tile(ctx, TILE), TILE, TILE, true));
-                    map = tiles.get(part.tile).clone();
-                    map.needsUpdate = true;
-                    shape.computeBoundingBox();
-                    const box = shape.boundingBox.getSize(new Vector3());
-                    map.repeat.set(Math.max(1, Math.round(Math.max(box.x, box.z) * Math.PI / TILE_UNITS)), Math.max(1, Math.round(box.y / TILE_UNITS)));
+            parts.forEach((part, n) => {
+                for (const where of cardOf(part)) card(part.on, where, (ctx) => part.paint(ctx, where.what), n);
+                if (!part.face) return;
+                const [rx, ry] = part.r;
+                card(part.on, { centre: new Vector3(part.at[0] + rx * FACE.out, part.at[1], part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: rx + 1, face: true, lie: { kind: 'round', rx, ry } }, (ctx) => part.paintFace(ctx, rx, ry), n);
+            });
+        },
+        /** Turns every card to the eye. Asked for before each picture, when the joints are where they are. */
+        face(eye) {
+            const size = root.scale.x;
+            for (const one of made) {
+                const joint = at[one.on].matrixWorld;
+                centre.copy(one.centre).applyMatrix4(joint);
+                view.copy(eye.position).sub(centre).normalize();
+                up.copy(one.axis).transformDirection(joint);
+                // A card keeps its line and turns about it (so it stands as the sheets of the scenery do, and what is pushed nearer is
+                // nearer from top to bottom). Only a limb that points at the eye leans across the line of sight, and is never shorter
+                // than it is broad: so its round end is seen.
+                const along = up.dot(view), seen = Math.sqrt(Math.max(0, 1 - along * along));
+                let long = one.high;
+                if (one.least) {
+                    const lean = Math.min(1, Math.max(0, (AT_EYE[1] - seen) / (AT_EYE[1] - AT_EYE[0])));
+                    up.addScaledVector(view, -along * lean);
+                    if (up.lengthSq() < 1e-6) up.set(0, 1, 0).applyQuaternion(eye.quaternion);
+                    up.normalize();
+                    long = Math.max(one.high * seen, one.least) / Math.sqrt(Math.max(0.01, 1 - up.dot(view) ** 2));
                 }
-                const mesh = new Mesh(shape, coloured(light, { color: map && part.texture ? 0xffffff : part.color, map, side: open ? DoubleSide : FrontSide }));
-                const all = part.bare ? [mesh] : [new Mesh(shape, inked(pen, line)), mesh];
-                for (const one of all) { one.userData.foot = root; at[part.on].add(one); made.push(one); }
+                right.crossVectors(up, view).normalize();
+                near.crossVectors(right, up);
+                forward.set(1, 0, 0).transformDirection(joint);
+                const turned = forward.dot(near);
+                let wide = one.wide;
+                const high = long, push = one.push;
+                if (one.round) {
+                    const [rx, rz, r] = one.round;
+                    wide *= (Math.sqrt(rz * rz * turned * turned + rx * rx * (1 - turned * turned)) + ROOM) / (r + ROOM);
+                }
+                one.mesh.visible = !one.face || turned > FACE.gone;
+                if (one.face) wide *= Math.max(FACE.least, turned);
+                if (one.sheet) { const along = forward.dot(right); wide *= Math.max(EDGE, Math.abs(along)) * (along < 0 ? -1 : 1); }
+                centre.addScaledVector(near, (push + one.rank * STEP) * size);
+                placed.makeBasis(right.multiplyScalar(wide * size), up.multiplyScalar(high * size), near).setPosition(centre);
+                one.mesh.matrix.copy(placed);
+                one.mesh.matrixWorld.copy(placed);
+                if (!one.shade) continue;
+                // Its shadow: the same card, fallen along the sun (from where the part is, not from where its card was pushed to).
+                centre.addScaledVector(near, -(push + one.rank * STEP) * size);
+                placed.makeBasis(fall(right, false), fall(up, false), ground).setPosition(fall(centre, true));
+                one.shade.matrix.copy(placed);
+                one.shade.matrixWorld.copy(placed);
             }
         },
         /** Puts it on a spot of the ground; lift: metres over it. */

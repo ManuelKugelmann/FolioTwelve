@@ -4,7 +4,7 @@ import { jointsOf, turnsOf } from '../form/pose.js';
 import { solidOf } from '../ink/face.js';
 import { createStage } from '../stage/stage.js';
 
-const OPENING = 24, GAP = 1.15, ROOM = 1.16, TURNED = 0.72; // degrees from top to bottom; metres between two; how much more than the tallest is seen; how far they turn to the eye
+const OPENING = 24, GAP = 1.15, ROOM = 1.16, TURNED = 1.1; // degrees from top to bottom; metres between two; how much more than the tallest is seen; how far they turn to the eye
 
 /** builds: the bodies, from left to right. -> { dress(n, parts, inks), close } */
 export function createCast(canvas, builds) {
@@ -24,7 +24,7 @@ export function createCast(canvas, builds) {
     });
     return {
         /** What the n-th has on from now on. parts: as src/form/body.js makes them. */
-        dress(n, parts, inks) { figures[n].dress(solidOf(parts, inks), inks.ink); },
+        dress(n, parts, inks) { figures[n].dress(solidOf(parts, inks)); },
         close: stage.close
     };
 }
