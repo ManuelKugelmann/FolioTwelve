@@ -45,6 +45,15 @@ function outlineOf(what) {
         path.closePath();
         return [path, Math.max(...side.map(([radius]) => radius)), Math.max(...side.map(([, y]) => Math.abs(y)))];
     }
+    if (what.kind === 'shell') {
+        // The picture that goes around a shell: all of it, but for hair its lower edge is the hairline, cut in points.
+        const { wide, high, jags } = what, w = wide / 2, h = high / 2;
+        path.moveTo(-w, h); path.lineTo(w, h); path.lineTo(w, -h * 0.72);
+        for (let n = jags * 2 - 1; n >= 0; n--) path.lineTo(-w + n / (jags * 2) * wide, n % 2 ? -h : -h * (0.66 + 0.1 * Math.sin(n * 2.4)));
+        if (!jags) path.lineTo(w, -h), path.lineTo(-w, -h);
+        path.closePath();
+        return [path, w, h];
+    }
     const points = what.points;
     points.forEach(([x, y], n) => (n ? path.lineTo(x, y) : path.moveTo(x, y)));
     path.closePath();
@@ -69,7 +78,7 @@ const bent = (ctx, [x0, y0], [x1, y1], [x2, y2], broad, colour) => { ctx.beginPa
 const STUFF = {
     /** Folds that fall from the upper half to the hem and spread, each a dark line with a light one beside it. */
     cloth(ctx, what, wide, high, rng) {
-        if (what.kind === 'round' || wide < 3.4) return;
+        if (what.kind === 'round' || what.kind === 'shell' && what.jags || wide < 3.4) return;
         for (let n = 0, count = Math.round(wide / 3.4); n < count; n++) {
             const x = ((n + 0.5) / count * 2 - 1 + (rng() - 0.5) * 0.3) * wide, from = high * (rng() * 0.7 - 0.1);
             bent(ctx, [x * 0.5, from], [x * 0.72, (from - high) / 2], [x * 0.96, -high], 0.55, `rgb(${SHADE} / 0.3)`);
@@ -78,6 +87,15 @@ const STUFF = {
     },
     /** Strands along a lock; on a head of hair a broken ring of light, as hair shines. */
     hair(ctx, what, wide, high, rng) {
+        if (what.kind === 'shell') {
+            // Strands from the crown to the hairline, and the ring of light that lies around a head of hair, broken.
+            for (let n = 0, count = Math.round(wide / 1.7); n < count; n++) {
+                const x = ((n + rng() * 0.6) / count * 2 - 1) * wide;
+                line(ctx, [[x, high * 0.7], [x + (rng() - 0.5), -high * (0.5 + rng() * 0.4)]], 0.4, `rgb(${SHADE} / 0.26)`);
+                if (rng() < 0.7) line(ctx, [[x + 0.8, high * (0.34 + rng() * 0.08)], [x + 0.8, high * (0.14 - rng() * 0.12)]], 0.9, `rgb(${LIGHT} / 0.5)`);
+            }
+            return;
+        }
         if (what.kind === 'round') {
             for (let n = 0; n < 9; n++) {
                 const x = (n / 8 * 1.5 - 0.75) * wide, y = high * (0.42 - 0.2 * (x / wide) ** 2), long = high * (0.16 + rng() * 0.16);

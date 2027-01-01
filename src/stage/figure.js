@@ -1,31 +1,36 @@
 // A figure on the stage: a skeleton of joints in space, and on it nothing but flat drawn cards that turn to the eye, so
 // what is seen is a drawing and never a solid. Every part of the figure (shapes: src/form/body.js) becomes one card:
 //   limb    a card along the limb, turned about it to face the eye
-//   ball    a card that faces the eye; as wide as the ball is seen from there; a shell (hood) sits behind and above its middle
+//   hose    one bendy card for an arm or a leg: a strip in a soft bow from its joint past the next to its end
+//   ball    a card that faces the eye; as wide as the ball is seen from there
 //   turned  a card about the upright of its joint, showing the part's outline; a part that is only an arc of the round
-//           (a cape, long hair) becomes fins: narrow cards side by side along the arc, each about its own line from top to hem
+//           (a cape) becomes fins: narrow cards side by side along the arc, each about its own line from top to hem
 //   flat    a card about the upright that narrows as the sheet is seen from its edge, and is mirrored from the other side
-//   a face  one more card before a head, that slides to the side and narrows as the head turns away, and is gone behind it
+// What sits on a head has its own place and depth there and does not turn to the eye (shapes.js): a cap of hair or a hood
+// is a shell, a lock of hair a card rooted on the skull, and the face is its drawing wrapped on the front of the head.
 // What covers what: a card is flat, but every spot of it knows how far the round thing it shows stands out there (bulgeOf),
 // and is that much nearer to the eye in the depth of the picture. So a sleeve lies before a gown and a leg inside it, as
-// with bodies, from wherever the figure is seen. What is on a head is laid over each other as a drawing is (pushed to its front). It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
+// with bodies, from wherever the figure is seen. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
 // in the part's own units (y up, the middle of the card at 0), `line`, the colour of the line around it (none: no line, no
 // shadow), and paintFace(ctx, wide, high) for a head.
 //
 // Light: a card is flat, but it knows how the thing it shows is rounded (lieOf: which way each spot of it faces), so the
-// sun lights it in two tones as it would a body, with a warm seam where light turns to shade, the sky on what faces up and
-// the ground on what faces down. Shadow: every card falls on the ground along the sun, and where several fall on one
+// sun lights it as it would a body, but as a cel is painted: two tones that are not far apart, with a crisp edge, and a
+// small glint on hair and metal. Shadow: every card falls on the ground along the sun, and where several fall on one
 // spot the ground is darkened once (a stencil), as one shadow.
 import { radiusOf, thickest } from '../form/shape.js';
-import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
+import { faceShape, locksShape, shellShape } from './shapes.js';
+import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, Sphere, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
-const BEHIND = 0.42, HAIR = 1 + Math.cos(1.78), FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8, out: 0.5, gone: -0.15, least: 0.3 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
+const FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
 const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
 const SHEET = new PlaneGeometry(1, 1);
+const ROWS = 10, BEND = 0.5; // rows of a hose along its length; how far its bow goes out to the joint in its middle (1: through it)
+const GLINT = { metal: 0.6, hair: 0.16 }; // how bright the glint is on what a part is made of
 
 /** Which way each spot of a card faces: (x, y) in the card's units -> [to the right, upwards], each -1 .. 1; what is left of 1 faces the eye. */
 function lieOf(what) {
@@ -47,6 +52,8 @@ function lieOf(what) {
     }
     return () => [0, 0];
 }
+/** A part's picture as a limb is drawn has its start below; a lock has its root above: its picture is turned over. */
+const turnedOver = (draw) => (ctx) => { ctx.scale(1, -1); draw(ctx); };
 
 /** How far each spot of a card stands out towards the eye from the card, as the thing it shows is round: (x, y) -> 0 .. 1 of
  *  deepOf. So parts cover each other spot by spot as bodies do (a sleeve before a gown, a leg inside it), though each is a flat card. */
@@ -85,50 +92,58 @@ function lying(lie, bulge, wide, high) {
 }
 
 /** A card's colours in the light. light: { sun, above, below } as uniforms, shared by all figures of a stage. */
-function lit(light, map, lie, deep) {
+function lit(light, map, lie, deep, { real = false, glint = 0 } = {}) {
     const material = new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, alphaToCoverage: true, side: DoubleSide });
     material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, light, { lie: { value: lie }, deep });
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;\nvarying float vViewZ;')
+        Object.assign(shader.uniforms, light, { lie: { value: lie }, deep, glint: { value: glint } });
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;\nvarying vec3 vOut;\nvarying vec3 vAt;\nvarying float vViewZ;')
             .replace('#include <project_vertex>', '#include <project_vertex>\nvViewZ = mvPosition.z;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRight = normalize(modelMatrix[0].xyz);\nvUp = normalize(modelMatrix[1].xyz);\nvNear = normalize(modelMatrix[2].xyz);');
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOut = normalize(mat3(modelMatrix) * normal);\nvAt = (modelMatrix * vec4(transformed, 1.)).xyz;\nvRight = normalize(modelMatrix[0].xyz);\nvUp = normalize(modelMatrix[1].xyz);\nvNear = normalize(modelMatrix[2].xyz);');
         shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
                 varying vec3 vRight;
                 varying vec3 vUp;
                 varying vec3 vNear;
                 varying float vViewZ;
+                varying vec3 vOut;
+                varying vec3 vAt;
                 uniform sampler2D lie;
                 uniform float deep;
+                uniform float glint;
                 uniform vec2 range;
                 const float ROUND = .6; // how round a flat card is taken to be: the light is a wash over a drawing, not the light on a solid
                 uniform vec3 sun;
-                uniform vec3 above;
-                uniform vec3 below;`)
+                uniform vec3 above;`)
             .replace('#include <map_fragment>', `#include <map_fragment>
                 vec3 lies = texture2D(lie, vMapUv).rgb;
-                vec2 lean = (lies.rg * 2. - 1.) * ROUND;
+                vec2 lean = lies.rg * 2. - 1.;
                 float viewZ = min(-range.x, vViewZ + lies.b * deep);
                 gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
-                vec3 facing = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear);
-                float sunny = smoothstep(.44, .6, dot(facing, sun) * .5 + .5);
-                diffuseColor.rgb *= mix(mix(below, above, smoothstep(-.4, .4, facing.y)), vec3(1.04, 1., .94), sunny);
-                diffuseColor.rgb *= 1. + 4. * sunny * (1. - sunny) * vec3(.1, .01, -.05);
+                ${real ? 'vec3 round = normalize(vOut); vec3 facing = normalize(mix(normalize(cameraPosition - vAt), round, ROUND));'
+        : 'vec3 round = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear); vec3 facing = normalize(lean.x * ROUND * vRight + lean.y * ROUND * vUp + sqrt(max(.05, 1. - ROUND * ROUND * dot(lean, lean))) * vNear);'}
+                // Two tones with a crisp edge between them, as in a cel, and not far apart; and a glint where the sun mirrors to the eye.
+                float sunny = smoothstep(.485, .515, dot(facing, sun) * .5 + .5);
+                diffuseColor.rgb *= mix(above, vec3(1.), sunny);
+                float mirror = dot(normalize(sun + normalize(cameraPosition - vAt)), round);
+                diffuseColor.rgb += glint * smoothstep(.955, .965, mirror) * vec3(1., .98, .92);
                 diffuseColor.a = clamp((diffuseColor.a - .5) / max(fwidth(diffuseColor.a), .0001) + .5, 0., 1.);`);
     };
+    material.customProgramCacheKey = () => (real ? 'shape' : 'card'); // two programs: one would be taken for both
     return material;
 }
 
 /** deep, back: { value: metres } the line stands out as its part does, and behind that.
  *  The line around a part: the part's own picture in one colour, a little larger and a little behind it. So where two parts of
  *  a figure meet (a limb in its joint, a sleeve on a shoulder) there is no line between them, only around them. */
-function edged(map, colour, lie, deep, back, range) {
+function edged(map, colour, lie, deep, back, range, grow = [1, 1]) {
     return new ShaderMaterial({
-        uniforms: { map: { value: map }, tint: { value: new Color(colour) }, lie: { value: lie }, deep, back, range },
+        uniforms: { map: { value: map }, tint: { value: new Color(colour) }, lie: { value: lie }, deep, back, range, grow: { value: new Vector2(...grow) } },
         vertexShader: 'varying vec2 vAt; varying float vViewZ; void main() { vAt = uv; vec4 seen = modelViewMatrix * vec4(position, 1.); vViewZ = seen.z; gl_Position = projectionMatrix * seen; }',
-        fragmentShader: `uniform sampler2D map; uniform sampler2D lie; uniform vec3 tint; uniform float deep; uniform float back; uniform vec2 range; varying vec2 vAt; varying float vViewZ;
+        fragmentShader: `uniform sampler2D map; uniform sampler2D lie; uniform vec3 tint; uniform float deep; uniform float back; uniform vec2 range; uniform vec2 grow; varying vec2 vAt; varying float vViewZ;
             void main() {
-                float solid = texture2D(map, vAt).a;
-                float viewZ = min(-range.x, vViewZ + texture2D(lie, vAt).b * deep - back);
+                // grow: the picture is looked up a little larger than the shape it lies on (a shape that cannot be made larger itself).
+                vec2 at = (vAt - .5) / grow + .5;
+                float solid = at == clamp(at, 0., 1.) ? texture2D(map, at).a : 0.;
+                float viewZ = min(-range.x, vViewZ + texture2D(lie, at).b * deep - back);
                 gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
                 solid = clamp((solid - .5) / max(fwidth(solid), .0001) + .5, 0., 1.);
                 if (solid < .02) discard;
@@ -152,20 +167,32 @@ export function fallen(map, tint) {
 }
 
 /** Where a part's cards are and how large, in the units of its joint. */
-function cardOf(part) {
-    // What is on a head stays flat and is pushed to the front of what it shows: a face, hair and a hat are laid over each other
-    // as a drawing is. Everything else stands out spot by spot as it is round (bulgeOf).
-    const solid = part.on !== 'head';
+function cardOf(part, rest) {
+    const solid = true;
+    if (part.shape === 'hose') {
+        // One bendy card from a joint over the next to an end: as long as the two bones, or the share of them it covers.
+        const [from, to] = part.span ?? [0, 1], [r0, mid, r1] = part.r, end = new Vector3(...part.end), long = (new Vector3(...rest[part.via]).length() + end.length()) * (to - from);
+        const what = { kind: 'tube', r0, r1, mid, long, swell: part.swell }, r = thickest(what);
+        return [{ hose: { via: part.via, end, span: [from, to] }, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: 0, solid, what }];
+    }
+    if (part.shape === 'locks') {
+        // Locks of hair: real cards on the skull, all of one head in one shape with one picture of a lock (its root below, as a limb is drawn).
+        const wide = Math.max(...part.locks.map((lock) => lock.wide)), long = Math.max(...part.locks.map((lock) => lock.long)), what = { kind: 'tube', r0: wide * 0.3, r1: 0.4, long, swell: [wide * 0.2, 0.3] }, r = thickest(what);
+        return [{ shape: locksShape(part.locks, [(r + ROOM) / (wide / 2), (r + ROOM) / long]), grows: true, flip: true, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: 0, what }];
+    }
+    if (part.shape === 'ball' && (part.hood || part.face !== undefined)) {
+        // A head, and a shell around it with the face left free: real ones.
+        const { shape, wide, high } = shellShape(part), [x, y, z] = part.at, more = 1 + LINE / Math.max(...part.r);
+        const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, more, more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
+        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: part.stuff === 'hair' ? Math.round(wide / 5) : 0 } }];
+    }
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);
         return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: solid ? 0 : r, solid, least: 2 * (r + ROOM), what }];
     }
     if (part.shape === 'ball') {
         const [rx, ry, rz] = part.r, centre = new Vector3(...part.at), r = Math.max(rx, rz);
-        // A shell around a head leaves the face free: its card sits towards where the shell is, behind (so far that it stands behind the
-        // head when that looks at the eye, as a rim around it, and before it from the back) and above (less, the farther down it reaches).
-        if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]) * (1 + Math.cos(part.hood[0])) / HAIR, 0).multiplyScalar(r * BEHIND));
-        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: solid && !part.hood ? 0 : (rx + rz) / 2, solid: solid && !part.hood, round: [rx, rz, r], what: { kind: 'round', rx: r, ry, chin: part.chin } }];
+        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: 0, solid, round: [rx, rz, r], what: { kind: 'round', rx: r, ry, chin: part.chin } }];
     }
     if (part.shape === 'turned') {
         const ys = part.profile.map(([, y]) => y), low = Math.min(...ys), top = Math.max(...ys), r = Math.max(...part.profile.map(([radius]) => radius)), middle = (low + top) / 2;
@@ -206,28 +233,38 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         ctx.setTransform(wide / where.wide, 0, 0, -high / where.high, wide / 2, high / 2);
         draw(ctx);
         const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.solid ? bulgeOf(where.what) : null, where.wide, where.high);
-        const deep = { value: 0 }, back = { value: 0 };
+        const deep = { value: 0 }, back = { value: 0 }, own = where.hose ? new PlaneGeometry(1, 1, 1, ROWS) : null, shape = where.shape ?? own ?? SHEET;
         texture.colorSpace = SRGBColorSpace;
-        const mesh = new Mesh(SHEET, lit(light, texture, lean, deep)), shade = line ? new Mesh(SHEET, fallen(texture, light.tint)) : null, rim = line ? new Mesh(SHEET, edged(texture, line, lean, deep, back, light.range)) : null;
+        // A shape that is not the plain card cannot be made larger for its line: the line's picture is looked up larger (grow), or, around a
+        // shell, it is the shell once more, a little larger (hull); and behind the part, as every line is.
+        const grow = shape === SHEET || where.hull ? [1, 1] : [1 + LINE / Math.max(0.3, where.wide / 2 - ROOM), 1 + LINE / Math.max(0.3, where.high / 2 - ROOM)];
+        const mesh = new Mesh(shape, lit(light, texture, lean, deep, { real: Boolean(where.shape), glint: GLINT[where.stuff] ?? 0 }));
+        const rim = line ? new Mesh(shape, edged(texture, line, lean, deep, back, light.range, grow)) : null;
+        const shade = line || where.grows ? new Mesh(own ? own.clone() : shape, fallen(texture, light.tint)) : null;
         mesh.matrixAutoUpdate = false;
         mesh.userData.foot = root;
+        if (own) { mesh.frustumCulled = false; own.boundingSphere = new Sphere(new Vector3(), Infinity); }
         // A card is touched only where something is drawn on it.
         mesh.userData.solidAt = ({ x, y }) => ctx.getImageData(Math.min(wide - 1, Math.floor(x * wide)), Math.min(high - 1, Math.floor((1 - y) * high)), 1, 1).data[3] > 60;
         cards.add(mesh);
-        if (rim) { rim.matrixAutoUpdate = false; rim.userData.foot = root; rim.raycast = () => {}; cards.add(rim); }
+        if (rim) { rim.matrixAutoUpdate = false; rim.frustumCulled = !own; rim.userData.foot = root; rim.raycast = () => {}; cards.add(rim); }
         if (shade) { shade.matrixAutoUpdate = false; shade.frustumCulled = false; shade.renderOrder = order; shades.add(shade); }
-        made.push({ ...where, on, mesh, shade, rim, lean, rank, deep, back, stands: where.solid ? deepOf(where.what) : 0 });
+        made.push({ ...where, on, mesh, shade, rim, lean, rank, deep, back, own, stands: where.solid ? deepOf(where.what) : 0 });
     }
     function undress() {
         for (const { mesh, shade, rim, lean } of made) {
             mesh.removeFromParent(); mesh.material.map.dispose(); mesh.material.dispose(); lean.dispose();
-            if (shade) { shade.removeFromParent(); shade.material.dispose(); }
+            if (mesh.geometry !== SHEET) mesh.geometry.dispose();
+            if (shade) { shade.removeFromParent(); shade.material.dispose(); if (shade.geometry !== SHEET && shade.geometry !== mesh.geometry) shade.geometry.dispose(); }
             if (rim) { rim.removeFromParent(); rim.material.dispose(); }
         }
         made.length = 0;
     }
 
     const centre = new Vector3(), up = new Vector3(), forward = new Vector3(), view = new Vector3(), right = new Vector3(), near = new Vector3(), placed = new Matrix4(), ground = new Vector3(0, 1, 0);
+    const ahead = new Vector3(), start = new Vector3(), knee = new Vector3(), end = new Vector3(), bow = new Vector3(), spot = new Vector3(), way = new Vector3(), across = new Vector3(), corner = new Vector3();
+    // What lies flat on the ground of anything, along the sun.
+    const { x: sunX, y: sunY, z: sunZ } = light.sun.value, flat = new Matrix4().set(1, -sunX / sunY, 0, sunX / sunY * LIFT, 0, 0, 0, LIFT, 0, -sunZ / sunY, 1, sunZ / sunY * LIFT, 0, 0, 0, 1);
     /** Where something falls on the ground along the sun: a spot if it is one, else a length. */
     const fall = (it, spot) => it.addScaledVector(light.sun.value, -(it.y - (spot ? LIFT : 0)) / light.sun.value.y);
 
@@ -237,17 +274,64 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         dress(parts) {
             undress();
             parts.forEach((part, n) => {
-                for (const where of cardOf(part)) card(part.on, where, (ctx) => part.paint(ctx, where.what), n, part.line);
+                for (const where of cardOf(part, rest)) card(part.on, { ...where, stuff: part.stuff }, where.flip ? turnedOver((ctx) => part.paint(ctx, where.what)) : (ctx) => part.paint(ctx, where.what), n, part.line);
                 if (!part.face) return;
+                // Its face: the drawing, wrapped on the front of the head.
                 const [rx, ry] = part.r;
-                card(part.on, { centre: new Vector3(part.at[0] + rx * FACE.out, part.at[1], part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: rx + 3.5, face: true, lie: { kind: 'round', rx, ry } }, (ctx) => part.paintFace(ctx, rx, ry), n, null);
+                card(part.on, { shape: faceShape(part, FACE.wide), centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: 0, lie: { kind: 'cut' } }, (ctx) => part.paintFace(ctx, rx, ry), n, null);
             });
         },
         /** Turns every card to the eye. Asked for before each picture, when the joints are where they are. */
         face(eye) {
             const size = root.scale.x;
+            eye.getWorldDirection(ahead);
             for (const one of made) {
                 const joint = at[one.on].matrixWorld;
+                one.back.value = BACK * size;
+                if (one.shape) {
+                    // A real shape has its place on its joint, and does not turn to the eye.
+                    one.mesh.matrix.copy(joint); one.mesh.matrixWorld.copy(joint);
+                    if (one.rim) {
+                        if (one.hull) placed.multiplyMatrices(joint, one.hull); else placed.copy(joint);
+                        one.rim.matrix.copy(placed); one.rim.matrixWorld.copy(placed);
+                    }
+                    if (one.shade) { placed.multiplyMatrices(flat, joint); one.shade.matrix.copy(placed); one.shade.matrixWorld.copy(placed); }
+                    continue;
+                }
+                if (one.hose) {
+                    // A hose: from its joint in a soft bow past the next joint to its end, as a strip whose every row faces the eye.
+                    const { via, end: last, span } = one.hose, margin = (one.high - one.what.long) / 2, half = one.wide / 2 * size, spots = one.own.attributes.position, fallen = one.shade?.geometry.attributes.position;
+                    start.setFromMatrixPosition(joint); knee.setFromMatrixPosition(at[via].matrixWorld); end.copy(last).applyMatrix4(at[via].matrixWorld);
+                    bow.copy(start).add(end).multiplyScalar(-0.5).add(knee).multiplyScalar(BEND).add(knee);
+                    view.copy(eye.position).sub(knee).normalize();
+                    up.copy(end).sub(start).normalize();
+                    right.crossVectors(up, view);
+                    if (right.lengthSq() < 1e-4) right.set(1, 0, 0).applyQuaternion(eye.quaternion);
+                    right.normalize();
+                    near.crossVectors(right, up);
+                    placed.makeBasis(right, up, near);
+                    one.mesh.matrix.copy(placed); one.mesh.matrixWorld.copy(placed);
+                    if (one.rim) { one.rim.matrix.copy(placed); one.rim.matrixWorld.copy(placed); }
+                    if (one.shade) { one.shade.matrix.identity(); one.shade.matrixWorld.identity(); }
+                    one.deep.value = one.stands * size * Math.abs(near.dot(ahead));
+                    for (let row = 0; row <= ROWS; row++) {
+                        const along = (1 - row / ROWS) * one.high - margin, share = Math.min(1, Math.max(0, along / one.what.long)), t = span[0] + (span[1] - span[0]) * share;
+                        spot.set(0, 0, 0).addScaledVector(start, (1 - t) * (1 - t)).addScaledVector(bow, 2 * t * (1 - t)).addScaledVector(end, t * t);
+                        way.copy(bow).sub(start).multiplyScalar(1 - t).addScaledVector(corner.copy(end).sub(bow), t).normalize();
+                        spot.addScaledVector(way, (along - share * one.what.long) * size);
+                        across.crossVectors(way, view);
+                        if (across.lengthSq() < 1e-4) across.copy(right);
+                        across.normalize();
+                        for (const [column, side] of [[0, -1], [1, 1]]) {
+                            corner.copy(spot).addScaledVector(across, side * half);
+                            spots.setXYZ(row * 2 + column, corner.dot(right), corner.dot(up), corner.dot(near));
+                            if (fallen) { fall(corner, true); fallen.setXYZ(row * 2 + column, corner.x, corner.y, corner.z); }
+                        }
+                    }
+                    spots.needsUpdate = true;
+                    if (fallen) fallen.needsUpdate = true;
+                    continue;
+                }
                 centre.copy(one.centre).applyMatrix4(joint);
                 view.copy(eye.position).sub(centre).normalize();
                 up.copy(one.axis).transformDirection(joint);
@@ -275,10 +359,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                     wide *= (Math.sqrt(rz * rz * turned * turned + rx * rx * (1 - turned * turned)) + ROOM) / (r + ROOM);
                     if (one.solid) stands = Math.sqrt(rx * rx * turned * turned + rz * rz * (1 - turned * turned));
                 }
-                one.deep.value = stands * size;
-                one.back.value = BACK * size;
-                one.mesh.visible = !one.face || turned > FACE.gone;
-                if (one.face) wide *= Math.max(FACE.least, turned);
+                one.deep.value = stands * size * Math.abs(near.dot(ahead)); // the depth of the picture is counted along where the eye looks
                 if (one.sheet) { const along = forward.dot(right); wide *= Math.max(EDGE, Math.abs(along)) * (along < 0 ? -1 : 1); }
                 centre.addScaledVector(near, (push + one.rank * STEP) * size);
                 placed.makeBasis(right.multiplyScalar(wide * size), up.multiplyScalar(high * size), near).setPosition(centre);

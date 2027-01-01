@@ -18,7 +18,7 @@ export const WORN = {
     /** Tunic, gown, livery, padded jack, mail shirt: cloth from the shoulders down. */
     coat(build, item, girth) {
         const top = build.hip - build.neck - 1.5, low = item.long ? build.hip + 4 : -item.hem, hem = girth(0) + item.flare, parts = [];
-        parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[hem, low], [girth(7) + 2, 7], [girth(top - 3) + 1.6, top - 3], [girth(top) * 0.55, top + 0.6], [0, top + 1]], ink: item.cloth, stuff: 'cloth', weave: item.weave });
+        parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[hem, low], [girth(7) + 2, 7], [girth(top - 3) + 1.6, top - 3], [girth(top) * 0.55, top + 0.6], [0, top + 1]], ink: item.cloth, stuff: 'cloth', weave: item.weave, gown: Boolean(item.long) });
         parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[hem + 0.5, low], [hem + 0.5 - (hem - girth(7) - 2) * 2.6 / (7 - low), low + 2.6]], ink: item.trim, bare: true });
         if (item.belt) {
             const around = girth(6.5) + 2.4;
@@ -27,8 +27,8 @@ export const WORN = {
         if (!item.sleeve) return parts;
         const { limb, arm } = build;
         for (const side of SIDES) {
-            parts.push({ on: `arm${side}`, shape: 'limb', from: [0, 1, 0], to: [0, -arm / 2 * (item.sleeve === 'short' ? 0.8 : 1), 0], r: [limb * 0.85, limb * 0.8], ink: item.cloth, stuff: 'cloth', weave: item.weave });
-            if (item.sleeve !== 'short') parts.push({ on: `fore${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2 * 0.78, 0], r: [limb * 0.8, limb * (item.sleeve === 'wide' ? 1.3 : 0.74)], ink: item.cloth, stuff: 'cloth', weave: item.weave });
+            // A sleeve: a hose around the arm's, as far down it as it goes.
+            parts.push({ on: `arm${side}`, shape: 'hose', via: `fore${side}`, end: [0, -arm / 2, 0], span: [0, item.sleeve === 'short' ? 0.4 : 0.89], r: [limb * 0.8, limb * 0.74, limb * (item.sleeve === 'wide' ? 1.1 : item.sleeve === 'short' ? 0.74 : 0.68)], ink: item.cloth, stuff: 'cloth', weave: item.weave });
         }
         return parts;
     },
@@ -48,8 +48,8 @@ export const WORN = {
 
     /** A cape or a cloak: it hangs from the shoulders down the back (on the joint `back`, which lifts it when the figure walks). */
     cape(build, item, girth) {
-        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, out = girth(0) + (item.long ? 9 : 10), open = item.long ? ROUND * 0.82 : ROUND * 0.56;
-        const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [girth(top / 2) + out * 0.42, -long * 0.5], [girth(top) + 1.4, -1.5]], arc: [BACK - open / 2, open], ink: item.cloth, stuff: 'cloth' }];
+        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, out = girth(0) + (item.long ? 12 : 11), open = item.long ? ROUND * 0.82 : ROUND * 0.56;
+        const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [girth(top / 2) + out * 0.42 + 3, -long * 0.5], [girth(top) + 5.4, -1.5]], arc: [BACK - open / 2, open], ink: item.cloth, stuff: 'cloth' }]; // wider than what is worn under it, at every height
         parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.5 - (out - girth(top / 2) - out * 0.42) * 0.12, -long + 2.6]], arc: [BACK - open / 2, open], ink: item.trim, bare: true });
         if (item.collar) parts.push(capelet(top - 1, girth, item.cloth));
         else parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 1) + 1.5, top - 3.4], [girth(top - 1) + 1.5, top - 1.2]], ink: item.cloth, stuff: 'cloth', bare: true });

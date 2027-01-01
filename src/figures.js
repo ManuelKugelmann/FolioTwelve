@@ -1,5 +1,7 @@
 // For looking at the figures (open the game with ?figures; &pale for the world without red; &turn=2.4 to see them from
-// another side; &show=peoples, cast or wardrobe for one part only). From the front row to the back:
+// another side; &show=peoples, cast or wardrobe for one part only; &pick=2-5 for some of them only, seen from near;
+// &eye=0,1.5,12 for where the eye is).
+// From the front row to the back:
 //   peoples   every people in its range of skin and hair, in plain clothes
 //   cast      the party and the folk of the court, standing and in a step
 //   wardrobe  each of the party bare, in every thing of the wardrobe, and in a few whole outfits
@@ -7,7 +9,7 @@ import { BUILDS, FOLK_LOOKS, UNIT } from './data/looks.js';
 import { ORDER } from './data/party.js';
 import { PEOPLES } from './data/peoples.js';
 import { OUTFITS, SLOTS, WEARABLES } from './data/wearables.js';
-import { formOf, partsOf } from './form/body.js';
+import { formOf, gowned, partsOf } from './form/body.js';
 import { GOWNED, jointsOf, movedOf } from './form/pose.js';
 import { solidOf } from './ink/face.js';
 import { inksOf } from './ink/pen.js';
@@ -43,14 +45,14 @@ function wardrobe() {
 
 /** red: is there red in the world; turn: how far they are turned away from looking to the right, in radians; show: one part only, or null. */
 export function showFigures(app, red, turn, show) {
-    const inks = inksOf(red), rows = Object.entries({ peoples, cast, wardrobe }).filter(([name]) => !show || show === name);
+    const pick = new URLSearchParams(location.search).get('pick')?.split('-').map(Number), inks = inksOf(red), rows = Object.entries({ peoples, cast, wardrobe }).filter(([name]) => !show || show === name);
     app.innerHTML = '<main class="figures page"><canvas></canvas></main>';
     const stage = createStage(app.querySelector('canvas'), { across: 58, least: 40, most: 80 });
     let z = 0;
     for (const [, figures] of rows) {
-        const all = figures();
+        const all = pick ? figures().slice(pick[0], pick[1] + 1) : figures();
         all.forEach(([build, parts, phase], n) => {
-            const figure = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall }), pose = movedOf(build, phase ? 'walk' : 'idle', phase ? phase / 6.283 + n * 0.13 : n * 0.21, parts.some((part) => part.under) ? GOWNED : 1), line = Math.min(LINE, all.length - Math.floor(n / LINE) * LINE);
+            const figure = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall }), pose = movedOf(build, phase ? 'walk' : 'idle', phase ? phase / 6.283 + n * 0.13 : n * 0.21, gowned(parts) ? GOWNED : 1), line = Math.min(LINE, all.length - Math.floor(n / LINE) * LINE);
             figure.dress(solidOf(parts, inks));
             pose.turns.back = [0, 0, phase ? -0.2 : 0];
             figure.pose(pose);
@@ -60,6 +62,9 @@ export function showFigures(app, red, turn, show) {
         z -= Math.ceil(all.length / LINE) * ROW + 1;
     }
     const deep = -z;
-    stage.look([0, 5 + deep * 0.55, 15 + deep * 0.3], [0, 0.6, -deep * 0.25]);
+    const eyeAt = new URLSearchParams(location.search).get('eye')?.split(',').map(Number);
+    if (eyeAt) stage.look(eyeAt, [0, 0.82, 0]);
+    else if (pick) stage.look([0, 1.5, 2.4 + (pick[1] - pick[0]) * 1.1], [0, 0.82, 0]);
+    else stage.look([0, 5 + deep * 0.55, 15 + deep * 0.3], [0, 0.6, -deep * 0.25]);
     stage.run(() => {});
 }

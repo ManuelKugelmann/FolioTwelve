@@ -11,7 +11,7 @@ import { createFigure, fallen } from './figure.js';
 
 const GROUND = new Plane(new Vector3(0, 1, 0), 0), MOST_PIXELS = 2, SEEN = 40, SHADE = -5; // SEEN: how solid a spot of a sheet must be to be touched, of 255; SHADE: when shadows are drawn: after the ground (less), before all that stands (0)
 // Where the sun stands (towards it), what the sky gives to what faces up and the ground to what faces down, and the tone of a shadow on the ground.
-const LIGHT = { sun: [-0.5, 0.74, 0.45], above: '#c3c6e6', below: '#c9b3b6', tint: '#b9bcd8' };
+const LIGHT = { sun: [-0.5, 0.74, 0.45], above: '#dcdcec', below: '#c9b3b6', tint: '#b9bcd8' }; // above: the tone of what is turned from the sun (not far from white: the shading is slight)
 
 /** across: degrees the eye sees from left to right in a tall window; in a wide one it sees at least `least` degrees from top to bottom, and more to the sides. */
 export function createStage(canvas, { across = 50, least = 40, most = 64 } = {}) {

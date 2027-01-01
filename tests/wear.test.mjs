@@ -112,7 +112,7 @@ test('one of the party stands on the ground, whatever the step', () => {
 const BODIES = { ...BUILDS, ...Object.fromEntries(Object.entries(FOLK_LOOKS).filter(([, look]) => look.build).map(([id, look]) => [id, look.build])) };
 
 test('a figure in space is made of sound parts on joints it has, whatever it wears', () => {
-    const SHAPES = { ball: ['at', 'r'], limb: ['from', 'to', 'r'], turned: ['at', 'profile'], flat: ['at', 'points', 'thick'] };
+    const SHAPES = { ball: ['at', 'r'], limb: ['from', 'to', 'r'], hose: ['end', 'r'], locks: [], turned: ['at', 'profile'], flat: ['at', 'points', 'thick'] };
     const numbers = (value) => (Array.isArray(value) ? value.every(numbers) : Number.isFinite(value));
     const sound = (id, build, parts) => {
         const joints = jointsOf(build);
@@ -121,6 +121,8 @@ test('a figure in space is made of sound parts on joints it has, whatever it wea
             assert.ok(joints[part.on], `${id}: ${part.on} is a joint`);
             assert.ok(SHAPES[part.shape].every((name) => numbers(part[name])), `${id}: a ${part.shape} on ${part.on} has its measures`);
             assert.ok(part.ink in INKS, `${id}: ${part.ink} is an ink`);
+            if (part.shape === 'hose') assert.ok(joints[part.via]?.in === part.on && part.r.length === 3, `${id}: a hose on ${part.on} goes over the joint that sits in it`);
+            if (part.shape === 'locks') assert.ok(part.locks.length && part.locks.every((lock) => numbers([lock.root, lock.grows, lock.long, lock.wide]) && lock.long > 0 && lock.wide > 0), `${id}: every lock has its measures`);
             if (part.shape === 'turned') assert.ok(part.profile.every(([radius], n) => radius >= 0 && (n === 0 || part.profile[n][1] >= part.profile[n - 1][1])), `${id}: a turned part on ${part.on} goes from below to above`);
         }
     };

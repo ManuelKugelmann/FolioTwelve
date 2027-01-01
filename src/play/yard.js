@@ -7,7 +7,7 @@ import { FOLK } from '../data/court.js';
 import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
 import { EYE, GROUND, LANES, PROPS, SITES, START } from '../data/yard.js';
-import { formOf, partsOf } from '../form/body.js';
+import { formOf, gowned, partsOf } from '../form/body.js';
 import { GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
 import { solidOf } from '../ink/face.js';
@@ -127,7 +127,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         }
         if (one.stale) {
             const parts = one.parts();
-            one.gait = parts.some((part) => part.under) ? GOWNED : 1;
+            one.gait = gowned(parts) ? GOWNED : 1;
             one.figure.dress(solidOf(parts, inks));
         }
         one.stale = false;
