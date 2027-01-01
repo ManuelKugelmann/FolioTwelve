@@ -75,7 +75,8 @@ const CURLS = [[0.66, 0.74, -0.34], [0.7, 0.7, 0.3], [0.2, 0.62, -0.84], [0.22, 
 function headOf(build, covered) {
     const [, , wide, high] = build.head, { skin, hair, beard } = build, parts = [];
     const [to, r] = EARS[build.ears];
-    for (const [, z] of SIDES) {
+    // (Under a hood the ears are inside it.)
+    if (covered !== 'hood') for (const [, z] of SIDES) {
         parts.push(to.length === 2 ? { on: 'head', shape: 'ball', at: [to[0], to[1] - 2, z * (wide - 0.3)], r: [r[0], r[0] * 1.3, r[1]], ink: skin }
             : { on: 'head', shape: 'limb', from: [-0.5, -1.5, z * (wide - 2)], to: [to[0], to[1], z * (wide + to[2])], r, ink: skin });
         if (build.tusks) parts.push({ on: 'head', shape: 'limb', from: [wide * 0.86, -high * 0.5, z * 3.6], to: [wide * 0.97, -high * 0.14, z * 4.1], r: [1.3, 0.4], ink: 'white', bare: true });
@@ -140,7 +141,23 @@ function bare(build, covered) {
 export const gowned = (parts) => parts.some((part) => part.gown);
 
 /** things: what it has on, from the skin outwards -> the parts of the figure, the body first. */
-export const formOf = (build, things) => [...bare(build, things.some((item) => item.draw === 'hood') ? 'hood' : things.some((item) => HATS.includes(item.draw))), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
+export function formOf(build, things) {
+    const body = bare(build, things.some((item) => item.draw === 'hood') ? 'hood' : things.some((item) => HATS.includes(item.draw))), girth = girthOf(build);
+    // What hangs over the arms is cut last, as wide as they and what is on them need it.
+    const made = things.map((item) => (item.draw === 'cape' ? null : WORN[item.draw](build, item, girth))), out = armsOut(build, [...body, ...made.flat().filter(Boolean)]);
+    return [...body, ...things.flatMap((item, n) => made[n] ?? WORN[item.draw](build, item, girth, out))];
+}
+
+/** How far out from the upright of the body a hanging arm reaches, with what is worn on it from the elbow down and along all of it
+ *  (a piece on the shoulder stands out of a cape, as it does). */
+export function armsOut(build, parts) {
+    let most = 0;
+    for (const part of parts) {
+        if (part.shape === 'hose' && /^arm/.test(part.on)) most = Math.max(most, Math.max(...part.r) + (part.swell?.[0] ?? 0));
+        if (part.shape === 'ball' && /^fore/.test(part.on)) most = Math.max(most, Math.hypot(part.at[0], part.at[2]) + Math.max(part.r[0], part.r[2]));
+    }
+    return build.chest + build.limb * 0.45 + most;
+}
 
 /** The same for one of the party and their wardrobe. outfit: { slot: a thing of data/wearables.js or null } */
 export const partsOf = (build, outfit) => formOf(build, [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean));

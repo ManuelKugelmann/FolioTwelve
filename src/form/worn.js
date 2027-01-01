@@ -1,6 +1,9 @@
 // Capes, cloth and armour as parts in space: shells a little larger than the body, on the same joints. A thing of
 // data/wearables.js names one of these by `draw`, as it names a drawn layer in src/ink/garb.js. Pure.
 // (build, item, girth) -> parts (see body.js); girth(y): half the breadth of the trunk at a height above the hip.
+// A cape is given a fourth: how far out the arms reach with what is on them (body.js, armsOut).
+import { HANG, hangs, scallopsOf } from './shape.js';
+
 
 const SIDES = ['Far', 'Near'], ROUND = Math.PI * 2;
 /** Where the back of a turned part is, as the angle its arc starts from. */
@@ -47,10 +50,14 @@ export const WORN = {
     },
 
     /** A cape or a cloak: it hangs from the shoulders down the back (on the joint `back`, which lifts it when the figure walks). */
-    cape(build, item, girth) {
-        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, over = girth(top) + build.limb + 3.6, out = Math.max(girth(0) + (item.long ? 12 : 11), over + 1.5), open = item.long ? ROUND * 0.68 : ROUND * 0.56;
-        const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [Math.max(girth(top / 2) + out * 0.42 + 3, over + 0.8), -long * 0.5], [over, -8], [over - 2.4, -2.6], [girth(top) * 0.55 + 1.5, 1.4]], arc: [BACK - open / 2, open], hang: [1.4, -long], ink: item.cloth, stuff: 'cloth' }]; // wider than what is worn under it and than the arms that hang under it, at every height; gathered at the neck
-        parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.45, -long + 2.6]], arc: [BACK - open / 2, open], hang: [1.4, -long], ink: item.trim, bare: true });
+    cape(build, item, girth, reach = build.chest + build.limb) {
+        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, open = item.long ? ROUND * 0.68 : ROUND * 0.56, arc = [BACK - open / 2, open];
+        // As wide as the arms under it need it where they hang (reach), in the depth of a fold and where its edge turns in; and at the hem as wide as a hand that swings back.
+        const beside = (y) => { const down = Math.min(1, (1.4 - y) / (1.4 + long)), { around } = hangs(arc, scallopsOf(arc), down, 0.5); return hangs(arc, scallopsOf(arc), down, Math.max(0, 0.5 - Math.PI / 2 / around)).least; };
+        const elbow = build.neck - build.shoulder - build.arm / 2, hand = elbow - build.arm / 2, over = (reach + 1.4) / Math.min(beside(elbow), beside(hand));
+        const out = Math.max(girth(0) + (item.long ? 12 : 11), over + 1.5, (Math.hypot(reach, build.arm * 0.4) + 1) / (1 - HANG.fold));
+        const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [Math.max(girth(top / 2) + out * 0.42 + 3, over + 0.8), -long * 0.5], [over, -8], [over - 2.4, -2.6], [girth(top) * 0.55 + 1.5, 1.4]], arc, hang: [1.4, -long], ink: item.cloth, stuff: 'cloth' }]; // wider than what is worn under it and than the arms that hang under it, at every height; gathered at the neck
+        parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.45, -long + 2.6]], arc, hang: [1.4, -long], ink: item.trim, bare: true });
         if (item.collar) parts.push(capelet(top - 1, girth, item.cloth));
         else parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 1) + 1.5, top - 3.4], [girth(top - 1) + 1.5, top - 1.2]], ink: item.cloth, stuff: 'cloth', bare: true });
         parts.push({ on: 'body', shape: 'ball', at: [girth(top - 1) + (item.collar ? 3 : 1.8), top - 2.4, 0], r: [1.3, 1.9, 1.9], ink: 'gold', bare: true });

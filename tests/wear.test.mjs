@@ -5,7 +5,8 @@ import { BUILDS, FOLK_LOOKS } from '../src/data/looks.js';
 import { PARTY, SKILLS } from '../src/data/party.js';
 import { PEOPLES } from '../src/data/peoples.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
-import { formOf, partsOf } from '../src/form/body.js';
+import { armsOut, formOf, partsOf } from '../src/form/body.js';
+import { hangs, scallopsOf } from '../src/form/shape.js';
 import { blinks, GOWNED, jointsOf, movedOf, poseOf, reachOf, roundOf, turnsOf, walks } from '../src/form/pose.js';
 import { MOVES } from '../src/data/moves.js';
 import { WORN } from '../src/form/worn.js';
@@ -130,6 +131,31 @@ test('a figure in space is made of sound parts on joints it has, whatever it wea
         for (const outfit of [OUTFITS[id], bare, ...Object.entries(WEARABLES).map(([key, item]) => ({ ...bare, [item.slot]: key }))]) sound(id, build, partsOf(build, outfit));
         assert.ok(partsOf(build, OUTFITS[id]).length >= partsOf(build, bare).length);
     }
+});
+
+test('a cape hangs outside the arms under it, whatever is worn on them', () => {
+    // The outline of a cape at a height: straight between the points it is given (the soft curve the stage draws goes through them).
+    const radiusAt = (profile, y) => {
+        const n = profile.findIndex(([, high], at) => at > 0 && high >= y), [r0, y0] = profile[n - 1], [r1, y1] = profile[n];
+        return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
+    };
+    let seen = 0;
+    for (const [id, build] of Object.entries(BUILDS)) for (const [key, item] of Object.entries(WEARABLES)) {
+        if (item.draw !== 'cape') continue;
+        for (const armour of [null, ...Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'armour')]) for (const body of Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'body')) {
+            const parts = partsOf(build, { head: null, back: key, armour, body }), cape = parts.find((part) => part.on === 'back' && part.arc && part.stuff), reach = armsOut(build, parts);
+            const shoulder = build.neck - build.shoulder, [above, below] = cape.hang;
+            for (const y of [shoulder - build.arm / 2, shoulder - build.arm]) {
+                if (y <= below) continue; // the hand hangs out under a short cape
+                const down = (above - y) / (above - below), { around } = hangs(cape.arc, scallopsOf(cape.arc), down, 0.5), along = 0.5 - Math.PI / 2 / around;
+                assert.ok(along > 0, `${id} in ${key}: it goes around the arms at ${y.toFixed(0)}`);
+                const out = radiusAt(cape.profile, y) * hangs(cape.arc, scallopsOf(cape.arc), down, along).least;
+                assert.ok(out > reach, `${id} in ${key} over ${armour} and ${body}: at ${y.toFixed(0)} it hangs ${out.toFixed(1)} out, the arm reaches ${reach.toFixed(1)}`);
+                seen++;
+            }
+        }
+    }
+    assert.ok(seen > 20);
 });
 
 test('everybody of the court has a look: a body with clothes that can be made, or a sheet, and a name over the head', () => {
