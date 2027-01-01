@@ -50,6 +50,7 @@ function soft(profile, each = 3) {
     return points;
 }
 
+const TURN_IN = [0.16, 0.16]; // the share of an arc at each of its open edges that turns in to the body, and by how much of how far out it hangs
 const FOLD = 0.05; // how deep the folds of what hangs are at its hem, in shares of how far out it hangs there
 
 /** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above];
@@ -70,7 +71,9 @@ export function latheShape({ at, profile: given, arc = null, hang = null }) {
         const deep = arc ? FOLD * Math.min(1, Math.max(0, (above - y) / (above - below || 1))) ** 1.4 : 0;
         for (let i = 0; i <= AROUND; i++) {
             const turn = arc ? arc[0] + arc[1] * i / AROUND : (i / AROUND + 0.75) * Math.PI * 2, x = Math.sin(turn), z = Math.cos(turn);
-            const wave = i / AROUND * Math.PI * hem, fold = 1 + deep * Math.sin(wave), lean = arc ? deep * Math.cos(wave) * Math.PI * hem / arc[1] * 0.5 : 0;
+            // Towards its open edges it turns in to the body, more so further down: a sheet hangs, it does not stand off like a board.
+            const edge = arc ? Math.max(0, 1 - Math.min(i, AROUND - i) / (AROUND * TURN_IN[0])) : 0, inward = 1 - TURN_IN[1] * edge * edge * (0.4 + 0.6 * deep / FOLD);
+            const wave = i / AROUND * Math.PI * hem, fold = (1 + deep * Math.sin(wave)) * inward, lean = arc ? deep * Math.cos(wave) * Math.PI * hem / arc[1] * 0.5 : 0;
             spots.push(at[0] + x * radius * fold, at[1] + y, at[2] + z * radius * fold);
             normals.push((x - lean * z) * out, up, (z + lean * x) * out);
             uvs.push(i / AROUND, far[rows - j] / long);
