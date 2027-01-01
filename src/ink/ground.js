@@ -1,18 +1,17 @@
-// The ground of the yard, seen from above: flags of pale stone, worn ways, cobbles round the well, dry grass in the
-// joints. It lies flat in the scene; its edges run out into the page.
+// The ground of the yard, seen from above: a terrace of pale stone flags with worn ways, cobbles round the well and dry
+// grass in the joints; around it the sand of the shore, and over that a paved causeway. It lies flat in the scene; its
+// edges run out into the page.
 import { drawParchment } from './parchment.js';
 import { disc, paint, stroke } from './pen.js';
 
-/** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; round: where cobbles lie; metre: pixels in one. */
-export function drawGround(ctx, wide, high, inks, rng, { px, ways, round, metre }) {
-    drawParchment(ctx, wide, high, 'ground', 0);
+/** Flags of pale stone, in courses: only their joints, and a stone here and there a tone apart. */
+function flags(ctx, wide, high, rng, metre) {
     ctx.fillStyle = 'rgb(206 203 194 / 0.72)'; ctx.fillRect(0, 0, wide, high);
     for (let n = 0; n < 140; n++) {
         const x = rng() * wide, y = rng() * high, r = (1.5 + rng() * 5) * metre, wash = ctx.createRadialGradient(x, y, 0, x, y, r), tone = ['132 130 122', '176 160 128', '236 232 222', '118 128 104'][n % 4];
         wash.addColorStop(0, `rgb(${tone} / 0.16)`); wash.addColorStop(1, `rgb(${tone} / 0)`);
         ctx.fillStyle = wash; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-    // Flags of pale stone, in courses across the yard: only their joints, and a stone here and there a tone apart.
     ctx.lineCap = 'round';
     for (let y = 0, row = 0; y < high; row++) {
         const deep = (1 + rng() * 0.5) * metre;
@@ -25,8 +24,45 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, round, metre 
         }
         y += deep;
     }
+}
+
+/** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; paved: [west, north, east, south]
+ *  of the terrace; road: { points, wide } the lane that is a causeway over the sand; round: where cobbles lie; metre: pixels in one. */
+export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, road, round, metre }) {
+    // The shore: pale sand, rippled, with a few stones; darker and wet towards the sea in the north.
+    drawParchment(ctx, wide, high, 'ground', 0);
+    ctx.fillStyle = 'rgb(226 212 176 / 0.6)'; ctx.fillRect(0, 0, wide, high);
+    const wet = ctx.createLinearGradient(0, 0, 0, high * 0.3);
+    wet.addColorStop(0, 'rgb(150 156 150 / 0.5)'); wet.addColorStop(1, 'rgb(150 156 150 / 0)');
+    ctx.fillStyle = wet; ctx.fillRect(0, 0, wide, high * 0.3);
+    for (let n = 0; n < 260; n++) {
+        const x = rng() * wide, y = rng() * high, long = (0.6 + rng() * 2.2) * metre;
+        stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.12 * metre], [x + long, y]], metre * 0.025, n % 3 ? 'rgb(150 128 92 / 0.2)' : 'rgb(250 244 226 / 0.35)');
+        if (n % 9 === 0) paint(ctx, disc(x, y + metre, (0.08 + rng() * 0.14) * metre, 0.7), '#b9b2a2', metre * 0.02);
+    }
+    // The terrace, and the causeway over the sand: stone flags, with a kerb where they end.
+    const [x0, y0] = px([paved[0], paved[1]]), [x1, y1] = px([paved[2], paved[3]]), stone = new Path2D();
+    stone.roundRect(x0, y0, x1 - x0, y1 - y0, metre * 1.2);
+    const along = new Path2D();
+    road.points.forEach((point, n) => (n ? along.lineTo(...px(point)) : along.moveTo(...px(point))));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgb(70 64 54 / 0.5)'; ctx.lineWidth = metre * 0.16; ctx.stroke(stone);
+    ctx.lineWidth = (road.wide + 1.5) * metre; ctx.stroke(along);
+    ctx.save();
+    ctx.clip(stone);
+    flags(ctx, wide, high, rng, metre);
+    ctx.restore();
+    // The causeway: its stones lie across it.
+    ctx.strokeStyle = '#d0ccc0'; ctx.lineWidth = (road.wide + 1.2) * metre; ctx.stroke(along);
+    const last = road.points.at(-2), end = road.points.at(-1), steps = Math.ceil(Math.hypot(end[0] - last[0], end[1] - last[1]) / 0.4);
+    const stones = [...road.points.slice(0, -1), ...Array.from({ length: steps }, (_, n) => [last[0] + (end[0] - last[0]) * (n + 1) / steps, last[1] + (end[1] - last[1]) * (n + 1) / steps])];
+    for (let n = 1; n < stones.length; n++) {
+        const [ax, ay] = px(stones[n - 1]), [bx, by] = px(stones[n]), far = Math.hypot(bx - ax, by - ay) || 1, half = (road.wide + 1.2) / 2 * metre, nx = -(by - ay) / far * half, ny = (bx - ax) / far * half;
+        if (n % 3 === 0) stroke(ctx, [[ax + nx, ay + ny], [ax - nx, ay - ny]], metre * 0.03, 'rgb(74 70 62 / 0.3)');
+        if (n % 6 === 0) stroke(ctx, [[ax + nx * (rng() - 0.5), ay + ny * (rng() - 0.5)], [bx + nx * (rng() - 0.5), by + ny * (rng() - 0.5)]], metre * 0.03, 'rgb(74 70 62 / 0.2)');
+    }
     // The ways are worn smooth and lighter.
-    ctx.lineJoin = 'round';
+    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
     for (const [broad, colour] of [[0.5, 'rgb(84 78 66 / 0.12)'], [0, 'rgb(238 234 222 / 0.55)']]) {
         ctx.strokeStyle = colour;
         for (const { points, wide: lane } of ways) {
@@ -46,14 +82,14 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, round, metre 
     // Dry grass in the joints, more of it towards the edges of the yard.
     ctx.globalAlpha = 0.5;
     for (let n = 0; n < 420; n++) {
-        const x = rng() * wide, y = rng() * high, out = Math.max(Math.abs(x / wide - 0.5), Math.abs(y / high - 0.5)) * 2, tall = (0.1 + rng() * 0.14) * metre;
+        const x = x0 + rng() * (x1 - x0), y = y0 + rng() * (y1 - y0), out = Math.max(Math.abs((x - x0) / (x1 - x0) - 0.5), Math.abs((y - y0) / (y1 - y0) - 0.5)) * 2, tall = (0.1 + rng() * 0.14) * metre;
         if (rng() > out * out) continue;
         for (const lean of [-0.5, 0, 0.5]) stroke(ctx, [[x, y], [x + lean * tall, y - tall]], metre * 0.03, n % 3 ? '#6d7350' : '#8a7d58');
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'destination-out';
-    for (const [x0, y0, x1, y1] of [[0, 0, wide * 0.14, 0], [wide, 0, wide * 0.86, 0], [0, 0, 0, high * 0.1], [0, high, 0, high * 0.82]]) {
-        const fade = ctx.createLinearGradient(x0, y0, x1, y1);
+    for (const [fx, fy, tx, ty] of [[0, 0, wide * 0.1, 0], [wide, 0, wide * 0.9, 0], [0, 0, 0, high * 0.1], [0, high, 0, high * 0.82]]) {
+        const fade = ctx.createLinearGradient(fx, fy, tx, ty);
         fade.addColorStop(0, 'rgb(0 0 0 / 1)'); fade.addColorStop(1, 'rgb(0 0 0 / 0)');
         ctx.fillStyle = fade; ctx.fillRect(0, 0, wide, high);
     }

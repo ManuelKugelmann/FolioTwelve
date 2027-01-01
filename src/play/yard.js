@@ -6,7 +6,7 @@
 import { FOLK } from '../data/court.js';
 import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
-import { EYE, GROUND, LANES, PROPS, SITES, START } from '../data/yard.js';
+import { EYE, GROUND, LANES, PAVED, PROPS, SITES, START } from '../data/yard.js';
 import { formOf, gowned, partsOf } from '../form/body.js';
 import { blinks, GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
@@ -57,8 +57,10 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
 
     const toPixel = ([x, z]) => [(x - GROUND.at[0] + GROUND.wide / 2) * GROUND.px, (z - GROUND.at[1] + GROUND.deep / 2) * GROUND.px];
     const ways = Object.values(net.lanes).map(({ points, wide }) => ({ points, wide }));
+    // The causeway goes on over the sand to the citadel, beyond where one can walk.
+    const road = { points: [...net.lanes.causeway.points, PROPS.find((thing) => thing.art === 'castle').at], wide: net.lanes.causeway.wide };
     standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
-        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
+        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 
     const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
     // A thing is its painted picture where there is one (art), and its drawing until that is there.

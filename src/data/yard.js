@@ -5,7 +5,10 @@ import { ART } from './art.js';
 // Every thing is a sheet that stands upright on its spot (at), so nearer things pass farther ones when the eye moves.
 
 /** The ground under everything: its middle and its size. */
-export const GROUND = { at: [0, -5], wide: 52, deep: 40, px: 34 };
+export const GROUND = { at: [5, -6], wide: 66, deep: 44, px: 30 };
+
+/** The paved terrace of the yard: [west, north, east, south]. Around it lies the sand of the shore; the causeway is paved too. */
+export const PAVED = [-23.5, -13, 15.2, 10.5];
 
 /** Where one can walk: lanes, strips of ground as broad as `wide`, from junction to junction (src/stage/lane.js). They run
  *  past the houses from the library in the west to the quay, on along the causeway towards the citadel, and from the crossing

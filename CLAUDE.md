@@ -176,7 +176,8 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   a strip of ground with depth, as in a side-scroller, from junction to junction, and may run any course seen from above
   (a curve, a ring around a castle). A tap sends the party to the nearest place on a lane; they go the shortest way over
   the junctions, one behind the other on the way the first one came. The eye goes along and looks a little the way they
-  walk (`EYE`), so the lane runs into the picture and what lies ahead (the citadel) stands at the horizon; it never turns
+  walk (`EYE`), so the lane runs into the picture and what lies ahead (the citadel) stands at the horizon, with the
+  road drawn on towards it beyond where one can walk (the causeway over the sand: `PAVED`, `road` in `src/ink/ground.js`); it never turns
   far from looking across the yard, because houses are flat sheets that face it. What only stands there and is round
   (trees, name tags, far landmarks) turns to the eye about its upright; the far sea stands before the eye wherever it looks.
   Walking is only shown: the sim and the save know places, not spots.
