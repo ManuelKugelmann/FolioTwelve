@@ -50,8 +50,8 @@ function outlineOf(what) {
     if (what.kind === 'shell') {
         // The picture that goes around a shell: all of it, but for hair its lower edge is the hairline, cut in points.
         const { wide, high, jags } = what, w = wide / 2, h = high / 2;
-        path.moveTo(-w, h); path.lineTo(w, h); path.lineTo(w, -h * 0.72);
-        for (let n = jags * 2 - 1; n >= 0; n--) path.lineTo(-w + n / (jags * 2) * wide, n % 2 ? -h : -h * (0.66 + 0.1 * Math.sin(n * 2.4)));
+        path.moveTo(-w, h); path.lineTo(w, h); path.lineTo(w, -h * 0.84);
+        for (let n = jags * 2 - 1; n >= 0; n--) path.lineTo(-w + n / (jags * 2) * wide, n % 2 ? -h : -h * (0.8 + 0.06 * Math.sin(n * 2.4)));
         if (!jags) path.lineTo(w, -h), path.lineTo(-w, -h);
         path.closePath();
         return [path, w, h];
@@ -121,6 +121,12 @@ const STUFF = {
     },
     /** A hard streak of light to the left, a dark one to the right. */
     metal(ctx, what, wide, high) {
+        if (what.kind === 'shell') {
+            // Around a hat: one soft streak of light and, a quarter round on, one of shade.
+            ctx.fillStyle = `rgb(255 255 255 / 0.32)`; ctx.fillRect(-wide * 0.3, -high, wide * 0.1, high * 2);
+            ctx.fillStyle = `rgb(${SHADE} / 0.2)`; ctx.fillRect(wide * 0.12, -high, wide * 0.2, high * 2);
+            return;
+        }
         if (what.kind === 'round') {
             ctx.fillStyle = `rgb(255 255 255 / 0.6)`; ctx.beginPath(); ctx.ellipse(-wide * 0.36, high * 0.38, wide * 0.2, high * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
             return;

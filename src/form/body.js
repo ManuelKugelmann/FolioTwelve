@@ -70,7 +70,8 @@ const EARS = { round: [[-1, 0.5], [3, 1.9]], leaf: [[-3.5, 4, 3], [2.6, 0.9]], p
 /** Where the curls of a curly head sit, in shares of the head. */
 const CURLS = [[0.66, 0.74, -0.34], [0.7, 0.7, 0.3], [0.2, 0.62, -0.84], [0.22, 0.6, 0.84], [0, 1.02, 0], [-0.5, 0.88, -0.3], [-0.5, 0.86, 0.34], [-0.72, 0.32, -0.62], [-0.72, 0.3, 0.62], [-0.96, 0.1, 0], [-0.82, -0.28, -0.42], [-0.82, -0.3, 0.42]];
 
-/** Ears, hair, beard and tusks: what makes a head somebody's. covered: it has something on, and the hair lies flat under that. */
+/** Ears, hair, beard and tusks: what makes a head somebody's. covered: it has something on, and the hair lies flat under that
+ *  ('hood': cloth all around it, and no lock looks out at the front). */
 function headOf(build, covered) {
     const [, , wide, high] = build.head, { skin, hair, beard } = build, parts = [];
     const [to, r] = EARS[build.ears];
@@ -82,10 +83,10 @@ function headOf(build, covered) {
     if (hair) {
         const over = covered ? 0.5 : 1.6, round = wide + over, ink = hair.ink;
         const locks = [], around = (angle, y, r = round) => [Math.cos(angle) * r - 0.8, y, Math.sin(angle) * r];
-        if (hair.cut === 'tuft') locks.push({ root: [-1, high - 1, 0], grows: [-0.5, 1, 0], long: 10, wide: 6, bend: -0.5 }, { root: [-1, high - 1, 0], grows: [-0.5, 1, 0], long: 9, wide: 5, bend: -0.4, turn: 1.4 });
-        else parts.push({ on: 'head', shape: 'ball', at: [-0.8, 0.6, 0], r: [round, high + over, round], hood: [1.78, 0.78], ink, stuff: 'hair' });
+        if (hair.cut === 'tuft' && covered !== 'hood') locks.push({ root: [-1, high - 1, 0], grows: [-0.5, 1, 0], long: 10, wide: 6, bend: -0.5 }, { root: [-1, high - 1, 0], grows: [-0.5, 1, 0], long: 9, wide: 5, bend: -0.4, turn: 1.4 });
+        else if (hair.cut !== 'tuft') parts.push({ on: 'head', shape: 'ball', at: [-0.8, 0.6, 0], r: [round, high + over, round], hood: [1.78, 0.78], ink, stuff: 'hair' });
         // A fringe: locks that fall from the hairline over the forehead.
-        if (hair.fringe) for (const [z, far] of [[-7.4, 0.2], [-3.6, 0.06], [0.4, 0.16], [4.2, 0.02], [7.8, 0.14]])
+        if (hair.fringe && covered !== 'hood') for (const [z, far] of [[-7.4, 0.2], [-3.6, 0.06], [0.4, 0.16], [4.2, 0.02], [7.8, 0.14]])
             locks.push({ root: [round * 0.7, high * 0.74, z], grows: [0.7, -1, z * 0.03], long: high * (0.52 - far), wide: 5.2, bend: 0.5, turn: z * 0.03 });
         if (hair.cut === 'long') {
             // Long hair: locks side by side around the back of the head, from ear to ear, and one before each ear.
@@ -139,7 +140,7 @@ function bare(build, covered) {
 export const gowned = (parts) => parts.some((part) => part.gown);
 
 /** things: what it has on, from the skin outwards -> the parts of the figure, the body first. */
-export const formOf = (build, things) => [...bare(build, things.some((item) => HATS.includes(item.draw))), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
+export const formOf = (build, things) => [...bare(build, things.some((item) => item.draw === 'hood') ? 'hood' : things.some((item) => HATS.includes(item.draw))), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
 
 /** The same for one of the party and their wardrobe. outfit: { slot: a thing of data/wearables.js or null } */
 export const partsOf = (build, outfit) => formOf(build, [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean));

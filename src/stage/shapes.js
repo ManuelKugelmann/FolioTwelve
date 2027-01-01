@@ -40,6 +40,26 @@ export function shellShape({ at, r: [rx, ry, rz], hood: [reach, tip] = [Math.PI,
     return { shape: shapeOf(spots, normals, uvs, grid(AROUND, DOWN)), wide: Math.PI * (rx + rz) * 0.6, high: reach * ry };
 }
 
+/** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above].
+ *  Its picture runs once around it, and from its upper end (above) to its lower (below). -> { shape, wide, high: units its picture is } */
+export function latheShape({ at, profile }) {
+    const AROUND = 22, spots = [], normals = [], uvs = [], far = [0];
+    for (let n = 1; n < profile.length; n++) far.push(far[n - 1] + Math.hypot(profile[n][0] - profile[n - 1][0], profile[n][1] - profile[n - 1][1]));
+    const long = far.at(-1) || 1, rows = profile.length - 1;
+    for (let j = 0; j <= rows; j++) {
+        const [radius, y] = profile[rows - j], before = profile[Math.min(rows, rows - j + 1)], after = profile[Math.max(0, rows - j - 1)];
+        // It faces away from the upright, and up or down as its outline runs there.
+        const run = [before[0] - after[0], before[1] - after[1]], slope = Math.hypot(...run) || 1, out = run[1] / slope, up = -run[0] / slope;
+        for (let i = 0; i <= AROUND; i++) {
+            const turn = (i / AROUND + 0.5) * Math.PI * 2, x = Math.cos(turn), z = Math.sin(turn);
+            spots.push(at[0] + x * radius, at[1] + y, at[2] + z * radius);
+            normals.push(x * out, up, z * out);
+            uvs.push(i / AROUND, 1 - far[rows - j] / long);
+        }
+    }
+    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: Math.PI * Math.max(...profile.map(([radius]) => radius)) * 1.2, high: Math.max(2, long) };
+}
+
 /** The front of a head, for the drawing of its face: as wide and as high as `share` of the head, a little before its skin.
  *  Seen from the front it is the drawing as it was drawn; from the side it goes around the head with it. */
 export function faceShape({ at, r: [rx, ry, rz], chin = 0 }, share) {

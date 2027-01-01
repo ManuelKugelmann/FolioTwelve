@@ -31,6 +31,7 @@ const TOWARD = 0.5, FRONT = 1.2, TURN = 9, CAPE = [0.14, 0.1], WEST = Math.PI;
 // A head turns to what its owner looks at: at most so far to a side and up or down, so fast; who is within NEARBY metres is looked at
 // by the folk; a glance lasts GLANCE seconds and more.
 const LOOK = { most: 1, up: 0.32, ease: 5 }, NEARBY = 4.5, GLANCE = 2.6, FACE_HIGH = 1.25;
+const EASY = 2.5, SHUFFLE = 7; // units a foot that stands may be away from where the move has it before it shuffles after; how fast it does
 const chance = (n, luck) => { const x = Math.sin(n * 12.9898 + luck * 78.233) * 43758.5453; return x - Math.floor(x); };
 const nearest = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bound = (value, most) => Math.min(most, Math.max(-most, value));
@@ -160,9 +161,12 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         for (const [side, at] of Object.entries(one.stands)) if (at) feet[side] = [((at[0] - one.at[0]) * cos + (at[1] - one.at[1]) * sin) / unit, (-(at[0] - one.at[0]) * sin + (at[1] - one.at[1]) * cos) / unit];
         const pose = one.walks ? movedOf(one.build, 'walk', one.round, one.gait, { feet }) : movedOf(one.build, 'idle', time / 2.5 + one.round + one.luck, 1, { feet });
         for (const side of ['Far', 'Near']) {
-            const [x, , z] = pose.ankles[side];
-            if (!pose.down[side]) one.stands[side] = null;
-            else one.stands[side] ??= [one.at[0] + (x * cos - z * sin) * unit, one.at[1] + (x * sin + z * cos) * unit];
+            const [x, , z] = pose.ankles[side], world = (fx, fz) => [one.at[0] + (fx * cos - fz * sin) * unit, one.at[1] + (fx * sin + fz * cos) * unit];
+            if (!pose.down[side]) { one.stands[side] = null; continue; }
+            one.stands[side] ??= world(x, z);
+            // Where the body has turned or gone too far over a foot, the foot shuffles after it.
+            const want = world(...pose.free[side]), at = one.stands[side], slack = Math.hypot(want[0] - at[0], want[1] - at[1]) / unit;
+            if (slack > EASY) { const much = (1 - EASY / slack) * Math.min(1, passed * SHUFFLE); one.stands[side] = [at[0] + (want[0] - at[0]) * much, at[1] + (want[1] - at[1]) * much]; }
         }
         // Its head turns to what it looks at, as far as a head turns; and its eyes blink.
         const [lx, ly, lz] = regard(one, time), aside = nearest(Math.atan2(lz - one.at[1], lx - one.at[0]) - one.yaw), away = Math.hypot(lx - one.at[0], lz - one.at[1]);

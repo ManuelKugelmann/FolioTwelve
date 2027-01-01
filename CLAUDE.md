@@ -243,7 +243,7 @@ public/art/             the painted pictures (webp)
 src/ink/face.js         what is drawn on a face, and the weaves of cloth; parts.js: a part of a figure painted on its card
 src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
-src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; walk.js, lane.js: walking and lanes as numbers (pure)
+src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; shapes.js: what sits on a head as real shapes (shell, lathe, face, locks); walk.js, lane.js: walking and lanes as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, the party on its lanes, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game

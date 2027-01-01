@@ -1,6 +1,6 @@
 // For looking at the figures (open the game with ?figures; &pale for the world without red; &turn=2.4 to see them from
 // another side; &show=peoples, cast or wardrobe for one part only; &pick=2-5 for some of them only, seen from near;
-// &eye=0,1.5,12 for where the eye is).
+// &eye=0,1.5,12 for where the eye is; &shut with their eyes shut).
 // From the front row to the back:
 //   peoples   every people in its range of skin and hair, in plain clothes
 //   cast      the party and the folk of the court, standing and in a step
@@ -45,6 +45,7 @@ function wardrobe() {
 
 /** red: is there red in the world; turn: how far they are turned away from looking to the right, in radians; show: one part only, or null. */
 export function showFigures(app, red, turn, show) {
+    const shut = new URLSearchParams(location.search).has('shut');
     const pick = new URLSearchParams(location.search).get('pick')?.split('-').map(Number), inks = inksOf(red), rows = Object.entries({ peoples, cast, wardrobe }).filter(([name]) => !show || show === name);
     app.innerHTML = '<main class="figures page"><canvas></canvas></main>';
     const stage = createStage(app.querySelector('canvas'), { across: 58, least: 40, most: 80 });
@@ -56,6 +57,7 @@ export function showFigures(app, red, turn, show) {
             figure.dress(solidOf(parts, inks));
             pose.turns.back = [0, 0, phase ? -0.2 : 0];
             figure.pose(pose);
+            if (shut) figure.blink(true);
             figure.turn(turn);
             figure.put([(n % LINE - (line - 1) / 2) * GAP, z - Math.floor(n / LINE) * ROW]);
         });

@@ -19,7 +19,7 @@
 // small glint on hair and metal. Shadow: every card falls on the ground along the sun, and where several fall on one
 // spot the ground is darkened once (a stencil), as one shadow.
 import { radiusOf, thickest } from '../form/shape.js';
-import { faceShape, locksShape, shellShape } from './shapes.js';
+import { faceShape, latheShape, locksShape, shellShape } from './shapes.js';
 import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, Sphere, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
@@ -159,7 +159,7 @@ export function fallen(map, tint) {
     return new ShaderMaterial({
         uniforms: { map: { value: map }, tint },
         vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: 'uniform sampler2D map; uniform vec3 tint; varying vec2 vAt; void main() { if (texture2D(map, vAt).a < .5) discard; gl_FragColor = vec4(tint, 1.); }',
+        fragmentShader: 'uniform sampler2D map; uniform vec3 tint; varying vec2 vAt; void main() { if (texture2D(map, vAt).a < .5) discard; gl_FragColor = vec4(tint, 1.);\n#include <colorspace_fragment>\n}', // the tone as it was named, not a darker one
         transparent: true, depthTest: false, depthWrite: false, side: DoubleSide,
         blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcColorFactor,
         stencilWrite: true, stencilFunc: NotEqualStencilFunc, stencilRef: 1, stencilZPass: ReplaceStencilOp
@@ -185,6 +185,12 @@ function cardOf(part, rest) {
         const { shape, wide, high } = shellShape(part), [x, y, z] = part.at, more = 1 + LINE / Math.max(...part.r);
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, more, more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
         return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: part.stuff === 'hair' ? Math.round(wide / 5) : 0 } }];
+    }
+    if (part.shape === 'turned' && part.on === 'head' && !part.arc) {
+        // A hat: turned on a lathe around the upright of the head, a real one.
+        const { shape, wide, high } = latheShape(part), [x, y, z] = part.at, more = 1 + LINE / Math.max(...part.profile.map(([radius]) => radius));
+        const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
+        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: 0 } }];
     }
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);

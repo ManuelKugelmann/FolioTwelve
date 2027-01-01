@@ -127,7 +127,8 @@ export function blinks(time, luck) {
  *  gait: how much of the move the legs make (less than 1 under a long gown: short steps);
  *  feet: { Far, Near: [x, z] or nothing }: where a foot that stands is held on the ground, in the figure's units around where it stands.
  *  -> { lift: units the body stands lower than on straight legs, aims: { joint: [x, y, z]: where its bone points, as jointsOf counts },
- *       turns: {} (for whoever adds some), ankles: { Far, Near: [x, y over the ground, z] }, down: { Far, Near: does the foot stand } }
+ *       turns: {} (for whoever adds some), ankles: { Far, Near: [x, y over the ground, z] }, down: { Far, Near: does the foot stand },
+ *       free: { Far, Near: [x, z] where the move alone has the foot } }
  *  The bones point as in the move, and then the ends are put where they belong (reachOf): a foot that comes near the ground
  *  stands on it, and where it is held; a hand that holds something is where that is held, whatever the body does. So one
  *  foot is always on the ground: the body stands as high as its longer leg reaches down. */
@@ -170,5 +171,5 @@ export function movedOf(build, name, at, gait = 1, { feet = {} } = {}) {
         [aims[`arm${side}`], aims[`fore${side}`]] = reachOf(shoulder, goal, build.arm / 2, build.arm / 2, [ELBOW[0], ELBOW[1], z * ELBOW[2]]);
         delete aims[`hand${side}`]; // it stays upright, and what it holds with it
     }
-    return { lift: build.leg - high, aims, turns: {}, ankles, down };
+    return { lift: build.leg - high, aims, turns: {}, ankles, down, free: { Far: [hang.Far[0], hang.Far[2]], Near: [hang.Near[0], hang.Near[2]] } };
 }
