@@ -69,7 +69,8 @@ function bulgeOf(what) {
     }
     if (what.kind === 'turned') {
         const girth = lieOf(what), most = Math.max(...what.profile.map(([radius]) => radius));
-        return (x, y) => { const [lean] = girth(x, y), r = lean ? x / lean : 0; return Math.sqrt(Math.max(0, r * r - x * x)) / most; };
+        // (Not asked in its very middle: there it leans nowhere, which says nothing of how thick it is, and a line of what is under it would show.)
+        return (x, y) => { const beside = Math.abs(x) < 0.05 ? 0.05 : x, [lean] = girth(beside, y), r = lean ? beside / lean : 0; return Math.sqrt(Math.max(0, r * r - x * x)) / most; };
     }
     return () => 0;
 }
