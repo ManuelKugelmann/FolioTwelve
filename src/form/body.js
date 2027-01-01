@@ -7,7 +7,7 @@
 //   turned  { at, profile: [[r, y] from below to above], arc: [from, how far] }   turned on a lathe around the upright; arc: only a part of the round
 //   flat    { at, points: [[x, y]], thick }      a cut-out sheet, standing along x
 // ink: a name of src/ink/pen.js; stuff: what it is made of, for the brush (hair, cloth, metal); weave: how the cloth is made (plain, quilt, rings); face: what is drawn on a head
-// (src/ink/face.js); bare: it gets no ink line around it.
+// (src/ink/face.js); bare: it gets no ink line around it; under: it is under a long gown, and stands behind that from wherever it is seen.
 import { SLOTS, WEARABLES } from '../data/wearables.js';
 import { BACK, HATS, WORN } from './worn.js';
 
@@ -81,7 +81,7 @@ function headOf(build, covered) {
     return parts;
 }
 
-function bare(build, covered) {
+function bare(build, covered, gowned) {
     const { limb, arm, leg, skin, shoe } = build, hose = build.hose ?? skin, high = build.hip - build.neck, [, , headWide, headHigh] = build.head, unshod = build.feet === 'bare';
     const parts = [
         { on: 'body', shape: 'limb', from: [0, 1, 0], to: [0, high - build.chest * 0.7, 0], r: [build.waist, build.chest], ink: skin },
@@ -92,9 +92,9 @@ function bare(build, covered) {
         parts.push(
             { on: `arm${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.44, limb * 0.42], ink: skin },
             { on: `fore${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.42, limb * 0.36], ink: skin },
-            { on: `leg${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2, 0], r: [limb * 0.55, limb * 0.5], ink: hose },
-            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: unshod ? skin : hose },
-            { on: `shin${side}`, shape: 'ball', at: [unshod ? 4 : 3, -leg / 2 + 2.5, 0], r: unshod ? [7.6, 2.6, 4] : [6.2, 2.5, 3.3], ink: unshod ? skin : shoe });
+            { on: `leg${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2, 0], r: [limb * 0.55, limb * 0.5], ink: hose, under: gowned },
+            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: unshod ? skin : hose, under: gowned },
+            { on: `shin${side}`, shape: 'ball', at: [unshod ? 4 : 3, -leg / 2 + 2.5, 0], r: unshod ? [limb * 1.2, limb * 0.4, limb * 0.62] : [limb, limb * 0.4, limb * 0.52], ink: unshod ? skin : shoe, under: gowned });
         if (unshod && build.hair) parts.push({ on: `shin${side}`, shape: 'ball', at: [5, -leg / 2 + 4.6, 0], r: [3.4, 1.2, 2.6], ink: build.hair.ink, bare: true });
         if (held) parts.push(...HELD[held.item](-build.shoulder - held.hand[1]).map((part) => ({ on: `hand${side}`, ...part })));
         if (held?.item !== 'manicule') parts.push({ on: `hand${side}`, shape: 'ball', at: [0, 0, 0], r: [limb * 0.62, limb * 0.62, limb * 0.62], ink: skin });
@@ -103,7 +103,7 @@ function bare(build, covered) {
 }
 
 /** things: what it has on, from the skin outwards -> the parts of the figure, the body first. */
-export const formOf = (build, things) => [...bare(build, things.some((item) => HATS.includes(item.draw))), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
+export const formOf = (build, things) => [...bare(build, things.some((item) => HATS.includes(item.draw)), things.some((item) => item.draw === 'coat' && item.long)), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
 
 /** The same for a doodle and its wardrobe. outfit: { slot: a thing of data/wearables.js or null } */
 export const partsOf = (build, outfit) => formOf(build, [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean));

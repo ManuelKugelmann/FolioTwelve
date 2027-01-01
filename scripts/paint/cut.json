@@ -1,26 +1,26 @@
 {
     "library": {
-        "from": "painted/library.png",
+        "from": "stern/library-b.png",
         "most": 960,
         "key": true
     },
     "tower": {
-        "from": "painted/tower.png",
+        "from": "stern/tower.png",
         "most": 1000,
         "key": true
     },
     "arcade": {
-        "from": "painted/arcade.png",
+        "from": "stern/arcade.png",
         "most": 1200,
         "key": true
     },
     "quay": {
-        "from": "painted/quay-c0.png",
+        "from": "stern/quay-d.png",
         "most": 1100,
         "key": true
     },
     "well": {
-        "from": "painted/well.png",
+        "from": "gondor/well.png",
         "most": 640,
         "key": true
     },
@@ -30,28 +30,33 @@
         "key": true
     },
     "pine": {
-        "from": "painted/pine.png",
+        "from": "gondor/pine.png",
         "most": 800,
         "key": true
     },
     "stonepine": {
-        "from": "painted/pine-b.png",
+        "from": "gondor/pine-b.png",
         "most": 800,
         "key": true
     },
     "cypress": {
-        "from": "painted/cypress.png",
+        "from": "gondor/cypress.png",
         "most": 800,
         "key": true
     },
     "sea": {
-        "from": "painted/sea-b.png",
+        "from": "stern/sea.png",
         "most": 2048,
         "crop": [
             0.0,
             0.0,
             1.0,
-            0.76
+            0.86
         ]
+    },
+    "castle": {
+        "from": "stern/castle.png",
+        "most": 1200,
+        "key": true
     }
 }

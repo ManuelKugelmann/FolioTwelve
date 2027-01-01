@@ -31,7 +31,7 @@ The place is borrowed from The Lord of the Rings; the folk, the book and the sto
 ## What is in the draft
 
 - **One place in depth**: the court yard with library, sea-tower, arcade, well, quay and garden, as painted pictures
-  (fine lines, washes of colour and ornament; painted locally with FLUX.2 klein) standing in real depth before the sea. Tap the page to walk,
+  (pale stonework of an old sea-kingdom, watercolour over pencil; painted locally with FLUX.2 klein) standing in real depth before the sea. Tap the page to walk,
   folk to talk to them, places to search them.
 - **Three doodles, three approaches** (AdventureCraft's direct / indirect / structured):
   Nib asks straight out (Persuasion), Blot watches from the side and searches (Observation, Search),

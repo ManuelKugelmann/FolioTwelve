@@ -53,6 +53,16 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > Gameplay point and clivk, lucas arts, pentiment meets banner sags, jrpg, king arthors hold sidescroller, castle crashers,... 2d lane with junctions. Pentiment like scenes. Try to adjust far view of player to characters far view - curve 'lane' into image, show distant goal/landmarks at horizon. 2d sideview lanes can follow any path when seen from top. E.g. circle a castle.
 
+> 'Realistic' fantasy
+
+> Rolemaster rpg system adjacent. Party: Astaron 1/4 elf high man arms master (worshiping stars and elbereth, some leader and pakadin elements, tank), Drûn a female human thief with some magic. Erdan Fuxfell a fire mage, Hâgbart a sailor, and an female elven stormmage and a plainsman martial artist
+
+> More natural poses and proportions. Get an free anim lib ftom tge web
+
+> Less disney, more gondor, minas ... john howe paintings
+
+(then four pictures without words, not in this repo: a party of small figures in single file seen from the side on a path through a wood; the same party on a log over a river before far hazy mountains; on a hilltop looking over ridge after ridge to the horizon; a crowded hall. Read as how scenes are laid out: the party in a row on a lane seen from the side, ridge behind ridge in haze, the way bending to a far goal, things in the foreground overlapping. Nothing of those pictures is copied.)
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -93,9 +103,14 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
   A picture may have red in it: the game takes it out until the pot is found (`src/ink/art.js`).
-  The look (the owner's line "Thinner outlines, more painted/anime/pentiment/mucha/art deco"): very fine brown lines, colour in
-  soft washes, flowing ornament on the things themselves; said in the prompts as qualities, never with the name of an artist,
-  a film or a game. The earlier set (hand-coloured woodcuts, jobs `art/…`) and a flat poster set (`nouveau/…`) stay in `jobs.json`.
+  The look (the owner's lines "John howe lord of the rings, lord of the rings movies restyled", "'Realistic' fantasy",
+  "Less disney, more gondor, minas ..."): the stonework of an old, proud, fading sea-kingdom of Men: monumental and austere,
+  great pale ashlar, round arches, plain strong towers, slate and old bronze, weathered and real in form and material, under
+  a grey sea light; painted in watercolour over fine pencil, muted. No fairy-tale shapes, no bright colours, no ornament
+  painted on walls. Said in the prompts as qualities, never with the name of an artist, a film or a game. The set in the game
+  is `stern/…` (house, tower, arcade, citadel, ship, sea) with trees, well and garden of the sets before it; the earlier
+  sets (`art/…` woodcuts, `nouveau/…` posters, `painted/…` washes with ornament, `gondor/…` too sweet) stay in `jobs.json`.
+  The ground is pale flagstones (`src/ink/ground.js`). The swan-ship keeps a small plain carved swan's head on her prow.
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
 - **Characters are drawings on a skeleton in space**, the doodles and the folk alike (the swan is a sheet): the joints are

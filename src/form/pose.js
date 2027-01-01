@@ -2,7 +2,7 @@
 // poseOf: its joints seen from the side, where the step is worked out. jointsOf and turnsOf: the same stance for the
 // figure in space (stage/figure.js): where its joints sit in each other, and how far each is turned.
 
-const STEP = 0.38, ARMS = 0.42, LIFT = 4, KNEE = 1.5, BEND = 5, FOREARM = 0.35, SAG = 4, SHOULDER = 0.25;
+const STEP = 0.38, ARMS = 0.42, LIFT = 6, KNEE = 2.4, BEND = 8, FOREARM = 0.35, SAG = 6, SHOULDER = 0.25;
 const along = ([x, y], angle, far) => [x + Math.sin(angle) * far, y + Math.cos(angle) * far];
 const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 

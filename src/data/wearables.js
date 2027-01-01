@@ -19,15 +19,15 @@ export const WEARABLES = {
     cloak: { slot: 'back', name: 'Travelling cloak', draw: 'cape', cloth: 'brown', trim: 'dark', long: true, collar: true, traits: ['quiet'] },
     warden: { slot: 'back', name: 'Harbour-warden\'s mantle', draw: 'cape', cloth: 'grey', trim: 'white', long: true, collar: true, badge: true, traits: ['loyal'] },
 
-    jack: { slot: 'armour', name: 'Padded jack', draw: 'coat', cloth: 'ochre', trim: 'brown', belt: 'brown', hem: 7, flare: 3, weave: 'quilt', sleeve: 'long', traits: ['martial'] },
-    mail: { slot: 'armour', name: 'Mail shirt', draw: 'coat', cloth: 'grey', trim: 'shade', belt: 'brown', hem: 9, flare: 3.5, weave: 'rings', sleeve: 'short', traits: ['martial', 'loud'] },
+    jack: { slot: 'armour', name: 'Padded jack', draw: 'coat', cloth: 'ochre', trim: 'brown', belt: 'brown', hem: 11, flare: 4, weave: 'quilt', sleeve: 'long', traits: ['martial'] },
+    mail: { slot: 'armour', name: 'Mail shirt', draw: 'coat', cloth: 'grey', trim: 'shade', belt: 'brown', hem: 14, flare: 5, weave: 'rings', sleeve: 'short', traits: ['martial', 'loud'] },
     plate: { slot: 'armour', name: 'Breastplate', draw: 'plate', metal: 'steel', traits: ['martial', 'loud'] },
 
-    sack: { slot: 'body', name: 'Sackcloth', draw: 'coat', cloth: 'brown', trim: 'dark', belt: 'dark', hem: 9, flare: 3, weave: 'plain', sleeve: null, traits: [] },
-    tunic: { slot: 'body', name: 'Linen tunic', draw: 'coat', cloth: 'stone', trim: 'blue', belt: 'brown', hem: 12, flare: 5, weave: 'plain', sleeve: 'short', traits: [] },
-    surcoat: { slot: 'body', name: 'Azure surcoat', draw: 'coat', cloth: 'blue', trim: 'gold', belt: 'gold', hem: 16, flare: 6, weave: 'plain', sleeve: null, traits: ['fine'] },
-    gown: { slot: 'body', name: 'Scholar\'s gown', draw: 'coat', cloth: 'green', trim: 'ochre', belt: null, long: true, flare: 8, weave: 'plain', sleeve: 'wide', traits: ['learned'] },
-    livery: { slot: 'body', name: 'Borrowed livery', draw: 'coat', cloth: 'navy', trim: 'white', belt: 'white', long: true, flare: 7, weave: 'plain', sleeve: 'wide', traits: ['loyal'] }
+    sack: { slot: 'body', name: 'Sackcloth', draw: 'coat', cloth: 'brown', trim: 'dark', belt: 'dark', hem: 14, flare: 4, weave: 'plain', sleeve: null, traits: [] },
+    tunic: { slot: 'body', name: 'Linen tunic', draw: 'coat', cloth: 'stone', trim: 'blue', belt: 'brown', hem: 19, flare: 8, weave: 'plain', sleeve: 'short', traits: [] },
+    surcoat: { slot: 'body', name: 'Azure surcoat', draw: 'coat', cloth: 'blue', trim: 'gold', belt: 'gold', hem: 26, flare: 9, weave: 'plain', sleeve: null, traits: ['fine'] },
+    gown: { slot: 'body', name: 'Scholar\'s gown', draw: 'coat', cloth: 'green', trim: 'ochre', belt: null, long: true, flare: 12, weave: 'plain', sleeve: 'wide', traits: ['learned'] },
+    livery: { slot: 'body', name: 'Borrowed livery', draw: 'coat', cloth: 'navy', trim: 'white', belt: 'white', long: true, flare: 10, weave: 'plain', sleeve: 'wide', traits: ['loyal'] }
 };
 
 /** What each doodle has on when the book is opened. */

@@ -18,17 +18,18 @@ const picture = (art, wide) => ({ art, wide, high: wide * ART[art].high / ART[ar
 /** The places of the court (data/court.js) in the yard: the sheet that shows each (art: its painted picture, draw: its
  *  drawing by code until that is there), and the spot where folk stand who are there. */
 export const SITES = {
-    library: { draw: 'library', ...picture('library', 7), at: [-11.5, -6], spot: [-10.4, -4.2] },
-    tower: { draw: 'tower', ...picture('tower', 3.8), at: [-2.6, -9], spot: [-3, -6] },
+    library: { draw: 'library', ...picture('library', 9.4), at: [-11.5, -6], spot: [-10.4, -4.2] },
+    tower: { draw: 'tower', ...picture('tower', 4.6), at: [-2.6, -9], spot: [-3, -6] },
     arcade: { draw: 'arcade', ...picture('arcade', 12), at: [5.6, -7.2], spot: [5.2, -5.2] },
-    quay: { draw: 'quay', ...picture('quay', 10), at: [16.5, -6], spot: [12.6, -3.4] },
-    well: { draw: 'well', ...picture('well', 2.5), at: [1, -0.6], spot: [3.6, -0.2] },
+    quay: { draw: 'quay', ...picture('quay', 11.5), at: [16.5, -6], spot: [12.6, -3.4] },
+    well: { draw: 'well', ...picture('well', 2.7), at: [1, -0.6], spot: [3.6, -0.2] },
     garden: { draw: 'garden', ...picture('garden', 5.4), at: [9.4, 2.6], spot: [9.2, 1.5] }
 };
 
 /** What only stands there. fade: its lower edge runs out into the page; flip: it is seen mirrored. */
 export const PROPS = [
     { draw: 'hills', ...picture('sea', 104), at: [0, -24.5], fade: true },
+    { draw: 'tower', ...picture('castle', 17), at: [12, -23.8], fade: true },
     { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3] },
     { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11] },
     { draw: 'tree', ...picture('cypress', 1.8), at: [11.6, -10.5], flip: true },

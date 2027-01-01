@@ -17,10 +17,11 @@
 // spot the ground is darkened once (a stencil), as one shadow.
 import { CanvasTexture, Color, DataTexture, DoubleSide, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
-const PX = 8, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
+const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
 const BEHIND = 0.42, HAIR = 1 + Math.cos(1.78), FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8, out: 0.5, gone: -0.15, least: 0.3 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
+const UNDER = 14; // units a part under a gown stands back from the eye
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
-const LINE = 0.42, BACK = 2.4; // units the line around a part is broad, and stands behind the part
+const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
 const SHEET = new PlaneGeometry(1, 1);
 
@@ -122,14 +123,14 @@ export function fallen(map, tint) {
 function cardOf(part) {
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, r = Math.max(r0, r1);
-        return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: r, least: 2 * (r + ROOM), what: { kind: 'tube', r0, r1, long } }];
+        return [{ centre: from.clone().add(to).multiplyScalar(0.5), axis: to.clone().sub(from).normalize(), wide: 2 * (r + ROOM), high: long + 2 * (r + ROOM), push: part.under ? -UNDER : r, least: 2 * (r + ROOM), what: { kind: 'tube', r0, r1, long } }];
     }
     if (part.shape === 'ball') {
         const [rx, ry, rz] = part.r, centre = new Vector3(...part.at), r = Math.max(rx, rz);
         // A shell around a head leaves the face free: its card sits towards where the shell is, behind (so far that it stands behind the
         // head when that looks at the eye, as a rim around it, and before it from the back) and above (less, the farther down it reaches).
         if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]) * (1 + Math.cos(part.hood[0])) / HAIR, 0).multiplyScalar(r * BEHIND));
-        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: (rx + rz) / 2, round: [rx, rz, r], what: { kind: 'round', rx: r, ry } }];
+        return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: part.under ? -UNDER : (rx + rz) / 2, round: [rx, rz, r], what: { kind: 'round', rx: r, ry } }];
     }
     if (part.shape === 'turned') {
         const ys = part.profile.map(([, y]) => y), low = Math.min(...ys), top = Math.max(...ys), r = Math.max(...part.profile.map(([radius]) => radius)), middle = (low + top) / 2;

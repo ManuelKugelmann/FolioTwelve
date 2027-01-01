@@ -6,36 +6,36 @@
 //   middle a foot stands; reach: how far the arms hang out, in radians; tall: beside the others;
 //   ears: round, leaf, point or long; feet: bare (no shoes, and large); tusks.
 
-/** Figures are drawn with a large head on a small body, as in the margin of a book. */
+/** Figures are built as people are, some six heads tall (the owner: chibi in detail and paint, not in proportions), each people in its own way. */
 export const PEOPLES = {
     man: {
         name: 'Men of the coast',
-        build: { head: [0, -96, 12.5, 12.5], neck: -83, shoulder: -78, hip: -44, chest: 7.5, waist: 6.5, arm: 31, leg: 44, limb: 5.8, stance: 8, reach: 0.28, tall: 1, ears: 'round' },
+        build: { head: [0, -147.5, 12.5, 12.5], neck: -134.5, shoulder: -126.4, hip: -71.3, chest: 12.8, waist: 10.7, arm: 50.2, leg: 71.3, limb: 7.3, stance: 12, reach: 0.28, tall: 1, ears: 'round' },
         skins: ['skin', 'tan', 'umber', 'deep'], hairs: ['chestnut', 'black', 'flax', 'brown']
     },
     highman: {
         name: 'High Men',
-        build: { head: [0, -105, 12, 12.5], neck: -92, shoulder: -87, hip: -51, chest: 8, waist: 6.5, arm: 34, leg: 51, limb: 5.8, stance: 8, reach: 0.25, tall: 1.03, ears: 'round' },
+        build: { head: [0, -162, 12, 12.5], neck: -149, shoulder: -140.9, hip: -82.6, chest: 13.6, waist: 10.7, arm: 55.1, leg: 82.6, limb: 7.3, stance: 12, reach: 0.25, tall: 0.98, ears: 'round' },
         skins: ['fair', 'skin', 'tan'], hairs: ['black', 'silver', 'chestnut']
     },
     elf: {
         name: 'Elves',
-        build: { head: [0, -101, 11.5, 12.5], neck: -88, shoulder: -83, hip: -48, chest: 6, waist: 5, arm: 33, leg: 48, limb: 4.8, stance: 7, reach: 0.26, tall: 1, ears: 'long' },
+        build: { head: [0, -159.1, 11.5, 12.5], neck: -146.1, shoulder: -137.8, hip: -79.7, chest: 10.2, waist: 8.2, arm: 54.8, leg: 79.7, limb: 6, stance: 10.5, reach: 0.26, tall: 0.97, ears: 'long' },
         skins: ['fair', 'skin', 'tan'], hairs: ['silver', 'flax', 'black']
     },
     halfling: {
         name: 'Halflings',
-        build: { head: [0, -86, 13.5, 13], neck: -72.5, shoulder: -68, hip: -36, chest: 8.5, waist: 8.5, arm: 27, leg: 36, limb: 6.4, stance: 8, reach: 0.3, tall: 0.64, ears: 'leaf', feet: 'bare' },
+        build: { head: [0, -118.6, 13.5, 13], neck: -105.1, shoulder: -98.6, hip: -52.2, chest: 14.4, waist: 14, arm: 39.1, leg: 52.2, limb: 8.1, stance: 12, reach: 0.3, tall: 0.78, ears: 'leaf', feet: 'bare' },
         skins: ['fair', 'skin', 'tan', 'umber'], hairs: ['flax', 'chestnut', 'brown']
     },
     dwarf: {
         name: 'Dwarves',
-        build: { head: [0, -88, 13.5, 13], neck: -74.5, shoulder: -70, hip: -34, chest: 12.5, waist: 12, arm: 29, leg: 34, limb: 7.8, stance: 9.5, reach: 0.34, tall: 0.74, ears: 'round' },
+        build: { head: [0, -117.8, 13.5, 13], neck: -104.3, shoulder: -98, hip: -47.6, chest: 21.2, waist: 19.8, arm: 40.6, leg: 47.6, limb: 9.8, stance: 14.2, reach: 0.34, tall: 0.95, ears: 'round' },
         skins: ['skin', 'tan', 'umber'], hairs: ['chestnut', 'black', 'silver']
     },
     orc: {
         name: 'Orcs',
-        build: { head: [0, -89, 13, 12], neck: -77, shoulder: -71, hip: -38, chest: 10, waist: 7.5, arm: 37, leg: 38, limb: 6.2, stance: 10, reach: 0.5, tall: 0.82, ears: 'point', tusks: true },
+        build: { head: [0, -127.5, 13, 12], neck: -115.5, shoulder: -106.5, hip: -57, chest: 17, waist: 12.4, arm: 55.5, leg: 57, limb: 7.8, stance: 15, reach: 0.5, tall: 0.9, ears: 'point', tusks: true },
         skins: ['sallow', 'ashen', 'deep'], hairs: ['black', 'dark']
     }
 };
