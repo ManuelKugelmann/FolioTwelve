@@ -89,6 +89,9 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
   A picture may have red in it: the game takes it out until the pot is found (`src/ink/art.js`).
+  The look (the owner's line "Thinner outlines, more painted/anime/pentiment/mucha/art deco"): very fine brown lines, colour in
+  soft washes, flowing ornament on the things themselves; said in the prompts as qualities, never with the name of an artist,
+  a film or a game. The earlier set (hand-coloured woodcuts, jobs `art/…`) and a flat poster set (`nouveau/…`) stay in `jobs.json`.
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
 - **Characters are drawings on a skeleton in space**, the doodles and the folk alike (the swan is a sheet): the joints are

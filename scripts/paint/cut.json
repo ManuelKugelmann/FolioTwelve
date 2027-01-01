@@ -1,52 +1,57 @@
 {
     "library": {
-        "from": "art/library-b.png",
+        "from": "painted/library.png",
         "most": 960,
         "key": true
     },
     "tower": {
-        "from": "art/tower.png",
+        "from": "painted/tower.png",
         "most": 1000,
         "key": true
     },
     "arcade": {
-        "from": "art/arcade.png",
+        "from": "painted/arcade.png",
         "most": 1200,
         "key": true
     },
     "quay": {
-        "from": "art/quay-e3.png",
+        "from": "painted/quay-c0.png",
         "most": 1100,
         "key": true
     },
     "well": {
-        "from": "art/well-b.png",
+        "from": "painted/well.png",
         "most": 640,
         "key": true
     },
     "garden": {
-        "from": "art/garden.png",
+        "from": "painted/garden.png",
         "most": 1200,
         "key": true
     },
     "pine": {
-        "from": "art/pine.png",
+        "from": "painted/pine.png",
         "most": 800,
         "key": true
     },
     "stonepine": {
-        "from": "art/pine-b.png",
+        "from": "painted/pine-b.png",
         "most": 800,
         "key": true
     },
     "cypress": {
-        "from": "art/cypress.png",
+        "from": "painted/cypress.png",
         "most": 800,
         "key": true
     },
     "sea": {
-        "from": "art/sea.png",
+        "from": "painted/sea-b.png",
         "most": 2048,
-        "crop": [0.014, 0.05, 0.986, 0.74]
+        "crop": [
+            0.0,
+            0.0,
+            1.0,
+            0.76
+        ]
     }
 }

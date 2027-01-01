@@ -104,8 +104,9 @@ function cardOf(part) {
     }
     if (part.shape === 'ball') {
         const [rx, ry, rz] = part.r, centre = new Vector3(...part.at), r = Math.max(rx, rz);
-        // A shell around a head leaves the face free: its card sits towards where the shell is, behind and above.
-        if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]), 0).multiplyScalar(r * BEHIND * (1 + Math.cos(part.hood[0])) / HAIR));
+        // A shell around a head leaves the face free: its card sits towards where the shell is, behind (so far that it stands behind the
+        // head when that looks at the eye, as a rim around it, and before it from the back) and above (less, the farther down it reaches).
+        if (part.hood) centre.add(new Vector3(-Math.sin(part.hood[1]), Math.cos(part.hood[1]) * (1 + Math.cos(part.hood[0])) / HAIR, 0).multiplyScalar(r * BEHIND));
         return [{ centre, axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: 2 * (ry + ROOM), push: (rx + rz) / 2, round: [rx, rz, r], what: { kind: 'round', rx: r, ry } }];
     }
     if (part.shape === 'turned') {
@@ -173,7 +174,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                 for (const where of cardOf(part)) card(part.on, where, (ctx) => part.paint(ctx, where.what), n);
                 if (!part.face) return;
                 const [rx, ry] = part.r;
-                card(part.on, { centre: new Vector3(part.at[0] + rx * FACE.out, part.at[1], part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: rx + 1, face: true, lie: { kind: 'round', rx, ry } }, (ctx) => part.paintFace(ctx, rx, ry), n);
+                card(part.on, { centre: new Vector3(part.at[0] + rx * FACE.out, part.at[1], part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: rx + 3.5, face: true, lie: { kind: 'round', rx, ry } }, (ctx) => part.paintFace(ctx, rx, ry), n);
             });
         },
         /** Turns every card to the eye. Asked for before each picture, when the joints are where they are. */
