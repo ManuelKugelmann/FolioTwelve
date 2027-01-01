@@ -6,7 +6,8 @@ import { PARTY, SKILLS } from '../src/data/party.js';
 import { PEOPLES } from '../src/data/peoples.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
 import { formOf, partsOf } from '../src/form/body.js';
-import { jointsOf, poseOf, turnsOf } from '../src/form/pose.js';
+import { GOWNED, jointsOf, movedOf, poseOf, roundOf, turnsOf, walks } from '../src/form/pose.js';
+import { MOVES } from '../src/data/moves.js';
 import { WORN } from '../src/form/worn.js';
 import { inksOf } from '../src/ink/pen.js';
 import { dressOf, traitsOf } from '../src/sim/check.js';
@@ -173,4 +174,25 @@ test('everybody is of a people, in the range of skin and hair that people has', 
     }
     assert.ok(new Set(Object.values(BODIES).map((build) => build.people)).size >= 5, 'the cast is of many peoples');
     assert.ok(new Set(Object.values(BODIES).map((build) => build.skin)).size >= 5, 'and of many skins');
+});
+
+test('a move taken from people moving: every bone points somewhere, a foot is on the ground, a walk gets somewhere', () => {
+    assert.ok(walks('walk') && !walks('idle'));
+    for (const [name, move] of Object.entries(MOVES)) for (const dirs of Object.values(move.bones)) assert.equal(dirs.length, move.frames * 3, `${name} has every frame`);
+    for (const [id, build] of Object.entries(BODIES)) {
+        const joints = jointsOf(build);
+        for (const name of Object.keys(MOVES)) for (const gait of [1, GOWNED]) for (let at = -0.3; at < 2.2; at += 0.083) {
+            const { lift, aims, turns } = movedOf(build, name, at, gait);
+            for (const [joint, aim] of Object.entries(aims)) assert.ok(joints[joint] && Math.abs(Math.hypot(...aim) - 1) < 1e-9, `${id}: ${joint} points somewhere in ${name}`);
+            for (const joint of Object.keys(turns)) assert.ok(joints[joint] && !aims[joint], `${id}: ${joint} is turned or aimed, not both`);
+            assert.ok(lift >= 0 && lift < build.leg * 0.45, `${id} stands in ${name} at ${at}: ${lift}`);
+            assert.ok(aims.body[1] > 0.8 && aims.legFar[1] < 0 && aims.legNear[1] < 0, `${id} is the right way up in ${name}`);
+        }
+        // A round of a move ends where it began; half a round of a walk later the other leg is in front.
+        assert.deepEqual(movedOf(build, 'walk', 0.25), movedOf(build, 'walk', 1.25));
+        const front = (at) => movedOf(build, 'walk', at).aims.legNear[0] - movedOf(build, 'walk', at).aims.legFar[0];
+        assert.ok([0, 0.1, 0.2, 0.3, 0.4].some((at) => front(at) * front(at + 0.5) < 0), `${id} walks on two legs`);
+        const far = roundOf(build, 'walk', 0.011 * build.tall);
+        assert.ok(far > 0.3 && far < 1.6 && roundOf(build, 'walk', 0.011 * build.tall, GOWNED) < far, `${id} gets ${far} m in a round`);
+    }
 });

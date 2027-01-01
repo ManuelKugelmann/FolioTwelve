@@ -5,7 +5,7 @@ import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
 import { BOUNDS, CROSSING, EYE, GROUND, PROPS, SITES, START } from '../data/yard.js';
 import { formOf, partsOf } from '../form/body.js';
-import { jointsOf, turnsOf } from '../form/pose.js';
+import { GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
 import { solidOf } from '../ink/face.js';
 import { drawSwan, drawTag } from '../ink/folk.js';
@@ -16,7 +16,7 @@ import { seeded } from '../random.js';
 import { createStage } from '../stage/stage.js';
 import { beside, inRow, toward, within } from '../stage/walk.js';
 
-const WALK = 3.6, STROLL = 2.2, GAP = 1.05, STRIDE = 5.2; // metres a second for doodles and folk; metres between doodles; how fast legs swing by the metre
+const WALK = 2.3, STROLL = 1.3, GAP = 1.05, HASTE = 1.3; // metres a second for doodles and folk; metres between doodles; how much longer than the move's own a step may be
 const LAYER = { ground: -10, shadow: -5, mark: -4 };
 const MARK_S = 0.9, SWAY = { far: 0.3, pace: 0.45 };
 // A doodle that stands turns a little towards the eye (TOWARD), the folk of the court much more (FRONT), and a head a little
@@ -63,7 +63,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     /** Somebody who walks as a body: parts(): what it is made of right now; front: how far it turns to the eye when it stands.
      *  stale: it must be made again (new colours, new clothes). */
     const walker = (build, parts, front, touch = null) => ({
-        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall, touch }), phase: 0, side: 1, yaw: front, walks: false, stale: true
+        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall, touch }), round: 0, side: 1, yaw: front, walks: false, stale: true
     });
 
     const folk = Object.fromEntries(Object.keys(FOLK).map((id) => {
@@ -97,23 +97,27 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
 
     let goal = null, facing = null, arrived = null, marked = 0, eye = [between(START[0] * EYE.along[0], EYE.x), between(START[1] * EYE.along[1], EYE.z)];
 
-    function step(one, [x, z], passed) {
+    function step(one, [x, z], passed, time) {
         const far = Math.hypot(x - one.at[0], z - one.at[1]);
         one.walks = far > 1e-4;
         let want = one.side > 0 ? one.front : Math.PI - one.front;
         if (one.walks) {
-            one.phase += far * STRIDE;
+            one.round += far / (roundOf(one.build, 'walk', UNIT * one.build.tall, one.gait) * HASTE);
             want = Math.atan2(z - one.at[1], x - one.at[0]);
             if (Math.abs(x - one.at[0]) > 0.002) one.side = Math.sign(x - one.at[0]);
             one.at = [x, z];
         }
-        if (one.stale) one.figure.dress(solidOf(one.parts(), inks));
+        if (one.stale) {
+            const parts = one.parts();
+            one.gait = parts.some((part) => part.under) ? GOWNED : 1;
+            one.figure.dress(solidOf(parts, inks));
+        }
         one.stale = false;
         one.yaw += nearest(want - one.yaw) * Math.min(1, passed * TURN);
         // The head looks a little towards the eye, unless that is behind its back.
-        const aside = nearest(EYE_AT - one.yaw), pose = turnsOf(one.build, one.walks ? one.phase : 0);
+        const aside = nearest(EYE_AT - one.yaw), pose = one.walks ? movedOf(one.build, 'walk', one.round, one.gait) : movedOf(one.build, 'idle', time / 2.5 + one.round);
         pose.turns.head = [0, Math.abs(aside) > 2.2 ? 0 : -Math.max(-HEAD, Math.min(HEAD, aside)), 0];
-        pose.turns.back = [0, 0, one.walks ? -CAPE[0] - CAPE[1] * Math.sin(one.phase * 2) : 0];
+        pose.turns.back = [0, 0, one.walks ? -CAPE[0] - CAPE[1] * Math.sin(one.round * 4 * Math.PI) : 0];
         one.figure.pose(pose);
         one.figure.turn(one.yaw);
         one.figure.put(one.at);
@@ -124,17 +128,17 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         const [lead] = party;
         if (goal) {
             const [x, z, there] = toward(lead.at, goal, WALK * passed);
-            step(lead, [x, z], passed);
+            step(lead, [x, z], passed, time);
             if (there) { goal = null; lead.side = facing ?? lead.side; arrived?.(true); arrived = null; }
-        } else step(lead, lead.at, passed);
+        } else step(lead, lead.at, passed, time);
         for (let n = 1; n < party.length; n++) {
-            step(party[n], toward(party[n].at, inRow(lead.at, lead.side, n, GAP), WALK * 1.15 * passed), passed);
+            step(party[n], toward(party[n].at, inRow(lead.at, lead.side, n, GAP), WALK * 1.15 * passed), passed, time);
             if (!party[n].walks) party[n].side = lead.side; // whoever has arrived looks where the first one looks
         }
         for (const one of Object.values(folk)) {
             const [x, z, there] = toward(one.at, one.goal, STROLL * passed);
             if (one.figure) {
-                step(one, [x, z], passed);
+                step(one, [x, z], passed, time);
                 if (there) one.side = -1; // who stands looks to where the doodles come to talk
             } else {
                 if (Math.abs(x - one.at[0]) > 0.002) one.sheet.face(Math.sign(x - one.at[0]));

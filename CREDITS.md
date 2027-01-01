@@ -8,6 +8,10 @@ they were asked for with are in `scripts/paint/jobs.json`, and `scripts/paint/cu
 drawn or built by the game's own code (`src/ink/`, `src/form/`, `scripts/gen-icons.mjs`). All text is written for this
 game. There are no font or sound files in the repository. Fonts are those of the device.
 
+How figures stand and walk (`src/data/moves.js`) is taken from the **Universal Animation Library** by Quaternius
+(CC0 1.0, public domain; from opengameart.org): `scripts/anim/bake.py` reads a few of its moves and keeps, for every
+frame, where each bone points. Neither its rig nor its model is in the game.
+
 ## Libraries
 
 | Library | Licence | Used for |

@@ -1,6 +1,9 @@
 // How a figure stands and walks, as numbers, for a build (data/looks.js) and a place in its step. Pure.
 // poseOf: its joints seen from the side, where the step is worked out. jointsOf and turnsOf: the same stance for the
 // figure in space (stage/figure.js): where its joints sit in each other, and how far each is turned.
+// movedOf: the stance of a move that was taken from people moving (data/moves.js): where every bone points.
+
+import { MOVES } from '../data/moves.js';
 
 const STEP = 0.38, ARMS = 0.42, LIFT = 6, KNEE = 2.4, BEND = 8, FOREARM = 0.35, SAG = 6, SHOULDER = 0.25;
 const along = ([x, y], angle, far) => [x + Math.sin(angle) * far, y + Math.cos(angle) * far];
@@ -77,4 +80,37 @@ export function turnsOf(build, phase = 0) {
         turns[`hand${side}`] = [held ? 0 : z * build.reach * 0.6, 0, -upper - fore]; // what it holds stays upright
     }
     return { lift: pose.walks ? pose.hip[1] - build.hip : 0, turns };
+}
+
+const HELD = ['arm', 'fore', 'hand'], LEGS = /^(leg|shin)/;
+
+/** The gait (see movedOf) of somebody in a long gown. */
+export const GOWNED = 0.6;
+
+/** Is it a walk: a move that gets somewhere. */
+export const walks = (name) => MOVES[name].stride !== undefined;
+
+/** Metres a figure of this build gets in one round of a walk. unit: metres one unit of the build is. gait: see movedOf. */
+export const roundOf = (build, name, unit, gait = 1) => MOVES[name].stride * build.leg * unit * gait;
+
+/** The stance of a move (data/moves.js) for the body in space. name: the move; at: how many rounds of it have gone by (any number);
+ *  gait: how much of the move the legs make (less than 1 under a long gown: short steps).
+ *  -> { lift: units the body stands lower than on straight legs, aims: { joint: [x, y, z]: where its bone points, as jointsOf counts },
+ *       turns: { joint: [x, y, z] in radians } for an arm whose hand holds something: that goes where it is held }
+ *  One foot is always on the ground: the body stands as high as its longer leg reaches down. */
+export function movedOf(build, name, at, gait = 1) {
+    const move = MOVES[name], spot = (at % 1 + 1) % 1 * move.frames, n = Math.floor(spot) % move.frames, next = (n + 1) % move.frames, share = spot - Math.floor(spot), aims = {}, turns = {};
+    for (const [bone, dirs] of Object.entries(move.bones)) {
+        const aim = [0, 1, 2].map((k) => dirs[n * 3 + k] + (dirs[next * 3 + k] - dirs[n * 3 + k]) * share);
+        if (LEGS.test(bone) || bone === 'body') { aim[0] *= gait; aim[2] *= gait; } // and the gown hangs straight
+        const long = Math.hypot(...aim);
+        aims[bone] = aim.map((v) => v / long);
+    }
+    const reach = (side) => -(aims[`leg${side}`][1] + aims[`shin${side}`][1]) * build.leg / 2;
+    const held = turnsOf(build, walks(name) ? at * Math.PI * 2 : 0).turns;
+    for (const side of ['Far', 'Near']) if (build.holds[side.toLowerCase()]) for (const joint of HELD) {
+        turns[joint + side] = held[joint + side];
+        delete aims[joint + side];
+    }
+    return { lift: build.leg - Math.max(reach('Far'), reach('Near')), aims, turns };
 }

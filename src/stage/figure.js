@@ -15,10 +15,11 @@
 // sun lights it in two tones as it would a body, with a warm seam where light turns to shade, the sky on what faces up and
 // the ground on what faces down. Shadow: every card falls on the ground along the sun, and where several fall on one
 // spot the ground is darkened once (a stencil), as one shadow.
-import { CanvasTexture, Color, DataTexture, DoubleSide, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
+import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, ShaderMaterial, SRGBColorSpace, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
 const BEHIND = 0.42, HAIR = 1 + Math.cos(1.78), FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8, out: 0.5, gone: -0.15, least: 0.3 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
+const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
 const UNDER = 14; // units a part under a gown stands back from the eye
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
@@ -152,13 +153,16 @@ function cardOf(part) {
 /** joints: { name: { in: a joint or null, at: [x, y, z] } } in the figure's own units; scale: metres a unit. Its parts come with dress().
  *  light: { sun, above, below, tint } as uniforms; order: when its shadow is drawn. */
 export function createFigure({ joints, scale, touch = null }, light, order) {
-    const root = new Group(), cards = new Group(), shades = new Group(), at = {}, rest = {}, made = [];
+    const root = new Group(), cards = new Group(), shades = new Group(), at = {}, rest = {}, within = {}, stands = {}, made = [];
+    const whole = new Quaternion(), twist = new Quaternion(), euler = new Euler(), bone = new Vector3();
     root.scale.setScalar(scale);
     cards.userData.foot = root;
     for (const [name, joint] of Object.entries(joints)) {
         at[name] = new Group();
         at[name].position.set(...joint.at);
         rest[name] = joint.at;
+        within[name] = joint.in;
+        stands[name] = new Quaternion();
         (joint.in ? at[joint.in] : root).add(at[name]);
     }
 
@@ -258,9 +262,22 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         /** Turns it: at 0 it looks along x, a quarter turn more and it looks at the eye behind z. */
         turn(yaw) { root.rotation.y = -yaw; },
         /** lift: units the body stands lower; turns: { joint: [x, y, z] in radians }; joints that are not named stay as they are. */
-        pose({ lift = 0, turns }) {
+        pose({ lift = 0, turns = {}, aims = null }) {
             at.body.position.y = rest.body[1] - lift;
-            for (const [name, turn] of Object.entries(turns)) at[name].rotation.set(...turn);
+            // aims: where bones point, in the figure's own space. A joint is turned so that its bone (up from the hip and the neck, down
+            // along a limb) points there, whatever the joints it sits in do. A hand stays upright, so that what it holds does.
+            if (aims) for (const name of Object.keys(at)) {
+                const joint = at[name], inside = within[name], aim = aims[name];
+                if (inside) whole.copy(stands[inside]).invert(); else whole.identity();
+                if (aim) joint.quaternion.setFromUnitVectors(UPRIGHT.test(name) ? UP : DOWN, bone.set(...aim).applyQuaternion(whole));
+                else if (name.startsWith('hand') && !turns[name]) joint.quaternion.copy(whole);
+                else if (!turns[name]) joint.quaternion.identity();
+                if (inside) stands[name].copy(stands[inside]).multiply(joint.quaternion); else stands[name].copy(joint.quaternion);
+            }
+            for (const [name, turn] of Object.entries(turns)) {
+                if (aims?.[name]) at[name].quaternion.multiply(twist.setFromEuler(euler.set(...turn)));
+                else at[name].rotation.set(...turn);
+            }
         },
         close: undress
     };

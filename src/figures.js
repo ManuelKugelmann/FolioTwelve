@@ -8,7 +8,7 @@ import { ORDER } from './data/party.js';
 import { PEOPLES } from './data/peoples.js';
 import { OUTFITS, SLOTS, WEARABLES } from './data/wearables.js';
 import { formOf, partsOf } from './form/body.js';
-import { jointsOf, turnsOf } from './form/pose.js';
+import { GOWNED, jointsOf, movedOf } from './form/pose.js';
 import { solidOf } from './ink/face.js';
 import { inksOf } from './ink/pen.js';
 import { createStage } from './stage/stage.js';
@@ -50,7 +50,7 @@ export function showFigures(app, red, turn, show) {
     for (const [, figures] of rows) {
         const all = figures();
         all.forEach(([build, parts, phase], n) => {
-            const figure = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall }), pose = turnsOf(build, phase), line = Math.min(LINE, all.length - Math.floor(n / LINE) * LINE);
+            const figure = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall }), pose = movedOf(build, phase ? 'walk' : 'idle', phase ? phase / 6.283 + n * 0.13 : n * 0.21, parts.some((part) => part.under) ? GOWNED : 1), line = Math.min(LINE, all.length - Math.floor(n / LINE) * LINE);
             figure.dress(solidOf(parts, inks));
             pose.turns.back = [0, 0, phase ? -0.2 : 0];
             figure.pose(pose);

@@ -99,6 +99,11 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   colour with one tone of shade, strong outlines): the owner's references (a stick-figure comic, a painter of this world,
   anime, two games with flat painted figures and ornament) say which qualities, and nothing of theirs is copied. No
   figure is a character of the books, the films or that comic.
+- **How figures move is taken from people moving**: `src/data/moves.js` is baked by `scripts/anim/bake.py` from an open
+  animation library (CC0, fetched into git-ignored `devlog/anim/`, credited in `CREDITS.md`): per frame, where each bone
+  points. Figures keep their own joints and lengths (`src/form/pose.js`, `movedOf`); the rig and its model are not shipped.
+  A walk's round is tied to the ground it covers (`roundOf`), so feet do not slide. A hand that holds something goes where
+  it is held (`turnsOf`). To add a move: name its clip in `bake.py`, bake, use it.
 - **Painted scenery**: things that only stand there are painted pictures (`public/art/`), made on the owner's computer by
   `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.

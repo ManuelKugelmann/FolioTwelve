@@ -1,6 +1,6 @@
 // A few figures standing side by side in a small window of their own: the wardrobe's pictures, the title page.
 import { UNIT } from '../data/looks.js';
-import { jointsOf, turnsOf } from '../form/pose.js';
+import { jointsOf, movedOf } from '../form/pose.js';
 import { solidOf } from '../ink/face.js';
 import { createStage } from '../stage/stage.js';
 
@@ -11,7 +11,7 @@ export function createCast(canvas, builds) {
     const stage = createStage(canvas, { across: OPENING, least: OPENING, most: OPENING });
     const figures = builds.map((build, n) => {
         const one = stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall });
-        one.pose(turnsOf(build, 0));
+        one.pose(movedOf(build, 'idle', n * 0.37));
         one.turn(TURNED);
         one.put([(n - (builds.length - 1) / 2) * GAP, 0]);
         return one;
