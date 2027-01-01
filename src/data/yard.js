@@ -49,7 +49,7 @@ export const SITES = {
 /** What only stands there. fade: its lower edge runs out into the page; flip: it is seen mirrored; turns: it turns to the
  *  eye about its upright (a tree, a far landmark); far: it has no spot but stands so many metres before the eye, wherever that looks (the sea). */
 export const PROPS = [
-    { draw: 'hills', ...picture('sea', 150), far: 62, fade: true },
+    { draw: 'hills', ...picture('sea', 150), far: 62, fade: 0.04 },
     { draw: 'tower', ...picture('castle', 34), at: [46, -40], fade: true, turns: true },
     { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3], turns: true },
     { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11], turns: true },

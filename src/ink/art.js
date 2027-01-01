@@ -47,13 +47,13 @@ function withoutRed(name) {
     return copy;
 }
 
-/** Draws a picture over the whole sheet. red: is there red in the world? fade: its lower edge runs out into the page. */
+/** Draws a picture over the whole sheet. red: is there red in the world? fade: its lower edge runs out into the page (true), or over so small a share of its height (the sea, which water lies before). */
 export function drawArt(ctx, wide, high, name, red, fade = false) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(red ? pictures.get(name) : withoutRed(name), 0, 0, wide, high);
     if (!fade) return;
-    const out = ctx.createLinearGradient(0, high * 0.86, 0, high);
+    const share = fade === true ? 0.14 : fade, out = ctx.createLinearGradient(0, high * (1 - share), 0, high);
     out.addColorStop(0, 'rgb(0 0 0 / 0)'); out.addColorStop(1, 'rgb(0 0 0 / 1)');
-    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = out; ctx.fillRect(0, high * 0.86, wide, high * 0.15);
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = out; ctx.fillRect(0, high * (1 - share), wide, high * share + 1);
     ctx.globalCompositeOperation = 'source-over';
 }

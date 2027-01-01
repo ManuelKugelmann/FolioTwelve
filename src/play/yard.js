@@ -61,7 +61,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     // The causeway goes on over the water to the citadel, beyond where one can walk.
     const road = { points: [...net.lanes.causeway.points, PROPS.find((thing) => thing.art === 'castle').at], wide: net.lanes.causeway.wide };
     const north = GROUND.at[1] - GROUND.deep / 2, inSea = ([x, z]) => [(x - SEA.at[0] + SEA.wide / 2) * SEA.px, (z - SEA.at[1] + SEA.deep / 2) * SEA.px];
-    standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, { px: inSea, shore: SHORE, road, metre: SEA.px, north, shallow: GROUND.deep / 2 })).put(SEA.at);
+    standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, seeded('sea'), { px: inSea, shore: SHORE, road, metre: SEA.px, north, shallow: GROUND.deep / 2, far: 24 })).put(SEA.at);
     standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
         (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, shore: SHORE, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 

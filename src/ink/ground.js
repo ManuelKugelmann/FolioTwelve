@@ -35,16 +35,30 @@ function still(ctx, wide, high, open, near) {
 }
 
 /** The sea beyond the ground, as far as the horizon: water north of the shore, which runs on level to the west and to the east of where it is given.
- *  px([x, z]) -> its pixel; road: { points, wide } the causeway, which runs on over it; metre: pixels in one; north: where the ground ends in the north: as deep as the water is there, it is from there on, and
- *  `shallow` metres south of that it is as near the shore. */
-export function drawSea(ctx, wide, high, { px, shore, road, metre, north, shallow }) {
-    const water = new Path2D();
+ *  Far out it is as pale as the painted sea it meets there, and washed and rippled as that is.
+ *  px([x, z]) -> its pixel; road: { points, wide } the causeway, which runs on over it; metre: pixels in one; north: where the ground ends
+ *  in the north: as deep as the water is there, and `shallow` metres south of that it is as near the shore; far: metres north of that it is pale. */
+export function drawSea(ctx, wide, high, rng, { px, shore, road, metre, north, shallow, far }) {
+    const water = new Path2D(), open = px([0, north])[1], pale = px([0, north - far])[1];
     water.moveTo(0, px(shore[0])[1]);
     for (const point of shore) water.lineTo(...px(point));
     water.lineTo(wide, px(shore.at(-1))[1]); water.lineTo(wide, 0); water.lineTo(0, 0); water.closePath();
     ctx.save();
     ctx.clip(water);
-    still(ctx, wide, high, px([0, north])[1], px([0, north + shallow])[1]);
+    still(ctx, wide, high, open, px([0, north + shallow])[1]);
+    const out = ctx.createLinearGradient(0, pale, 0, open);
+    out.addColorStop(0, 'rgb(172 182 180 / 1)'); out.addColorStop(1, 'rgb(172 182 180 / 0)');
+    ctx.fillStyle = out; ctx.fillRect(0, 0, wide, open);
+    // Washes, lighter and darker, as paint dries; and long ripples, more of them far out.
+    for (let n = 0; n < 90; n++) {
+        const x = rng() * wide, y = rng() * open, r = (6 + rng() * 22) * metre, cloud = ctx.createRadialGradient(x, y, 0, x, y, r), tone = n % 2 ? '238 242 236' : '96 112 118';
+        cloud.addColorStop(0, `rgb(${tone} / 0.13)`); cloud.addColorStop(1, `rgb(${tone} / 0)`);
+        ctx.save(); ctx.translate(x, y); ctx.scale(2.4, 1); ctx.translate(-x, -y); ctx.fillStyle = cloud; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+    }
+    for (let n = 0; n < 900; n++) {
+        const x = rng() * wide, y = rng() ** 1.4 * open, long = (2 + rng() * 9) * metre;
+        stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.3 * metre], [x + long, y]], (0.1 + rng() * 0.16) * metre, n % 3 ? 'rgb(240 243 236 / 0.34)' : 'rgb(84 102 108 / 0.26)');
+    }
     ctx.restore();
     // The causeway runs on over the water to the citadel.
     const along = new Path2D();
@@ -74,9 +88,14 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, shore,
     ctx.save();
     ctx.clip(water);
     still(ctx, wide, high, 0, high * 0.5);
-    for (let n = 0; n < 320; n++) {
-        const x = rng() * wide, y = rng() * high * 0.6, long = (0.8 + rng() * 2.6) * metre;
-        stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.1 * metre], [x + long, y]], metre * 0.03, n % 3 ? 'rgb(236 240 234 / 0.4)' : 'rgb(84 104 110 / 0.28)');
+    for (let n = 0; n < 50; n++) {
+        const x = rng() * wide, y = rng() * high * 0.6, r = (2 + rng() * 6) * metre, cloud = ctx.createRadialGradient(x, y, 0, x, y, r), tone = n % 2 ? '238 242 236' : '96 112 118';
+        cloud.addColorStop(0, `rgb(${tone} / 0.14)`); cloud.addColorStop(1, `rgb(${tone} / 0)`);
+        ctx.save(); ctx.translate(x, y); ctx.scale(2.4, 1); ctx.translate(-x, -y); ctx.fillStyle = cloud; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+    }
+    for (let n = 0; n < 700; n++) {
+        const x = rng() * wide, y = rng() * high * 0.6, long = (1 + rng() * 4.5) * metre;
+        stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.14 * metre], [x + long, y]], (0.04 + rng() * 0.07) * metre, n % 3 ? 'rgb(240 243 236 / 0.42)' : 'rgb(84 104 110 / 0.3)');
     }
     ctx.strokeStyle = 'rgb(244 244 236 / 0.75)'; ctx.lineWidth = metre * 0.34; ctx.stroke(edge);
     ctx.strokeStyle = 'rgb(244 244 236 / 0.3)'; ctx.lineWidth = metre * 1.1; ctx.stroke(edge);
@@ -102,16 +121,13 @@ export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, shore,
         if (n % 3 === 0) stroke(ctx, [[ax + nx, ay + ny], [ax - nx, ay - ny]], metre * 0.03, 'rgb(74 70 62 / 0.3)');
         if (n % 6 === 0) stroke(ctx, [[ax + nx * (rng() - 0.5), ay + ny * (rng() - 0.5)], [bx + nx * (rng() - 0.5), by + ny * (rng() - 0.5)]], metre * 0.03, 'rgb(74 70 62 / 0.2)');
     }
-    // The ways are worn smooth and lighter.
-    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    // The ways are worn smooth and lighter: all of them as one stroke, so that where they meet nothing lies twice.
+    const worn = new Path2D();
+    for (const { points } of ways) points.forEach((point, n) => (n ? worn.lineTo(...px(point)) : worn.moveTo(...px(point))));
+    const broadest = Math.max(...ways.map((way) => way.wide));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (const [broad, colour] of [[0.5, 'rgb(84 78 66 / 0.12)'], [0, 'rgb(238 234 222 / 0.55)']]) {
-        ctx.strokeStyle = colour;
-        for (const { points, wide: lane } of ways) {
-            ctx.lineWidth = (lane + broad) * metre;
-            ctx.beginPath();
-            points.forEach((point, n) => (n ? ctx.lineTo(...px(point)) : ctx.moveTo(...px(point))));
-            ctx.stroke();
-        }
+        ctx.strokeStyle = colour; ctx.lineWidth = (broadest + broad) * metre; ctx.stroke(worn);
     }
     const [cx, cy] = px(round);
     for (let ring = 0; ring < 3; ring++) for (let n = 0; n < 16 + ring * 6; n++) {
