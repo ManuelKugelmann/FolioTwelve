@@ -20,9 +20,10 @@ test('a throw is two dice and the bonus, and the same luck throws the same', () 
     assert.equal(bonusOf('observation'), 4);
     assert.equal(bonusOf('search'), 5);
     assert.equal(bonusOf('intrigue'), 5);
-    const thrown = roll('search', 10, 'seed', 3);
-    assert.deepEqual(thrown, roll('search', 10, 'seed', 3));
+    const plain = { much: 0, liked: null, scorned: null }, thrown = roll('search', 10, plain, 'seed', 3);
+    assert.deepEqual(thrown, roll('search', 10, plain, 'seed', 3));
     assert.equal(thrown.total, thrown.dice[0] + thrown.dice[1] + 5);
+    assert.equal(roll('search', 10, { much: 1, liked: 'quiet', scorned: null }, 'seed', 3).total, thrown.total + 1);
     assert.ok(thrown.dice.every((pips) => pips >= 1 && pips <= 6));
     assert.equal(thrown.ok, thrown.total >= 10);
 });

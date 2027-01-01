@@ -93,14 +93,29 @@ function seenText({ who, stained, carrying }) {
     return carrying ? `${hands} And there is something pot-shaped under the ${who === 'goose' ? 'wing' : 'cloak'}. It sloshes.` : hands;
 }
 
-/** The lines for what happened. game: as it is after that. */
-export function linesOf(events, game) {
+/** What folk make of a doodle's dress (the traits of data/wearables.js), where it helps and where it harms. */
+const REGARDS = {
+    martial: { up: 'stands a little straighter at the sight of the ironware.', down: 'takes a step back from the ironware.' },
+    learned: { up: 'nods at the scholar\'s dress. One of us.', down: 'snorts at the scholar\'s dress. Clerks.' },
+    pious: { up: 'softens at the sight of pious cloth.', down: 'has seen enough pious cloth for one lifetime.' },
+    fine: { up: 'looks the good cloth up and down, and approves.', down: 'eyes the good cloth. Somebody paid too much for that.' }
+};
+const UNSEEN = { quiet: 'Soft cloth. A blot in soft cloth is barely a rumour.', loud: 'I clink. Blots are not supposed to clink.' };
+
+/** Why a throw got one more or one less for the dress: lines before the dice. */
+function dressLines({ by, dress: { liked, scorned } }, who) {
+    const say = (trait, way) => (REGARDS[trait] ? tell(`${cap(name(who))} ${REGARDS[trait][way]}`) : doodle(by, UNSEEN[trait]));
+    return [...(liked ? [say(liked, 'up')] : []), ...(scorned ? [say(scorned, 'down')] : [])];
+}
+
+/** The lines for what happened. game: as it is after that. who: the one it was tried on, where there was one. */
+export function linesOf(events, game, who = null) {
     const lines = [];
     let thrown = null;
     for (const event of events) {
         const entry = event.entry === undefined ? null : game.diary[event.entry];
         switch (event.type) {
-            case 'roll': thrown = event; lines.push({ voice: 'roll', roll: event }); break;
+            case 'roll': thrown = event; lines.push(...dressLines(event, who), { voice: 'roll', roll: event }); break;
             case 'honk': lines.push(folk(event.who, 'Honk.'), pick([doodle('nib', 'It is not talking.'), doodle('gloss', 'It declines to be cited.')], game.seed, 'honk', game.marks)); break;
             case 'silent': lines.push(folk(event.who, SILENT[event.who])); break;
             case 'empty': lines.push(folk(event.who, 'That is all I know. I am a miniature, not a chronicle.')); break;
@@ -144,3 +159,11 @@ export const walksOff = (who) => tell(`${cap(name(who))} has somewhere else to b
 export const ACCUSE = doodle('nib', 'We go to the abbot. Who took the red?');
 export const suspectChoice = (id) => ({ id, label: cap(name(id)) });
 export const DIARY = { title: 'Diary of folio twelve', none: 'Nothing yet. The page is as blank as Blot\'s conscience.', close: 'Close the diary' };
+
+/** The wardrobe: its labels, the names of the slots and of the traits a thing has. */
+export const WARDROBE = {
+    title: 'Wardrobe of the margin', close: 'Close the wardrobe', none: 'nothing', plain: 'plain',
+    hint: 'Folk judge a doodle by its ink. Iron clinks; soft cloth does not.',
+    slots: { head: 'Head', back: 'Back', armour: 'Armour', body: 'Cloth' },
+    traits: { martial: 'martial', learned: 'learned', pious: 'pious', fine: 'fine', quiet: 'quiet', loud: 'loud' }
+};

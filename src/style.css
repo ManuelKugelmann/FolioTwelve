@@ -86,3 +86,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .diary li.none { list-style: none; margin-left: -1.5rem; font-style: italic; }
 .diary em { display: block; color: var(--blue); font-size: 0.86rem; }
 .overlay .close { flex: none; align-self: center; min-width: 15rem; }
+
+/* the wardrobe: fixed sizes, whatever a thing is called */
+.wardrobe { gap: 0.5rem; }
+.wardrobe h2 { margin: 0; }
+.wearers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.wearer { display: grid; justify-items: center; padding: 0.2rem; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.wearer.chosen { border-color: var(--ink); background: var(--light); }
+.wearer canvas { width: 108px; height: 126px; }
+.slots { display: grid; gap: 0.3rem; }
+.slot { display: grid; grid-template-columns: 4.2rem var(--row) 1fr var(--row); align-items: center; gap: 0.3rem; height: var(--row); }
+.slot-name { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+.turn { width: var(--row); height: var(--row); border: 1.5px solid var(--ink); border-radius: 6px; background: var(--light); color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.thing { min-width: 0; text-align: center; }
+.thing b, .thing small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thing small { height: 1rem; font-family: var(--hand-doodle); font-size: 0.72rem; opacity: 0.75; }
+.wardrobe .hint { margin: 0; min-height: 2.4rem; font-size: 0.85rem; font-style: italic; }
+.roll .dress { color: var(--blue); font-weight: 700; }
+
+/* ?figures: the doodles on one sheet */
+.figures { height: 100%; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, 144px); gap: 4px; align-content: start; padding: 8px; }
+.figures figure { margin: 0; }
+.figures canvas { display: block; width: 144px; height: 168px; outline: 1px dashed rgb(42 28 18 / 0.3); }
+.figures figcaption { font-size: 0.7rem; text-align: center; height: 1.1rem; overflow: hidden; }

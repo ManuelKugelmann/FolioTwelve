@@ -18,10 +18,10 @@ const LAYER = { ground: -10, shadow: -5, mark: -4 };
 const MARK_S = 0.9, SWAY = { far: 0.3, pace: 0.45 };
 const between = (value, [from, to]) => Math.min(to, Math.max(from, value));
 
-/** where: { id: place } of the folk; red: is there red in the world; onTouch({ kind: 'person' | 'place', id } | { kind: 'ground', at }) */
-export function createYard(canvas, { where, red, onTouch }) {
+/** where: { id: place } of the folk; outfits: { doodle: what it has on }; red: is there red in the world; onTouch({ kind: 'person' | 'place', id } | { kind: 'ground', at }) */
+export function createYard(canvas, { where, outfits, red, onTouch }) {
     const stage = createStage(canvas, { across: EYE.across }), coloured = [];
-    let inks = inksOf(red);
+    let inks = inksOf(red), worn = outfits;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /** A sheet painted with the colours on the desk: painted again when the red comes back. */
@@ -64,9 +64,9 @@ export function createYard(canvas, { where, red, onTouch }) {
     place(where, false);
 
     const party = ORDER.map((id, n) => {
-        const sheet = stage.sheet({ ...STICK_SHEET, draw: (ctx, wide, high, colours, phase) => drawStick(ctx, wide, high, id, colours, phase) });
-        sheet.paint(inks, 0);
-        return { sheet, shade: shadow(id === 'blot' ? 0.9 : 1.1), at: [START[0] - n * GAP, START[1] + n * 0.3], phase: 0, side: 1, walks: false };
+        const sheet = stage.sheet({ ...STICK_SHEET, draw: (ctx, wide, high, colours, phase) => drawStick(ctx, wide, high, id, colours, phase, worn[id]) });
+        // stale: it must be drawn again although it stands still (new colours, new clothes)
+        return { sheet, shade: shadow(id === 'blot' ? 0.9 : 1.1), at: [START[0] - n * GAP, START[1] + n * 0.3], phase: 0, side: 1, walks: false, stale: true };
     });
     const mark = stage.sheet({ wide: 0.9, high: 0.6, px: 64, lying: true, order: LAYER.mark, draw: drawMark });
     mark.paint(inks);
@@ -82,7 +82,8 @@ export function createYard(canvas, { where, red, onTouch }) {
             if (Math.abs(x - one.at[0]) > 0.002) one.side = Math.sign(x - one.at[0]);
             one.at = [x, z];
         }
-        if (one.walks || walked) one.sheet.paint(inks, one.walks ? one.phase : 0);
+        if (one.walks || walked || one.stale) one.sheet.paint(inks, one.walks ? one.phase : 0);
+        one.stale = false;
         one.sheet.face(one.side);
         one.sheet.put(one.at);
         one.shade.put(one.at, 0.01);
@@ -139,7 +140,13 @@ export function createYard(canvas, { where, red, onTouch }) {
         setRed(now) {
             inks = inksOf(now);
             for (const one of coloured) one.paint(inks);
+            for (const one of party) one.stale = true;
             mark.paint(inks);
+        },
+        /** The doodles have changed clothes. */
+        dress(now) {
+            worn = now;
+            for (const one of party) one.stale = true;
         },
         close: stage.close
     };

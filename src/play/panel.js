@@ -5,10 +5,10 @@ import { PARTY, SKILLS } from '../data/party.js';
 
 const LETTER_MS = 22, LETTERS = 2, REST_MS = 420, KEPT = 8;
 
-function rollNode({ by, skill, dice, bonus, total, needs, ok }) {
+function rollNode({ by, skill, dice, bonus, dress, total, needs, ok }) {
     const row = document.createElement('span');
     row.className = `roll ${ok ? 'made' : 'missed'}`;
-    row.innerHTML = `<b class="who"></b> <span class="skill"></span> <i class="die">${dice[0]}</i><i class="die">${dice[1]}</i> +${bonus} = <b>${total}</b> <span class="needs">needs ${needs}</span> <b class="mark-of">${ok ? '✓' : '✗'}</b>`;
+    row.innerHTML = `<b class="who"></b> <span class="skill"></span> <i class="die">${dice[0]}</i><i class="die">${dice[1]}</i> +${bonus}${dress.much ? ` <span class="dress">${dress.much > 0 ? '+' : '−'}1</span>` : ''} = <b>${total}</b> <span class="needs">needs ${needs}</span> <b class="mark-of">${ok ? '✓' : '✗'}</b>`;
     row.querySelector('.who').textContent = PARTY[by].name;
     row.querySelector('.skill').textContent = SKILLS[skill].name;
     return row;
@@ -18,7 +18,7 @@ export function createPanel(node, { onTab }) {
     node.innerHTML = `
         <header class="panel-head">
             <span class="hour"></span><span class="marks" role="img"></span>
-            <button class="tab" data-tab="diary">Diary</button><button class="tab" data-tab="accuse">Accuse</button>
+            <button class="tab" data-tab="diary">Diary</button><button class="tab" data-tab="dress">Dress</button><button class="tab" data-tab="accuse">Accuse</button>
         </header>
         <div class="lines" aria-live="polite"></div>
         <div class="choices"></div>`;
@@ -72,8 +72,8 @@ export function createPanel(node, { onTab }) {
                 }));
             });
         },
-        /** May the doodles go to the abbot right now? Not in the middle of something else. */
-        free(now) { node.querySelector('[data-tab="accuse"]').disabled = !now; },
+        /** May the doodles change clothes or go to the abbot right now? Not in the middle of something else. */
+        free(now) { for (const tab of node.querySelectorAll('[data-tab="accuse"], [data-tab="dress"]')) tab.disabled = !now; },
         /** hour: its name; left: candle-marks still to burn */
         status({ hour, left }) {
             node.querySelector('.hour').textContent = hour;

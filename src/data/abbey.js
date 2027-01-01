@@ -35,7 +35,8 @@ export const GOSSIP = { garbled: 0.3 };
 /** What a throw of two dice and a skill has to reach. */
 export const DIFFICULTY = { ask: 10, watch: 9, cross: 10, search: 10 };
 
-/** drives 0..5 (AdventureCraft: survival, luxury, dominance, belonging, knowledge, lawful, moral).
+/** drives 0..5 (AdventureCraft: survival, luxury, dominance, belonging, knowledge, lawful, moral). They also say what
+ *  somebody makes of a doodle's dress (REGARD in data/wearables.js).
  *  guard: how hard they are to talk round; deceit: how well they hold a story together; stained: red hands for a good reason. */
 export const FOLK = {
     anselm: {

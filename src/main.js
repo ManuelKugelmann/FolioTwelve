@@ -20,6 +20,9 @@ async function open(saved) {
     openPlay(app, { ...(saved ?? { seed: newSeed(), actions: [] }), onClose: title });
 }
 
-title();
+const asked = new URLSearchParams(location.search);
+// ?figures: the doodles and their wardrobe on one sheet, for looking at them.
+if (asked.has('figures')) import('./figures.js').then(({ showFigures }) => showFigures(app, !asked.has('pale')));
+else title();
 watchUpdates(() => !document.querySelector('.play'));
 console.info(`Folio Twelve ${__VERSION__} (${__BUILD__})`);

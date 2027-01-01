@@ -33,6 +33,10 @@ margins first. The three doodles have nine candle-marks to find out who took it.
   Nib asks straight out (Persuasion), Blot watches from the side and searches (Observation, Search),
   Gloss cross-examines what somebody said: seen, heard from somebody, or made up (Intrigue).
 - **A throw** is two dice plus the skill plus half of two attributes, against what the thing needs.
+- **Capes, cloth and armour**: the doodles have arms and legs with some width and a wardrobe (tab "Dress"): four slots,
+  sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the cellarer
+  and frightens the novice, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
+  `?figures` shows every doodle in every thing.
 - **Five of the folk**, four of them suspects, one of them a goose. They move by the hour, gossip, and garble what they hear.
   The thief has a story ready, and the pot lies where the thief went next.
 - **Nine candle-marks**: three to the hour, from Terce to Vespers. Then the abbot comes and somebody has to be named.

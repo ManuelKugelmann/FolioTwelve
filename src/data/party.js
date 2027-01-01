@@ -23,10 +23,11 @@ export const PARTY = {
 /** Who walks in front, then who follows whom. */
 export const ORDER = ['nib', 'blot', 'gloss'];
 
-/** by: who does it; pair: the two attributes that help. */
+/** by: who does it; pair: the two attributes that help; dress: what the doer's clothes have to do with it –
+ *  regard: the one spoken to judges them; stealth: the doer wants to go unseen; null: nothing. */
 export const SKILLS = {
-    persuasion: { name: 'Persuasion', action: 'influence', approach: 'direct', by: 'nib', pair: ['cha', 'will'] },
-    observation: { name: 'Observation', action: 'sense', approach: 'indirect', by: 'blot', pair: ['wit', 'will'] },
-    search: { name: 'Search', action: 'sense', approach: 'direct', by: 'blot', pair: ['agi', 'wit'] },
-    intrigue: { name: 'Intrigue', action: 'influence', approach: 'structured', by: 'gloss', pair: ['wit', 'will'] }
+    persuasion: { name: 'Persuasion', action: 'influence', approach: 'direct', by: 'nib', pair: ['cha', 'will'], dress: 'regard' },
+    observation: { name: 'Observation', action: 'sense', approach: 'indirect', by: 'blot', pair: ['wit', 'will'], dress: 'stealth' },
+    search: { name: 'Search', action: 'sense', approach: 'direct', by: 'blot', pair: ['agi', 'wit'], dress: null },
+    intrigue: { name: 'Intrigue', action: 'influence', approach: 'structured', by: 'gloss', pair: ['wit', 'will'], dress: 'regard' }
 };

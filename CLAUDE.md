@@ -48,6 +48,9 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
   one later, never the other way round as a requirement.
 - **The red**: the world has no red until the pot is found (`inksOf(red)`, `body.has-red`). Never show the stolen red early.
+- **Wearables are data**: a thing has a slot, a picture (`draw`, a layer set in `src/ink/garb.js`) and traits. What it does
+  comes from the traits and from the drives of the folk, never from the thing's name. Changing clothes is an action (`wear`)
+  like any other, so the save stays a replay; it costs no time. Look at `?figures` after touching a body or a garment.
 - **Stable layout**: fixed sizes or shares of the window; nothing moves because a text or a value changed. Touch targets ≥ 48 px.
 - **Offline**: after the first visit everything works without a network; whatever a screen needs is in the precache.
 - **Privacy**: no accounts, no personal data, no network calls beyond the game's own files.
@@ -59,7 +62,8 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 
 ```
 index.html              shell
-src/main.js             title page, opens the book (the yard and three.js load then)
+src/main.js             title page, opens the book (the yard and three.js load then); ?figures opens figures.js
+src/figures.js          the doodles on one sheet: every step, every thing of the wardrobe (for looking at them)
 src/title.js            the title page
 src/update.js           registers the service worker; a new version is shown on the next visit to the title page
 src/sw.js               the service worker: keeps the whole game on the device
@@ -68,17 +72,21 @@ src/random.js           luck by name: chance(), pick(), die(), seeded()
 src/style.css           global style and colour tokens
 src/data/abbey.js       hours, places, the pot, folk with drives, roles, difficulties
 src/data/party.js       the three doodles, their attributes and skills
-src/data/looks.js       how the folk look, sizes of the figure sheets
+src/data/wearables.js   capes, cloth and armour: slots, things with traits, what each doodle has on, what traits do
+src/data/looks.js       how the folk look, the doodles' bodies (BUILDS), sizes of the figure sheets
 src/data/yard.js        what stands where in the yard, and the eye
 src/data/words.js       every word the game says; events become lines here
 src/sim/world.js        the abbey that runs by itself: tick(), createWorld()
-src/sim/check.js        a throw of two dice and a skill
+src/sim/check.js        a throw of two dice and a skill, and what the doer's dress does to it
 src/sim/game.js         start(), act(game, action) -> { game, events }, replay()
-src/ink/                pen.js (lines, colours, hatching), parchment.js, stick.js, folk.js, scenery.js, ground.js, border.js
+src/ink/                pen.js (lines, colours, hatching, limbs with width), parchment.js, folk.js, scenery.js, ground.js, border.js
+src/ink/stick.js        a doodle in layers: limbs, trunk, head, what it holds; pose.js: its stance as numbers (pure)
+src/ink/garb.js         what is worn, drawn as layers over a doodle
 src/stage/stage.js      sheets in real depth; walk.js: walking as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, doodles, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game
+src/play/wardrobe.js    the page where the doodles are dressed
 public/manifest.json    PWA manifest (relative paths)
 scripts/gen-icons.mjs   draws the PWA icons (prebuild)
 tests/                  node --test
