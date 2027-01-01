@@ -40,24 +40,26 @@ export function shellShape({ at, r: [rx, ry, rz], hood: [reach, tip] = [Math.PI,
     return { shape: shapeOf(spots, normals, uvs, grid(AROUND, DOWN)), wide: Math.PI * (rx + rz) * 0.6, high: reach * ry };
 }
 
-/** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above].
- *  Its picture runs once around it, and from its upper end (above) to its lower (below). -> { shape, wide, high: units its picture is } */
-export function latheShape({ at, profile }) {
-    const AROUND = 22, spots = [], normals = [], uvs = [], far = [0];
+/** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above];
+ *  arc: [from, how far] in radians: only that part of the round (a cape; 0 is the figure's right, its back at three quarters of a turn).
+ *  Its picture runs once around it (or along its arc), and from its upper end (above) to its lower (below).
+ *  -> { shape, wide, high: units its picture is } */
+export function latheShape({ at, profile, arc = null }) {
+    const AROUND = arc ? Math.max(6, Math.ceil(arc[1] * 5)) : 22, spots = [], normals = [], uvs = [], far = [0];
     for (let n = 1; n < profile.length; n++) far.push(far[n - 1] + Math.hypot(profile[n][0] - profile[n - 1][0], profile[n][1] - profile[n - 1][1]));
-    const long = far.at(-1) || 1, rows = profile.length - 1;
+    const long = far.at(-1) || 1, rows = profile.length - 1, most = Math.max(...profile.map(([radius]) => radius));
     for (let j = 0; j <= rows; j++) {
         const [radius, y] = profile[rows - j], before = profile[Math.min(rows, rows - j + 1)], after = profile[Math.max(0, rows - j - 1)];
         // It faces away from the upright, and up or down as its outline runs there.
         const run = [before[0] - after[0], before[1] - after[1]], slope = Math.hypot(...run) || 1, out = run[1] / slope, up = -run[0] / slope;
         for (let i = 0; i <= AROUND; i++) {
-            const turn = (i / AROUND + 0.5) * Math.PI * 2, x = Math.cos(turn), z = Math.sin(turn);
+            const turn = arc ? arc[0] + arc[1] * i / AROUND : (i / AROUND + 0.75) * Math.PI * 2, x = Math.sin(turn), z = Math.cos(turn);
             spots.push(at[0] + x * radius, at[1] + y, at[2] + z * radius);
             normals.push(x * out, up, z * out);
-            uvs.push(i / AROUND, 1 - far[rows - j] / long);
+            uvs.push(i / AROUND, far[rows - j] / long);
         }
     }
-    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: Math.PI * Math.max(...profile.map(([radius]) => radius)) * 1.2, high: Math.max(2, long) };
+    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: arc ? arc[1] * most : Math.PI * most * 1.2, high: Math.max(2, long) };
 }
 
 /** The front of a head, for the drawing of its face: as wide and as high as `share` of the head, a little before its skin.

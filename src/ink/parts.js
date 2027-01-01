@@ -50,9 +50,11 @@ function outlineOf(what) {
     if (what.kind === 'shell') {
         // The picture that goes around a shell: all of it, but for hair its lower edge is the hairline, cut in points.
         const { wide, high, jags } = what, w = wide / 2, h = high / 2;
-        path.moveTo(-w, h); path.lineTo(w, h); path.lineTo(w, -h * 0.84);
+        path.moveTo(-w, h); path.lineTo(w, h); path.lineTo(w, what.hem ? -h : -h * 0.84);
         for (let n = jags * 2 - 1; n >= 0; n--) path.lineTo(-w + n / (jags * 2) * wide, n % 2 ? -h : -h * (0.8 + 0.06 * Math.sin(n * 2.4)));
-        if (!jags) path.lineTo(w, -h), path.lineTo(-w, -h);
+        // A cape: its hem falls in scallops.
+        for (let n = what.hem ?? 0; n > 0; n--) path.quadraticCurveTo(-w + (n - 0.5) / what.hem * wide, -h * 0.93, -w + (n - 1) / what.hem * wide, -h);
+        if (!jags && !what.hem) path.lineTo(w, -h), path.lineTo(-w, -h);
         path.closePath();
         return [path, w, h];
     }

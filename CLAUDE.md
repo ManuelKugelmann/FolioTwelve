@@ -185,9 +185,10 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Characters are drawings on a skeleton in space**, the party and the folk alike (the swan is a painted sheet): the
   joints are in space, and what is seen is painted, never a lit solid. Bodies are flat drawn cards that turn to the eye:
   one bendy card for each arm and leg (a `hose`: it bows where the two bones make a corner, a little thicker where it
-  begins, with a hint of flesh: between a plain tube and a muscled limb), cards for trunk and clothes, fins for capes.
-  What sits on a head has real depth and its own place (`src/stage/shapes.js`): the head, a cap of hair or a hood as
-  shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
+  begins, with a hint of flesh: between a plain tube and a muscled limb), cards for trunk and clothes.
+  What sits on a head and what hangs has real depth and its own place (`src/stage/shapes.js`): a cape as a sheet around
+  the back (fins of cards flickered against what was under them), hats turned on a lathe, the head, a cap of hair or a
+  hood as shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
   with one picture), the face as its drawing laid on the front of the head as from a lantern, so it goes around with it.
   Thin lines that take some of the colour they surround, and only around a figure's parts, never between two that meet.
   What covers what is right from everywhere: every spot of a card knows how far the round thing it shows stands out and
@@ -243,7 +244,7 @@ public/art/             the painted pictures (webp)
 src/ink/face.js         what is drawn on a face, and the weaves of cloth; parts.js: a part of a figure painted on its card
 src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
-src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; shapes.js: what sits on a head as real shapes (shell, lathe, face, locks); walk.js, lane.js: walking and lanes as numbers (pure)
+src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; shapes.js: what sits on a head and capes as real shapes (shell, lathe, face, locks); walk.js, lane.js: walking and lanes as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, the party on its lanes, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game

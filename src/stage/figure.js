@@ -3,11 +3,11 @@
 //   limb    a card along the limb, turned about it to face the eye
 //   hose    one bendy card for an arm or a leg: a strip in a soft bow from its joint past the next to its end
 //   ball    a card that faces the eye; as wide as the ball is seen from there
-//   turned  a card about the upright of its joint, showing the part's outline; a part that is only an arc of the round
-//           (a cape) becomes fins: narrow cards side by side along the arc, each about its own line from top to hem
+//   turned  a card about the upright of its joint, showing the part's outline
 //   flat    a card about the upright that narrows as the sheet is seen from its edge, and is mirrored from the other side
 // What sits on a head has its own place and depth there and does not turn to the eye (shapes.js): a cap of hair or a hood
-// is a shell, a lock of hair a card rooted on the skull, and the face is its drawing wrapped on the front of the head.
+// is a shell, a hat is turned on a lathe, a lock of hair a card rooted on the skull, and the face is its drawing wrapped on
+// the front of the head. A cape is a real sheet too: an arc of a lathe around the back.
 // What covers what: a card is flat, but every spot of it knows how far the round thing it shows stands out there (bulgeOf),
 // and is that much nearer to the eye in the depth of the picture. So a sleeve lies before a gown and a leg inside it, as
 // with bodies, from wherever the figure is seen. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
@@ -23,7 +23,7 @@ import { faceShape, latheShape, locksShape, shellShape } from './shapes.js';
 import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, Sphere, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
-const FIN = 0.62, LAP = 1.25, EDGE = 0.16, FACE = { wide: 0.8 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
+const EDGE = 0.16, FACE = { wide: 0.8 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
 const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
@@ -118,7 +118,7 @@ function lit(light, map, lie, deep, { real = false, glint = 0 } = {}) {
                 vec2 lean = lies.rg * 2. - 1.;
                 float viewZ = min(-range.x, vViewZ + lies.b * deep);
                 gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
-                ${real ? 'vec3 round = normalize(vOut); vec3 facing = normalize(mix(normalize(cameraPosition - vAt), round, ROUND));'
+                ${real ? 'vec3 round = normalize(vOut); if (dot(round, cameraPosition - vAt) < 0.) round = -round; vec3 facing = normalize(mix(normalize(cameraPosition - vAt), round, ROUND));'
         : 'vec3 round = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear); vec3 facing = normalize(lean.x * ROUND * vRight + lean.y * ROUND * vUp + sqrt(max(.05, 1. - ROUND * ROUND * dot(lean, lean))) * vNear);'}
                 // Two tones with a crisp edge between them, as in a cel, and not far apart; and a glint where the sun mirrors to the eye.
                 float sunny = smoothstep(.485, .515, dot(facing, sun) * .5 + .5);
@@ -186,11 +186,11 @@ function cardOf(part, rest) {
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, more, more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
         return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: part.stuff === 'hair' ? Math.round(wide / 5) : 0 } }];
     }
-    if (part.shape === 'turned' && part.on === 'head' && !part.arc) {
-        // A hat: turned on a lathe around the upright of the head, a real one.
+    if (part.shape === 'turned' && (part.on === 'head' || part.arc)) {
+        // A hat, and a cape (only an arc of the round): turned on a lathe around the upright of its joint, a real one.
         const { shape, wide, high } = latheShape(part), [x, y, z] = part.at, more = 1 + LINE / Math.max(...part.profile.map(([radius]) => radius));
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
-        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: 0 } }];
+        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: 0, hem: part.arc ? Math.round(wide / 5) : 0 } }];
     }
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);
@@ -202,15 +202,7 @@ function cardOf(part, rest) {
     }
     if (part.shape === 'turned') {
         const ys = part.profile.map(([, y]) => y), low = Math.min(...ys), top = Math.max(...ys), r = Math.max(...part.profile.map(([radius]) => radius)), middle = (low + top) / 2;
-        if (!part.arc) return [{ centre: new Vector3(part.at[0], part.at[1] + middle, part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: top - low + 2 * ROOM, push: solid ? 0 : r, solid, what: { kind: 'turned', profile: part.profile.map(([radius, y]) => [radius, y - middle]) } }];
-        // Fins: each stands where the middle of its share of the arc is, leans as the part widens, and is as broad as that share.
-        const [from, far] = part.arc, count = Math.max(2, Math.ceil(far / FIN)), share = far / count, broad = Math.sin(share / 2) * LAP, out = Math.cos(share / 2);
-        return Array.from({ length: count }, (_, n) => {
-            const angle = from + (n + 0.5) * share, to = new Vector3(Math.sin(angle), 0, Math.cos(angle)), spots = part.profile.map(([radius, y]) => new Vector3(...part.at).addScaledVector(to, radius * out).add(new Vector3(0, y, 0)));
-            const foot = spots[0], head = spots.at(-1), axis = head.clone().sub(foot).normalize(), centre = foot.clone().add(head).multiplyScalar(0.5);
-            const profile = part.profile.map(([radius], at) => [Math.max(0.3, radius * broad), spots[at].clone().sub(centre).dot(axis)]);
-            return { centre, axis, wide: 2 * (r * broad + ROOM), high: foot.distanceTo(head) + 2 * ROOM, push: 0.6, what: { kind: 'turned', profile } };
-        });
+        return [{ centre: new Vector3(part.at[0], part.at[1] + middle, part.at[2]), axis: new Vector3(0, 1, 0), wide: 2 * (r + ROOM), high: top - low + 2 * ROOM, push: solid ? 0 : r, solid, what: { kind: 'turned', profile: part.profile.map(([radius, y]) => [radius, y - middle]) } }];
     }
     const xs = part.points.map(([x]) => x), ys = part.points.map(([, y]) => y), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
     return [{ centre: new Vector3(part.at[0] + x, part.at[1] + y, part.at[2]), axis: new Vector3(0, 1, 0), wide: Math.max(...xs) - Math.min(...xs) + 2 * ROOM, high: Math.max(...ys) - Math.min(...ys) + 2 * ROOM, push: part.thick,

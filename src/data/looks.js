@@ -3,7 +3,7 @@
 import { PEOPLES } from './peoples.js';
 
 /** The name over somebody's head: its sheet, and how far over the head it stands, in metres. */
-export const TAG = { wide: 2.4, high: 0.4, px: 96, over: 0.3 };
+export const TAG = { wide: 1.9, high: 0.31, px: 120, over: 0.26 };
 
 /** Metres that one unit of a build is, for a figure of tall 1. */
 export const UNIT = 0.0149;
