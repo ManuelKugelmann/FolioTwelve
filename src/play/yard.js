@@ -56,11 +56,12 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     }
 
     const toPixel = ([x, z]) => [(x - GROUND.at[0] + GROUND.wide / 2) * GROUND.px, (z - GROUND.at[1] + GROUND.deep / 2) * GROUND.px];
-    const ways = Object.values(net.lanes).map(({ points, wide }) => ({ points, wide }));
-    // The causeway goes on over the sand to the citadel, beyond where one can walk.
+    // Worn ways over the flags of the terrace; the causeway is a road of its own.
+    const ways = Object.entries(net.lanes).filter(([name]) => name !== 'causeway').map(([, { points, wide }]) => ({ points, wide }));
+    // The causeway goes on over the water to the citadel, beyond where one can walk.
     const road = { points: [...net.lanes.causeway.points, PROPS.find((thing) => thing.art === 'castle').at], wide: net.lanes.causeway.wide };
     const north = GROUND.at[1] - GROUND.deep / 2, inSea = ([x, z]) => [(x - SEA.at[0] + SEA.wide / 2) * SEA.px, (z - SEA.at[1] + SEA.deep / 2) * SEA.px];
-    standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, { px: inSea, shore: SHORE, north, shallow: GROUND.deep / 2 })).put(SEA.at);
+    standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, { px: inSea, shore: SHORE, road, metre: SEA.px, north, shallow: GROUND.deep / 2 })).put(SEA.at);
     standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
         (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, shore: SHORE, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 
@@ -107,7 +108,9 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
 
     // The spots the first of the party has left behind, the newest first: who follows walks on them. Before anybody has
     // walked they lie back along the lane the party stands on.
-    const trail = Array.from({ length: Math.ceil(ORDER.length * GAP / TRAIL) + 2 }, (_, n) => net.spot({ ...START, far: START.far - n * TRAIL }));
+    // ?start=lane,metres puts the party there when the book is opened: for looking at a far end of the yard.
+    const asked = new URLSearchParams(location.search).get('start')?.split(','), BEGIN = asked && LANES.lanes[asked[0]] ? { lane: asked[0], far: Number(asked[1]) || 0, off: 0 } : START;
+    const trail = Array.from({ length: Math.ceil(ORDER.length * GAP / TRAIL) + 2 }, (_, n) => net.spot({ ...BEGIN, far: BEGIN.far - n * TRAIL }));
     /** The spot `back` metres behind the first one, on the way they came, and which way that runs there. */
     function behind(back) {
         let left = back, from = party[0].at;
@@ -126,8 +129,8 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     mark.fade(0);
 
     // here: the place of the first one on the lanes; way: the route they are on and how far they have got; looks: which way they walk (or walked).
-    let here = { ...START, way: 1 }, way = null, gone = 0, looks = net.frame(START.lane, START.far).along, faces = null, arrived = null, marked = 0;
-    const eye = { at: net.spot(START), turn: 0, from: [0, 0, 0] };
+    let here = { ...BEGIN, way: 1 }, way = null, gone = 0, looks = net.frame(BEGIN.lane, BEGIN.far).along, faces = null, arrived = null, marked = 0;
+    const eye = { at: net.spot(BEGIN), turn: 0, from: [0, 0, 0] };
 
     /** What somebody looks at, as a spot in space. Who walks looks where they go; the party looks at whom or what it has come to;
      *  the folk look at the party when it is near; otherwise a glance now and then: at the eye, at a companion, ahead. */

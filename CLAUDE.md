@@ -265,7 +265,7 @@ tests/                  node --test
 
 ```bash
 npm install
-npm run dev        # http://localhost:8090   (?seed=anything for the same day again)
+npm run dev        # http://localhost:8090   (?seed=anything for the same day again; &start=causeway,12 opens the book with the party on that lane, so many metres along it)
 npm test
 npm run build      # -> dist/
 npm run preview    # serves dist/ on :8090 (real service worker)

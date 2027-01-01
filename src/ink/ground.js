@@ -35,9 +35,9 @@ function still(ctx, wide, high, open, near) {
 }
 
 /** The sea beyond the ground, as far as the horizon: water north of the shore, which runs on level to the west and to the east of where it is given.
- *  px([x, z]) -> its pixel; north: where the ground ends in the north: as deep as the water is there, it is from there on, and
+ *  px([x, z]) -> its pixel; road: { points, wide } the causeway, which runs on over it; metre: pixels in one; north: where the ground ends in the north: as deep as the water is there, it is from there on, and
  *  `shallow` metres south of that it is as near the shore. */
-export function drawSea(ctx, wide, high, { px, shore, north, shallow }) {
+export function drawSea(ctx, wide, high, { px, shore, road, metre, north, shallow }) {
     const water = new Path2D();
     water.moveTo(0, px(shore[0])[1]);
     for (const point of shore) water.lineTo(...px(point));
@@ -46,6 +46,12 @@ export function drawSea(ctx, wide, high, { px, shore, north, shallow }) {
     ctx.clip(water);
     still(ctx, wide, high, px([0, north])[1], px([0, north + shallow])[1]);
     ctx.restore();
+    // The causeway runs on over the water to the citadel.
+    const along = new Path2D();
+    road.points.forEach((point, n) => (n ? along.lineTo(...px(point)) : along.moveTo(...px(point))));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgb(70 64 54 / 0.5)'; ctx.lineWidth = (road.wide + 1.5) * metre; ctx.stroke(along);
+    ctx.strokeStyle = '#d0ccc0'; ctx.lineWidth = (road.wide + 1.2) * metre; ctx.stroke(along);
 }
 
 /** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; paved: [west, north, east, south]
