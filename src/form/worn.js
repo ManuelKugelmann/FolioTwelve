@@ -82,7 +82,7 @@ export const WORN = {
     /** The flat cap of somebody who has read a book, with its tassel. */
     cap({ head: [, , wide] }, item) {
         return [
-            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide - 2, 8.6], [wide + 2.6, 10], [wide - 0.4, 17.5], [0, 17.9]], ink: item.cloth, stuff: 'cloth' },
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide - 2, 8.6], [wide + 2.4, 9.6], [wide + 2.8, 11.6], [wide + 0.6, 14.4], [wide - 4, 16.4], [wide - 9, 17.3], [0, 17.6]], ink: item.cloth, stuff: 'cloth' }, // a soft cap: round over its band, not a drum
             { on: 'head', shape: 'limb', from: [-2, 17, wide - 4], to: [-5, 8, wide + 3.5], r: [0.7, 0.7], ink: 'ink', bare: true },
             { on: 'head', shape: 'ball', at: [-5.5, 6.5, wide + 4], r: [2, 2, 2], ink: item.trim }
         ];
