@@ -177,7 +177,9 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   (a curve, a ring around a castle). A tap sends the party to the nearest place on a lane; they go the shortest way over
   the junctions, one behind the other on the way the first one came. The eye goes along and looks a little the way they
   walk (`EYE`), so the lane runs into the picture and what lies ahead (the citadel) stands at the horizon, with the
-  road drawn on towards it beyond where one can walk (the causeway over the sand: `PAVED`, `road` in `src/ink/ground.js`); it never turns
+  road drawn on towards it beyond where one can walk (the causeway: `PAVED`, `road` in `src/ink/ground.js`). North of
+  `SHORE` the ground is water, and a plain sheet of it (`SEA`) lies on to the painted sea at the horizon: what floats
+  must not stand on sand; it never turns
   far from looking across the yard, because houses are flat sheets that face it. What only stands there and is round
   (trees, name tags, far landmarks) turns to the eye about its upright; the far sea stands before the eye wherever it looks.
   Walking is only shown: the sim and the save know places, not spots.
@@ -188,7 +190,8 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   one bendy card for each arm and leg (a `hose`: it bows where the two bones make a corner, a little thicker where it
   begins, with a hint of flesh: between a plain tube and a muscled limb), cards for trunk and clothes.
   What sits on a head and what hangs has real depth and its own place (`src/stage/shapes.js`): a cape as a sheet around
-  the back (fins of cards flickered against what was under them), hats turned on a lathe, the head, a cap of hair or a
+  the back (fins of cards flickered against what was under them): gathered at the neck, wider than the arms under
+  it, falling in folds to a scalloped hem, darker inside, its line a second sheet a little further around, hats turned on a lathe, the head, a cap of hair or a
   hood as shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
   with one picture), the face as its drawing laid on the front of the head as from a lantern, so it goes around with it.
   Thin lines that take some of the colour they surround, and only around a figure's parts, never between two that meet.

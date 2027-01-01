@@ -26,21 +26,56 @@ function flags(ctx, wide, high, rng, metre) {
     }
 }
 
+/** Still water: grey near the shore, deeper towards the open sea (from pixel row `near` up to row `open`). */
+function still(ctx, wide, high, open, near) {
+    ctx.fillStyle = '#9aa9a6'; ctx.fillRect(0, 0, wide, high);
+    const deeper = ctx.createLinearGradient(0, open, 0, near);
+    deeper.addColorStop(0, 'rgb(118 136 140 / 0.7)'); deeper.addColorStop(1, 'rgb(118 136 140 / 0)');
+    ctx.fillStyle = deeper; ctx.fillRect(0, 0, wide, high);
+}
+
+/** The sea beyond the ground, as far as the horizon: water north of the shore, which runs on level to the west and to the east of where it is given.
+ *  px([x, z]) -> its pixel; north: where the ground ends in the north: as deep as the water is there, it is from there on, and
+ *  `shallow` metres south of that it is as near the shore. */
+export function drawSea(ctx, wide, high, { px, shore, north, shallow }) {
+    const water = new Path2D();
+    water.moveTo(0, px(shore[0])[1]);
+    for (const point of shore) water.lineTo(...px(point));
+    water.lineTo(wide, px(shore.at(-1))[1]); water.lineTo(wide, 0); water.lineTo(0, 0); water.closePath();
+    ctx.save();
+    ctx.clip(water);
+    still(ctx, wide, high, px([0, north])[1], px([0, north + shallow])[1]);
+    ctx.restore();
+}
+
 /** px([x, z]) -> the pixel of a spot in the yard; ways: [{ points: [[x, z]], wide }] the lanes, in metres; paved: [west, north, east, south]
- *  of the terrace; road: { points, wide } the lane that is a causeway over the sand; round: where cobbles lie; metre: pixels in one. */
-export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, road, round, metre }) {
+ *  of the terrace; shore: [[x, z]] where the sea begins, from west to east; road: { points, wide } the lane that is a causeway over the sand; round: where cobbles lie; metre: pixels in one. */
+export function drawGround(ctx, wide, high, inks, rng, { px, ways, paved, shore, road, round, metre }) {
     // The shore: pale sand, rippled, with a few stones; darker and wet towards the sea in the north.
     drawParchment(ctx, wide, high, 'ground', 0);
     ctx.fillStyle = 'rgb(226 212 176 / 0.6)'; ctx.fillRect(0, 0, wide, high);
-    const wet = ctx.createLinearGradient(0, 0, 0, high * 0.3);
-    wet.addColorStop(0, 'rgb(150 156 150 / 0.5)'); wet.addColorStop(1, 'rgb(150 156 150 / 0)');
-    ctx.fillStyle = wet; ctx.fillRect(0, 0, wide, high * 0.3);
     for (let n = 0; n < 260; n++) {
         const x = rng() * wide, y = rng() * high, long = (0.6 + rng() * 2.2) * metre;
         stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.12 * metre], [x + long, y]], metre * 0.025, n % 3 ? 'rgb(150 128 92 / 0.2)' : 'rgb(250 244 226 / 0.35)');
         if (n % 9 === 0) paint(ctx, disc(x, y + metre, (0.08 + rng() * 0.14) * metre, 0.7), '#b9b2a2', metre * 0.02);
     }
-    // The terrace, and the causeway over the sand: stone flags, with a kerb where they end.
+    // The sea, north of the shore: wet sand along it, still grey water with a few lines of light, a pale edge where it laps.
+    const edge = new Path2D(), water = new Path2D();
+    shore.forEach((point, n) => { const [x, y] = px(point); if (n) { edge.lineTo(x, y); water.lineTo(x, y); } else { edge.moveTo(x, y); water.moveTo(x, y); } });
+    water.lineTo(wide, 0); water.lineTo(0, 0); water.closePath();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgb(150 138 112 / 0.45)'; ctx.lineWidth = metre * 1.6; ctx.stroke(edge);
+    ctx.save();
+    ctx.clip(water);
+    still(ctx, wide, high, 0, high * 0.5);
+    for (let n = 0; n < 320; n++) {
+        const x = rng() * wide, y = rng() * high * 0.6, long = (0.8 + rng() * 2.6) * metre;
+        stroke(ctx, [[x, y], [x + long * 0.5, y + (rng() - 0.5) * 0.1 * metre], [x + long, y]], metre * 0.03, n % 3 ? 'rgb(236 240 234 / 0.4)' : 'rgb(84 104 110 / 0.28)');
+    }
+    ctx.strokeStyle = 'rgb(244 244 236 / 0.75)'; ctx.lineWidth = metre * 0.34; ctx.stroke(edge);
+    ctx.strokeStyle = 'rgb(244 244 236 / 0.3)'; ctx.lineWidth = metre * 1.1; ctx.stroke(edge);
+    ctx.restore();
+    // The terrace, and the causeway over the sand and the shallows: stone flags, with a kerb where they end.
     const [x0, y0] = px([paved[0], paved[1]]), [x1, y1] = px([paved[2], paved[3]]), stone = new Path2D();
     stone.roundRect(x0, y0, x1 - x0, y1 - y0, metre * 1.2);
     const along = new Path2D();

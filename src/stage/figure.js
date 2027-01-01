@@ -27,6 +27,7 @@ const EDGE = 0.16, FACE = { wide: 0.8 }; // FIN: radians of an arc a fin stands 
 const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
+const INSIDE = 0.2; // how much darker the inside of a cape is than its outside
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
 const SHEET = new PlaneGeometry(1, 1);
 const ROWS = 10, BEND = 0.5; // rows of a hose along its length; how far its bow goes out to the joint in its middle (1: through it)
@@ -92,10 +93,10 @@ function lying(lie, bulge, wide, high) {
 }
 
 /** A card's colours in the light. light: { sun, above, below } as uniforms, shared by all figures of a stage. */
-function lit(light, map, lie, deep, { real = false, glint = 0 } = {}) {
+function lit(light, map, lie, deep, { real = false, glint = 0, inside = 0 } = {}) {
     const material = new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02, alphaToCoverage: true, side: DoubleSide });
     material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, light, { lie: { value: lie }, deep, glint: { value: glint } });
+        Object.assign(shader.uniforms, light, { lie: { value: lie }, deep, glint: { value: glint }, inside: { value: inside } });
         shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRight;\nvarying vec3 vUp;\nvarying vec3 vNear;\nvarying vec3 vOut;\nvarying vec3 vAt;\nvarying float vViewZ;')
             .replace('#include <project_vertex>', '#include <project_vertex>\nvViewZ = mvPosition.z;')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOut = normalize(mat3(modelMatrix) * normal);\nvAt = (modelMatrix * vec4(transformed, 1.)).xyz;\nvRight = normalize(modelMatrix[0].xyz);\nvUp = normalize(modelMatrix[1].xyz);\nvNear = normalize(modelMatrix[2].xyz);');
@@ -109,6 +110,7 @@ function lit(light, map, lie, deep, { real = false, glint = 0 } = {}) {
                 uniform sampler2D lie;
                 uniform float deep;
                 uniform float glint;
+                uniform float inside;
                 uniform vec2 range;
                 const float ROUND = .6; // how round a flat card is taken to be: the light is a wash over a drawing, not the light on a solid
                 uniform vec3 sun;
@@ -118,7 +120,7 @@ function lit(light, map, lie, deep, { real = false, glint = 0 } = {}) {
                 vec2 lean = lies.rg * 2. - 1.;
                 float viewZ = min(-range.x, vViewZ + lies.b * deep);
                 gl_FragDepth = (range.x + viewZ) * range.y / ((range.y - range.x) * viewZ);
-                ${real ? 'vec3 round = normalize(vOut); if (dot(round, cameraPosition - vAt) < 0.) round = -round; vec3 facing = normalize(mix(normalize(cameraPosition - vAt), round, ROUND));'
+                ${real ? 'vec3 round = normalize(vOut); float inner = 0.; if (dot(round, cameraPosition - vAt) < 0.) { round = -round; inner = inside; } diffuseColor.rgb *= 1. - inner; vec3 facing = normalize(mix(normalize(cameraPosition - vAt), round, ROUND));'
         : 'vec3 round = normalize(lean.x * vRight + lean.y * vUp + sqrt(max(.05, 1. - dot(lean, lean))) * vNear); vec3 facing = normalize(lean.x * ROUND * vRight + lean.y * ROUND * vUp + sqrt(max(.05, 1. - ROUND * ROUND * dot(lean, lean))) * vNear);'}
                 // Two tones with a crisp edge between them, as in a cel, and not far apart; and a glint where the sun mirrors to the eye.
                 float sunny = smoothstep(.485, .515, dot(facing, sun) * .5 + .5);
@@ -188,9 +190,11 @@ function cardOf(part, rest) {
     }
     if (part.shape === 'turned' && (part.on === 'head' || part.arc)) {
         // A hat, and a cape (only an arc of the round): turned on a lathe around the upright of its joint, a real one.
-        const { shape, wide, high } = latheShape(part), [x, y, z] = part.at, more = 1 + LINE / Math.max(...part.profile.map(([radius]) => radius));
+        const { shape, wide, high, hem } = latheShape(part), [x, y, z] = part.at, most = Math.max(...part.profile.map(([radius]) => radius)), more = 1 + LINE / most;
+        // The line of a cape: the same sheet a little further around at both ends, so its open edges have one too.
+        const edge = part.arc ? latheShape({ ...part, arc: [part.arc[0] - LINE / most, part.arc[1] + 2 * LINE / most] }).shape : null;
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
-        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: 0, hem: part.arc ? Math.round(wide / 5) : 0 } }];
+        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, edge, inside: part.arc ? INSIDE : 0, what: { kind: 'shell', wide, high, jags: 0, hem } }];
     }
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);
@@ -245,8 +249,8 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         // A shape that is not the plain card cannot be made larger for its line: the line's picture is looked up larger (grow), or, around a
         // shell, it is the shell once more, a little larger (hull); and behind the part, as every line is.
         const grow = shape === SHEET || where.hull ? [1, 1] : [1 + LINE / Math.max(0.3, where.wide / 2 - ROOM), 1 + LINE / Math.max(0.3, where.high / 2 - ROOM)];
-        const mesh = new Mesh(shape, lit(light, texture, lean, deep, { real: Boolean(where.shape), glint: GLINT[where.stuff] ?? 0 }));
-        const rim = line ? new Mesh(shape, edged(texture, line, lean, deep, back, light.range, grow)) : null;
+        const mesh = new Mesh(shape, lit(light, texture, lean, deep, { real: Boolean(where.shape), glint: GLINT[where.stuff] ?? 0, inside: where.inside ?? 0 }));
+        const rim = line ? new Mesh(where.edge ?? shape, edged(texture, line, lean, deep, back, light.range, grow)) : null;
         const shade = line || where.grows ? new Mesh(own ? own.clone() : shape, fallen(texture, light.tint)) : null;
         mesh.matrixAutoUpdate = false;
         mesh.userData.foot = root;

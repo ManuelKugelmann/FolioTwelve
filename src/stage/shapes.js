@@ -40,26 +40,43 @@ export function shellShape({ at, r: [rx, ry, rz], hood: [reach, tip] = [Math.PI,
     return { shape: shapeOf(spots, normals, uvs, grid(AROUND, DOWN)), wide: Math.PI * (rx + rz) * 0.6, high: reach * ry };
 }
 
+/** A soft curve through the points of an outline (Catmull-Rom), `each` steps a span. */
+function soft(profile, each = 3) {
+    const at = (n) => profile[Math.min(profile.length - 1, Math.max(0, n))], points = [profile[0]];
+    for (let n = 0; n < profile.length - 1; n++) for (let step = 1; step <= each; step++) {
+        const t = step / each, [a, b, c, d] = [at(n - 1), at(n), at(n + 1), at(n + 2)];
+        points.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)));
+    }
+    return points;
+}
+
+const FOLD = 0.05; // how deep the folds of what hangs are at its hem, in shares of how far out it hangs there
+
 /** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above];
  *  arc: [from, how far] in radians: only that part of the round (a cape; 0 is the figure's right, its back at three quarters of a turn).
+ *  What is an arc hangs: its outline is a soft curve through the profile, and it falls in folds that deepen from `hang[0]`
+ *  (a height) down to `hang[1]`, half as many as `hem`, the scallops of its lower edge.
  *  Its picture runs once around it (or along its arc), and from its upper end (above) to its lower (below).
- *  -> { shape, wide, high: units its picture is } */
-export function latheShape({ at, profile, arc = null }) {
-    const AROUND = arc ? Math.max(6, Math.ceil(arc[1] * 5)) : 22, spots = [], normals = [], uvs = [], far = [0];
+ *  -> { shape, wide, high: units its picture is; hem } */
+export function latheShape({ at, profile: given, arc = null, hang = null }) {
+    const profile = arc && given.length > 2 ? soft(given) : given, hem = arc ? Math.round(arc[1] * 5) : 0, AROUND = arc ? hem * 2 : 22, spots = [], normals = [], uvs = [], far = [0];
     for (let n = 1; n < profile.length; n++) far.push(far[n - 1] + Math.hypot(profile[n][0] - profile[n - 1][0], profile[n][1] - profile[n - 1][1]));
     const long = far.at(-1) || 1, rows = profile.length - 1, most = Math.max(...profile.map(([radius]) => radius));
+    const [above, below] = hang ?? [Math.max(...profile.map(([, y]) => y)), Math.min(...profile.map(([, y]) => y))];
     for (let j = 0; j <= rows; j++) {
         const [radius, y] = profile[rows - j], before = profile[Math.min(rows, rows - j + 1)], after = profile[Math.max(0, rows - j - 1)];
         // It faces away from the upright, and up or down as its outline runs there.
         const run = [before[0] - after[0], before[1] - after[1]], slope = Math.hypot(...run) || 1, out = run[1] / slope, up = -run[0] / slope;
+        const deep = arc ? FOLD * Math.min(1, Math.max(0, (above - y) / (above - below || 1))) ** 1.4 : 0;
         for (let i = 0; i <= AROUND; i++) {
             const turn = arc ? arc[0] + arc[1] * i / AROUND : (i / AROUND + 0.75) * Math.PI * 2, x = Math.sin(turn), z = Math.cos(turn);
-            spots.push(at[0] + x * radius, at[1] + y, at[2] + z * radius);
-            normals.push(x * out, up, z * out);
+            const wave = i / AROUND * Math.PI * hem, fold = 1 + deep * Math.sin(wave), lean = arc ? deep * Math.cos(wave) * Math.PI * hem / arc[1] * 0.5 : 0;
+            spots.push(at[0] + x * radius * fold, at[1] + y, at[2] + z * radius * fold);
+            normals.push((x - lean * z) * out, up, (z + lean * x) * out);
             uvs.push(i / AROUND, far[rows - j] / long);
         }
     }
-    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: arc ? arc[1] * most : Math.PI * most * 1.2, high: Math.max(2, long) };
+    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: arc ? arc[1] * most : Math.PI * most * 1.2, high: Math.max(2, long), hem };
 }
 
 /** The front of a head, for the drawing of its face: as wide and as high as `share` of the head, a little before its skin.

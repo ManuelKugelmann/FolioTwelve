@@ -10,6 +10,12 @@ export const GROUND = { at: [5, -6], wide: 66, deep: 44, px: 30 };
 /** The paved terrace of the yard: [west, north, east, south]. Around it lies the sand of the shore; the causeway is paved too. */
 export const PAVED = [-23.5, -13, 15.2, 10.5];
 
+/** The sea beyond the ground: a plain sheet of water as far as the horizon, north of the shore and of where it runs on to west and east. */
+export const SEA = { at: [5, -70], wide: 420, deep: 170, px: 1.5 };
+
+/** Where the sea begins, from west to east: behind the houses, in to the quay wall where the ship lies, and on eastward. North of it is water. */
+export const SHORE = [[-30, -14.6], [-14, -15.2], [1, -14.6], [10.6, -14.2], [11.1, -6.2], [22.7, -6.2], [26.5, -5.4], [32, -6.6], [40, -10]];
+
 /** Where one can walk: lanes, strips of ground as broad as `wide`, from junction to junction (src/stage/lane.js). They run
  *  past the houses from the library in the west to the quay, on along the causeway towards the citadel, and from the crossing
  *  past the well to the garden. */
@@ -47,7 +53,7 @@ export const PROPS = [
     { draw: 'tower', ...picture('castle', 34), at: [46, -40], fade: true, turns: true },
     { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3], turns: true },
     { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11], turns: true },
-    { draw: 'tree', ...picture('cypress', 1.8), at: [11.6, -10.5], flip: true, turns: true },
+    { draw: 'tree', ...picture('cypress', 1.8), at: [9.4, -11], flip: true, turns: true },
     { draw: 'tree', ...picture('stonepine', 4.8), at: [21.5, -1], turns: true },
     { draw: 'tree', ...picture('stonepine', 5.2), at: [-19, 5.5], flip: true, turns: true },
     { draw: 'tree', ...picture('pine', 5.2), at: [20.5, 7], flip: true, turns: true }

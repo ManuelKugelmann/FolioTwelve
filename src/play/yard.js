@@ -6,13 +6,13 @@
 import { FOLK } from '../data/court.js';
 import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
-import { EYE, GROUND, LANES, PAVED, PROPS, SITES, START } from '../data/yard.js';
+import { EYE, GROUND, LANES, PAVED, PROPS, SEA, SHORE, SITES, START } from '../data/yard.js';
 import { formOf, gowned, partsOf } from '../form/body.js';
 import { blinks, GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
 import { solidOf } from '../ink/face.js';
 import { drawSwan, drawTag } from '../ink/folk.js';
-import { drawGround } from '../ink/ground.js';
+import { drawGround, drawSea } from '../ink/ground.js';
 import { inksOf } from '../ink/pen.js';
 import { drawMark, drawShadow, SCENERY } from '../ink/scenery.js';
 import { seeded } from '../random.js';
@@ -23,7 +23,7 @@ import { beside, toward } from '../stage/walk.js';
 const WALK = 2.3, STROLL = 1.3, GAP = 1.2, HASTE = 1.3, TRAIL = 0.15, STAGGER = 0.5, REACH = 1.5;
 // WALK, STROLL: metres a second for the party and the folk; GAP: metres between two of the party; HASTE: how much longer than the move's own a step may be;
 // TRAIL: metres between the spots the first one leaves behind; STAGGER: metres who follows walks beside them; REACH: metres before somebody the party stops
-const LAYER = { ground: -10, shadow: -5, mark: -4 };
+const LAYER = { sea: -11, ground: -10, shadow: -5, mark: -4 };
 const MARK_S = 0.9, SWAY = { far: 0.3, pace: 0.45 };
 // One of the party who stands turns a little towards the eye (TOWARD), the folk of the court much more (FRONT), and a head a little
 // more still; it turns at TURN radians a second-ish; a cape lifts when it walks.
@@ -59,8 +59,10 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     const ways = Object.values(net.lanes).map(({ points, wide }) => ({ points, wide }));
     // The causeway goes on over the sand to the citadel, beyond where one can walk.
     const road = { points: [...net.lanes.causeway.points, PROPS.find((thing) => thing.art === 'castle').at], wide: net.lanes.causeway.wide };
+    const north = GROUND.at[1] - GROUND.deep / 2, inSea = ([x, z]) => [(x - SEA.at[0] + SEA.wide / 2) * SEA.px, (z - SEA.at[1] + SEA.deep / 2) * SEA.px];
+    standing({ wide: SEA.wide, high: SEA.deep, px: SEA.px, lying: true, order: LAYER.sea }, (ctx, wide, high) => drawSea(ctx, wide, high, { px: inSea, shore: SHORE, north, shallow: GROUND.deep / 2 })).put(SEA.at);
     standing({ wide: GROUND.wide, high: GROUND.deep, px: GROUND.px, lying: true, order: LAYER.ground },
-        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
+        (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, paved: PAVED, shore: SHORE, road, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 
     const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
     // A thing is its painted picture where there is one (art), and its drawing until that is there.
