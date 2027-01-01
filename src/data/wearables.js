@@ -23,6 +23,7 @@ export const WEARABLES = {
     mail: { slot: 'armour', name: 'Mail shirt', draw: 'coat', cloth: 'grey', trim: 'shade', belt: 'brown', hem: 9, flare: 3.5, weave: 'rings', sleeve: 'short', traits: ['martial', 'loud'] },
     plate: { slot: 'armour', name: 'Breastplate', draw: 'plate', metal: 'steel', traits: ['martial', 'loud'] },
 
+    sack: { slot: 'body', name: 'Sackcloth', draw: 'coat', cloth: 'brown', trim: 'dark', belt: 'dark', hem: 9, flare: 3, weave: 'plain', sleeve: null, traits: [] },
     tunic: { slot: 'body', name: 'Linen tunic', draw: 'coat', cloth: 'stone', trim: 'blue', belt: 'brown', hem: 12, flare: 5, weave: 'plain', sleeve: 'short', traits: [] },
     surcoat: { slot: 'body', name: 'Azure surcoat', draw: 'coat', cloth: 'blue', trim: 'gold', belt: 'gold', hem: 16, flare: 6, weave: 'plain', sleeve: null, traits: ['fine'] },
     gown: { slot: 'body', name: 'Scholar\'s gown', draw: 'coat', cloth: 'green', trim: 'ochre', belt: null, long: true, flare: 8, weave: 'plain', sleeve: 'wide', traits: ['learned'] },
@@ -32,7 +33,7 @@ export const WEARABLES = {
 /** What each doodle has on when the book is opened. */
 export const OUTFITS = {
     nib: { head: 'pot', back: 'cape', armour: null, body: 'tunic' },
-    blot: { head: null, back: null, armour: null, body: null },
+    blot: { head: null, back: null, armour: null, body: 'sack' },
     gloss: { head: 'cap', back: null, armour: null, body: 'gown' }
 };
 

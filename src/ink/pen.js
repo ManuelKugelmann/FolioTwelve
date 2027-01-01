@@ -9,6 +9,9 @@ export const inksOf = (red) => ({
     ink: INK, parchment: '#ead9b2', white: '#f6eed8', skin: '#ecc9a2', stone: '#cdbf9e', shade: '#a99a78', wood: '#946338', dark: '#4c3a2b',
     blue: '#2f5b8a', green: '#5b8353', leaf: '#7f9f58', ochre: '#cf9f3f', gold: '#d9a441', navy: '#2b3f60', grey: '#8f8a83', brown: '#7a5638',
     steel: '#b4bac0',
+    // skin, from fair to deep, and as orcs have it; hair
+    fair: '#f3d9bd', tan: '#d8a878', umber: '#a4704a', deep: '#6e4830', sallow: '#a9a582', ashen: '#8b9488',
+    flax: '#dfc377', chestnut: '#74482a', black: '#2d2521', silver: '#dcd9cf',
     red: red ? '#bf3a22' : '#a39c8c', rose: red ? '#c9707a' : '#b3aa9c'
 });
 
@@ -27,22 +30,6 @@ export function shape(points, rng, { off = 0, round = false, open = false } = {}
         for (let i = 0; i < n; i++) out.quadraticCurveTo(...p[i], ...mid(p[i], p[(i + 1) % n]));
     }
     if (!open) out.closePath();
-    return out;
-}
-
-/** A limb with width: through two or three points [x, y, broad], softly bent at the middle one. Its ends are cut straight:
- *  a hand, a shoe or a sleeve lies over them. */
-export function tube(points, steps = 8) {
-    const [a, b, c] = points.length === 3 ? points : [points[0], points[0].map((value, i) => (value + points[1][i]) / 2), points[1]];
-    const bend = b.map((value, i) => 2 * value - (a[i] + c[i]) / 2);
-    const line = Array.from({ length: steps + 1 }, (_, n) => { const t = n / steps, u = 1 - t; return a.map((value, i) => u * u * value + 2 * u * t * bend[i] + t * t * c[i]); });
-    const beside = (way) => line.map(([x, y, broad], n) => {
-        const [x0, y0] = line[Math.max(0, n - 1)], [x1, y1] = line[Math.min(steps, n + 1)], far = Math.hypot(x1 - x0, y1 - y0) || 1;
-        return [x - (y1 - y0) / far * broad / 2 * way, y + (x1 - x0) / far * broad / 2 * way];
-    });
-    const out = new Path2D();
-    [...beside(1), ...beside(-1).reverse()].forEach(([x, y], n) => (n ? out.lineTo(x, y) : out.moveTo(x, y)));
-    out.closePath();
     return out;
 }
 

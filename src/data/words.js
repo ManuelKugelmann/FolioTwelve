@@ -21,7 +21,7 @@ export const TITLE = {
 export const HINT = tell('Tap the page to walk. Tap folk to talk to them, places to search them.');
 
 export const INTRO = [
-    tell('Dol Amroth, the library of the Prince. Folio twelve of the Book of the Swan-ships. While the red ink dried, Master Ivren drew three little men in the margin.'),
+    tell('Dol Amroth, the library of the Prince. Folio twelve of the Book of the Swan-ships. While the red ink dried, Master Ivren drew three little figures in the margin: a man-at-arms, an elf with a book and, where the pen blotted, a very small orc.'),
     tell('Then the red ink was gone, the whole pot of it. No red: no capitals, no rubrics, no sails at sunset.'),
     tell('At Sundown the Keeper of the Books inspects the page. Unfinished pages are scraped clean. Margins first.'),
     doodle('nib', 'Right. We find the red before Sundown. Nine candle-marks. Nobody panic.'),
@@ -52,8 +52,8 @@ export const opener = (type, seed, marks) => pick(OPENERS[type], seed, 'opens', 
 const GREETINGS = {
     ivren: 'Doodles. Walking doodles. I must water the harbour wine.',
     sirwen: 'Mind the sailcloth, scribble-folk. You smudge.',
-    gwathor: 'Margins keep to the margins. That is what margins are for.',
-    tegil: 'Oh! You are the little men from folio twelve! I love your work.',
+    brokk: 'Margins keep to the margins. That is what margins are for.',
+    pim: 'Oh! You are the little folk from folio twelve! I love your work.',
     swan: 'Hiss.'
 };
 export const greeting = (who) => folk(who, GREETINGS[who]);
@@ -61,8 +61,8 @@ export const greeting = (who) => folk(who, GREETINGS[who]);
 const SILENT = {
     ivren: 'I have no time for marginalia.',
     sirwen: 'I have a sail to dye before the tide, and you have no ears to hear about it.',
-    gwathor: 'Off with you, before I fetch the pumice.',
-    tegil: 'The knights say I am not to talk to the drawings.'
+    brokk: 'Off with you, before I fetch the pumice.',
+    pim: 'The knights say I am not to talk to the drawings.'
 };
 
 const LOOKS = {
@@ -93,7 +93,7 @@ const VERDICTS = {
 };
 
 /** Red hands that come with the trade (stained in data/court.js): why they prove nothing. */
-const TRADES = { sirwen: 'Then again: a dyer. Madder root. It proves nothing, and she knows it.', tegil: 'Then again: he paints the lance pennons. It proves nothing, and he has not noticed.' };
+const TRADES = { sirwen: 'Then again: a dyer. Madder root. It proves nothing, and she knows it.', pim: 'Then again: he paints the lance pennons. It proves nothing, and he has not noticed.' };
 
 function seenText({ who, stained, carrying }) {
     const hands = who === 'swan' ? (stained ? 'There is red on its bill. It looks pleased.' : 'Its bill is the colour bills are.')
@@ -133,7 +133,7 @@ export function linesOf(events, game, who = null) {
             case 'unasked': lines.push(doodle('gloss', `${cap(name(event.who))} has told us nothing yet. I cannot footnote silence.`)); break;
             case 'slipped': lines.push(doodle('gloss', 'I lost my place. It happens to footnotes.'), folk(event.who, SILENT[event.who])); break;
             case 'verdicts': for (const index of event.entries) lines.push(doodle('gloss', `${about(game.diary[index].item)}: ${VERDICTS[game.diary[index].verdict](game.diary[index])}`)); break;
-            case 'overlooked': lines.push(doodle('blot', 'Too dark. Or too bright. I cannot tell, I have dots for eyes.')); break;
+            case 'overlooked': lines.push(doodle('blot', 'Too dark. Or too bright. I cannot tell, I was drawn squinting.')); break;
             case 'searched':
                 if (entry.found) lines.push(tell(`Under ${HIDING[event.where]}: the pot of vermilion! It has lain here since ${HOURS[entry.since]}.`), doodle('nib', 'RED! We have red again! Now: who put it there?'));
                 else lines.push(doodle('blot', `Nothing here but ${NOTHING[event.where]}.`));

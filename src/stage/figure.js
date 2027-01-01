@@ -33,7 +33,7 @@ const SHAPES = {
     }
 };
 
-/** Flat colour, in shade the hatching of a woodcut. light: { sun, grain } as uniforms. */
+/** Flat colour, and in shade one darker, cooler tone with a breath of a woodcut's hatching. light: { sun, grain } as uniforms. */
 function coloured(light, options) {
     const material = new MeshBasicMaterial({ ...options, transparent: true });
     material.onBeforeCompile = (shader) => {
@@ -45,7 +45,7 @@ function coloured(light, options) {
                 vec3 facing = normalize(vFacing) * (gl_FrontFacing ? 1. : -1.);
                 float lit = smoothstep(.36, .54, dot(facing, sun) * .5 + .5);
                 float stroke = smoothstep(.3, .42, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / grain) - .5));
-                diffuseColor.rgb *= mix(vec3(.8, .8, .87) * mix(.74, 1., stroke), vec3(1.), lit);`);
+                diffuseColor.rgb *= mix(vec3(.74, .75, .85) * mix(.9, 1., stroke), vec3(1.), lit);`);
     };
     return material;
 }

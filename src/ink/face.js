@@ -2,55 +2,44 @@
 // A head's picture goes once around it: its middle is the middle of the face, and it is twice as wide as high.
 import { disc, INK, paint, stroke } from './pen.js';
 
-/** by: pixels for one head-radius along the skin (a radian). Drawn around the middle of the face. */
-const FACES = {
-    dots(ctx, inks, by) {
-        for (const x of [-0.3, 0.3]) paint(ctx, disc(x * by, -0.08 * by, 0.13 * by), inks.ink, 0);
-        stroke(ctx, [[-0.5 * by, -0.42 * by], [-0.16 * by, -0.32 * by]], 0.1 * by);
-        stroke(ctx, [[0.5 * by, -0.42 * by], [0.16 * by, -0.32 * by]], 0.1 * by);
-        stroke(ctx, [[-0.24 * by, 0.47 * by], [0.24 * by, 0.43 * by]], 0.12 * by);
-    },
-    whites(ctx, inks, by) {
-        for (const x of [-0.34, 0.34]) { paint(ctx, disc(x * by, -0.08 * by, 0.28 * by), inks.white, 0); paint(ctx, disc((x + 0.05) * by, -0.06 * by, 0.12 * by), inks.ink, 0); }
-    },
-    lenses(ctx, inks, by) {
-        for (const x of [-0.3, 0.3]) paint(ctx, disc(x * by, -0.08 * by, 0.13 * by), inks.ink, 0);
-        stroke(ctx, [[-0.24 * by, 0.47 * by], [0.24 * by, 0.43 * by]], 0.12 * by);
-        ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.09 * by;
-        for (const x of [-0.31, 0.31]) ctx.stroke(disc(x * by, -0.1 * by, 0.27 * by));
-        stroke(ctx, [[-0.05 * by, -0.12 * by], [0.05 * by, -0.12 * by]], 0.08 * by);
-    },
-    /** Somebody of the court, as in a miniature: small eyes under brows, a nose, a mouth, a little colour in the cheeks. */
-    folk(ctx, inks, by) {
-        ctx.save(); ctx.globalAlpha = 0.6;
-        for (const x of [-0.52, 0.52]) paint(ctx, disc(x * by, 0.22 * by, 0.2 * by), inks.rose, 0);
-        ctx.restore();
-        for (const x of [-0.3, 0.3]) { paint(ctx, disc(x * by, -0.1 * by, 0.085 * by), inks.ink, 0); stroke(ctx, [[(x - 0.14) * by, -0.27 * by], [(x + 0.14) * by, -0.29 * by]], 0.06 * by); }
-        stroke(ctx, [[0.02 * by, -0.08 * by], [0.1 * by, 0.2 * by], [-0.04 * by, 0.22 * by]], 0.06 * by);
-        stroke(ctx, [[-0.17 * by, 0.48 * by], [0.17 * by, 0.46 * by]], 0.08 * by);
-    },
-    /** The same with a white beard. */
-    elder(ctx, inks, by) {
-        const beard = new Path2D();
-        beard.moveTo(-0.62 * by, 0.2 * by);
-        beard.quadraticCurveTo(-0.3 * by, 0.42 * by, 0, 0.34 * by);
-        beard.quadraticCurveTo(0.3 * by, 0.42 * by, 0.62 * by, 0.2 * by);
-        beard.quadraticCurveTo(0.6 * by, 1.05 * by, 0, 1.3 * by);
-        beard.quadraticCurveTo(-0.6 * by, 1.05 * by, -0.62 * by, 0.2 * by);
-        FACES.folk(ctx, inks, by);
-        paint(ctx, beard, inks.white, 0.07 * by);
-        stroke(ctx, [[-0.15 * by, 0.56 * by], [0.15 * by, 0.55 * by]], 0.07 * by);
-        for (const x of [-0.25, 0, 0.25]) stroke(ctx, [[x * by, 0.75 * by], [x * 0.8 * by, 1.02 * by]], 0.04 * by);
-    }
-};
+const oval = (x, y, rx, ry) => { const out = new Path2D(); out.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); return out; };
+const BROWS = { flat: [0, 0], stern: [0.07, -0.05], soft: [-0.05, 0.04] }; // how far a brow is lifted at its inner and its outer end
 
-/** kind: a face of data/looks.js; skin: the colour of the head. */
-export function drawFace(ctx, wide, high, kind, skin, inks) {
+/** A face: large eyes with a coloured iris and a light in it under a dark lid, brows, a small nose and mouth, a little
+ *  colour in the cheeks. face: { eyes: the ink of the iris, brows: flat, stern or soft, lashes, lenses };
+ *  by: pixels for one head-radius along the skin (a radian). Drawn around the middle of the face. */
+function features(ctx, inks, by, face) {
+    ctx.save(); ctx.globalAlpha = 0.5;
+    for (const x of [-0.56, 0.56]) ctx.fillStyle = inks.rose, ctx.fill(oval(x * by, 0.3 * by, 0.17 * by, 0.11 * by));
+    ctx.restore();
+    const [inner, outer] = BROWS[face.brows ?? 'flat'];
+    for (const side of [-1, 1]) {
+        const x = side * 0.31 * by, y = -0.05 * by, eye = oval(x, y, 0.135 * by, 0.2 * by);
+        paint(ctx, eye, inks.white, 0);
+        ctx.save(); ctx.clip(eye);
+        paint(ctx, oval(x, y + 0.035 * by, 0.115 * by, 0.165 * by), inks[face.eyes], 0);
+        paint(ctx, oval(x, y + 0.05 * by, 0.06 * by, 0.1 * by), inks.ink, 0);
+        paint(ctx, disc(x - 0.05 * by, y - 0.07 * by, 0.04 * by), '#fff', 0);
+        ctx.fillStyle = inks.ink; ctx.fillRect(x - 0.2 * by, y - 0.26 * by, 0.4 * by, 0.1 * by); // the shade of the lid
+        ctx.restore();
+        ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.035 * by; ctx.stroke(eye);
+        stroke(ctx, [[x - 0.16 * by, y - 0.13 * by], [x - 0.08 * by, y - 0.2 * by], [x + 0.08 * by, y - 0.2 * by], [x + 0.16 * by, y - 0.13 * by]], 0.055 * by);
+        if (face.lashes) stroke(ctx, [[x + side * 0.15 * by, y - 0.14 * by], [x + side * 0.23 * by, y - 0.2 * by]], 0.045 * by);
+        stroke(ctx, [[x - side * 0.15 * by, (-0.37 + inner) * by], [x + side * 0.15 * by, (-0.39 + outer) * by]], 0.075 * by);
+        if (face.lenses) { ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.05 * by; ctx.stroke(disc(x, y, 0.27 * by)); }
+    }
+    if (face.lenses) stroke(ctx, [[-0.05 * by, -0.07 * by], [0.05 * by, -0.07 * by]], 0.05 * by);
+    stroke(ctx, [[0.03 * by, 0.2 * by], [-0.03 * by, 0.25 * by]], 0.04 * by);
+    stroke(ctx, [[-0.13 * by, 0.47 * by], [0, 0.5 * by], [0.13 * by, 0.46 * by]], 0.055 * by);
+}
+
+/** face: what the build says of it (data/looks.js); skin: the colour of the head. */
+export function drawFace(ctx, wide, high, face, skin, inks) {
     ctx.fillStyle = skin;
     ctx.fillRect(0, 0, wide, high);
     ctx.save();
     ctx.translate(wide / 2, high / 2);
-    FACES[kind](ctx, inks, wide / (Math.PI * 2));
+    features(ctx, inks, wide / (Math.PI * 2), face);
     ctx.restore();
 }
 
@@ -71,3 +60,9 @@ export const WEAVES = {
         }
     }
 };
+
+/** A figure's parts (src/form/body.js) as the stage wants them: colours of the desk, the face and the weave as small pictures. */
+export const solidOf = (parts, inks) => parts.map((part) => ({
+    ...part, color: inks[part.ink], tile: WEAVES[part.weave] ?? null,
+    texture: part.face ? (ctx, wide, high) => drawFace(ctx, wide, high, part.face, inks[part.ink], inks) : null
+}));

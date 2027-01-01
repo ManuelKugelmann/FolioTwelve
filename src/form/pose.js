@@ -1,6 +1,6 @@
 // How a figure stands and walks, as numbers, for a build (data/looks.js) and a place in its step. Pure.
-// poseOf: its joints seen from the side, for the drawn figure (ink/stick.js). jointsOf and turnsOf: the same stance for
-// the figure in space (stage/figure.js): where its joints sit in each other, and how far each is turned.
+// poseOf: its joints seen from the side, where the step is worked out. jointsOf and turnsOf: the same stance for the
+// figure in space (stage/figure.js): where its joints sit in each other, and how far each is turned.
 
 const STEP = 0.38, ARMS = 0.42, LIFT = 4, KNEE = 1.5, BEND = 5, FOREARM = 0.35, SAG = 4, SHOULDER = 0.25;
 const along = ([x, y], angle, far) => [x + Math.sin(angle) * far, y + Math.cos(angle) * far];

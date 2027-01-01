@@ -1,20 +1,20 @@
 // The three doodles of folio twelve and what they are good at. Attributes and skills after AdventureCraft:
 // a skill is an action done in one of three approaches (direct, indirect, structured), and each doodle is one approach.
 
-/** attributes 0..3: str, agi, bod, will, wit, spi, cha. tall: beside the others. */
+/** attributes 0..3: str, agi, bod, will, wit, spi, cha. */
 export const PARTY = {
     nib: {
-        name: 'Nib', approach: 'direct', tall: 1,
+        name: 'Nib', approach: 'direct',
         attributes: { str: 2, agi: 1, bod: 2, will: 3, wit: 0, spi: 1, cha: 3 },
         skills: { persuasion: 2 }
     },
     blot: {
-        name: 'Blot', approach: 'indirect', tall: 0.74,
+        name: 'Blot', approach: 'indirect',
         attributes: { str: 0, agi: 3, bod: 1, will: 2, wit: 3, spi: 1, cha: 1 },
         skills: { observation: 2, search: 2 }
     },
     gloss: {
-        name: 'Gloss', approach: 'structured', tall: 1.14,
+        name: 'Gloss', approach: 'structured',
         attributes: { str: 0, agi: 0, bod: 1, will: 3, wit: 3, spi: 3, cha: 1 },
         skills: { intrigue: 2 }
     }

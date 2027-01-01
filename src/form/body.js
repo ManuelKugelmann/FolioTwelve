@@ -6,14 +6,14 @@
 //   limb    { from, to, r: [at from, at to] }    a rod with round ends
 //   turned  { at, profile: [[r, y] from below to above], arc: [from, how far] }   turned on a lathe around the upright; arc: only a part of the round
 //   flat    { at, points: [[x, y]], thick }      a cut-out sheet, standing along x
-// ink: a name of src/ink/pen.js; weave: how the cloth is made (plain, quilt, rings); face: what is drawn on a head;
-// bare: it gets no ink line around it.
+// ink: a name of src/ink/pen.js; weave: how the cloth is made (plain, quilt, rings); face: what is drawn on a head
+// (src/ink/face.js); bare: it gets no ink line around it.
 import { SLOTS, WEARABLES } from '../data/wearables.js';
-import { WORN } from './worn.js';
+import { BACK, HATS, WORN } from './worn.js';
 
 const SIDES = [['Far', -1], ['Near', 1]];
 
-/** What a hand carries, around the hand, upright. */
+/** What a hand carries, around the hand, upright. high: units the hand is over the ground. */
 const HELD = {
     quill: () => [
         { shape: 'limb', from: [-3, -9, 0], to: [13, 40, 0], r: [0.9, 0.5], ink: 'ink', bare: true },
@@ -34,44 +34,76 @@ const HELD = {
         { shape: 'limb', from: [-1, -15, 0], to: [-4, -27, 0], r: [1.2, 1.6], ink: 'gold' },
         { shape: 'limb', from: [1, -15, 0], to: [4.5, -25, 0], r: [1.2, 1.6], ink: 'gold' }
     ],
-    /** A lance for a boy, with its pennon. */
-    pennon: () => [
-        { shape: 'limb', from: [0, -72, 0], to: [0, 62, 0], r: [1.5, 1.2], ink: 'wood' },
-        { shape: 'flat', at: [0, 0, 0], points: [[1, 60], [1, 44], [27, 52]], thick: 1.2, ink: 'white' },
-        { shape: 'ball', at: [0, 64, 0], r: [1.6, 3.4, 1.6], ink: 'steel' }
+    /** A lance with its pennon, standing on the ground. */
+    pennon: (high) => [
+        { shape: 'limb', from: [0, 2 - high, 0], to: [0, 74, 0], r: [1.5, 1.2], ink: 'wood' },
+        { shape: 'flat', at: [0, 0, 0], points: [[1, 72], [1, 55], [28, 63.5]], thick: 1.2, ink: 'white' },
+        { shape: 'ball', at: [0, 77, 0], r: [1.7, 3.6, 1.7], ink: 'steel' }
     ]
 };
 
 /** How broad the trunk is at a height above the hip: half its breadth. */
 export function girthOf(build) {
     const high = build.hip - build.neck;
-    if (build.blob) return (y) => (build.chest + 1) * Math.sqrt(Math.max(0.2, 1 - ((y - high / 2) / (high / 2 + 4.5)) ** 2));
     return (y) => build.waist + (build.chest - build.waist) * Math.min(1, Math.max(0, y / high));
 }
 
-function bare(build) {
-    const { limb, arm, leg, skin, shoe } = build, hose = build.hose ?? skin, high = build.hip - build.neck, [, , headWide, headHigh] = build.head, parts = [];
-    if (build.blob) {
-        parts.push({ on: 'body', shape: 'ball', at: [0, high / 2, 0], r: [build.chest + 1, high / 2 + 4.5, build.chest + 1], ink: skin });
-        for (const [x, y, z, r] of [[-23, 32, 6, 2.6], [25, -2, -5, 1.9], [-17, -16, 8, 1.6], [13, 69, -4, 2.1], [-11, 66, 7, 1.3]]) parts.push({ on: 'body', shape: 'ball', at: [x, y, z], r: [r, r, r], ink: skin, bare: true });
-    } else parts.push({ on: 'body', shape: 'limb', from: [0, 1, 0], to: [0, high - build.chest * 0.7, 0], r: [build.waist, build.chest], ink: skin });
-    parts.push({ on: 'head', shape: 'ball', at: [0, 0, 0], r: [headWide, headHigh, headWide], ink: skin, face: build.face });
+const EARS = { round: [[-1.5, 0.5], [2.4, 1.6]], leaf: [[-3.5, 4, 3], [2.6, 0.9]], point: [[-5.5, 5.5, 5.5], [2.8, 0.5]], long: [[-9.5, 8, 6.5], [2.6, 0.4]] };
+/** Where the curls of a curly head sit, in shares of the head. */
+const CURLS = [[0.66, 0.74, -0.34], [0.7, 0.7, 0.3], [0.2, 0.62, -0.84], [0.22, 0.6, 0.84], [0, 1.02, 0], [-0.5, 0.88, -0.3], [-0.5, 0.86, 0.34], [-0.72, 0.32, -0.62], [-0.72, 0.3, 0.62], [-0.96, 0.1, 0], [-0.82, -0.28, -0.42], [-0.82, -0.3, 0.42]];
+
+/** Ears, hair, beard and tusks: what makes a head somebody's. covered: it has something on, and the hair lies flat under that. */
+function headOf(build, covered) {
+    const [, , wide, high] = build.head, { skin, hair, beard } = build, parts = [];
+    const [to, r] = EARS[build.ears];
+    for (const [, z] of SIDES) {
+        parts.push(to.length === 2 ? { on: 'head', shape: 'ball', at: [to[0], to[1] - 2, z * (wide - 0.3)], r: [r[0], r[0] * 1.3, r[1]], ink: skin }
+            : { on: 'head', shape: 'limb', from: [-0.5, -1.5, z * (wide - 2)], to: [to[0], to[1], z * (wide + to[2])], r, ink: skin });
+        if (build.tusks) parts.push({ on: 'head', shape: 'limb', from: [wide * 0.86, -high * 0.5, z * 3.6], to: [wide * 0.97, -high * 0.14, z * 4.1], r: [1.3, 0.4], ink: 'white', bare: true });
+    }
+    if (hair) {
+        const over = covered ? 0.5 : 1.6, round = wide + over, ink = hair.ink;
+        if (hair.cut === 'tuft') parts.push({ on: 'head', shape: 'limb', from: [-1, high - 1, 0], to: [-6, high + 8, 0], r: [3, 0.6], ink });
+        else parts.push({ on: 'head', shape: 'ball', at: [-0.8, 0.6, 0], r: [round, high + over, round], hood: [1.78, 0.78], ink });
+        // A fringe: locks that fall from the hairline over the forehead.
+        if (hair.fringe) for (const [z, far] of [[-7, 0.2], [-2.6, 0.08], [2, 0.16], [6.6, 0.02]]) parts.push({ on: 'head', shape: 'limb', from: [round * 0.72, high * 0.66, z], to: [round * (0.96 - far * 0.1), high * (0.12 + far), z * 1.12], r: [3.2, 0.7], ink });
+        if (hair.cut === 'long') {
+            parts.push({ on: 'head', shape: 'turned', at: [-0.8, 0, 0], profile: [[wide * 0.72, -high - 17], [round + 0.4, -high * 0.3], [round, 3]], arc: [BACK - 1.5, 3], ink });
+            for (const [, z] of SIDES) parts.push({ on: 'head', shape: 'limb', from: [2.5, 3, z * (round - 1)], to: [4, -high - 10, z * (wide - 2.5)], r: [2.8, 1.1], ink });
+        }
+        if (hair.cut === 'bun') parts.push({ on: 'head', shape: 'ball', at: [-round - 1.5, high * 0.42, 0], r: [5.2, 5.2, 5.2], ink });
+        if (hair.cut === 'curls' && !covered) for (const [x, y, z] of CURLS) parts.push({ on: 'head', shape: 'ball', at: [x * round - 0.8, y * (high + over) + 0.6, z * round], r: [4.6, 4.6, 4.6], ink });
+    }
+    if (beard) {
+        parts.push({ on: 'head', shape: 'ball', at: [wide * 0.4, -high * 0.68, 0], r: [wide * 0.68, high * 0.5, wide * 0.86], ink: beard.ink });
+        if (beard.cut === 'long') parts.push({ on: 'head', shape: 'limb', from: [wide * 0.5, -high * 0.9, 0], to: [wide * 0.84, -high - 17, 0], r: [wide * 0.52, 1.5], ink: beard.ink });
+    }
+    return parts;
+}
+
+function bare(build, covered) {
+    const { limb, arm, leg, skin, shoe } = build, hose = build.hose ?? skin, high = build.hip - build.neck, [, , headWide, headHigh] = build.head, unshod = build.feet === 'bare';
+    const parts = [
+        { on: 'body', shape: 'limb', from: [0, 1, 0], to: [0, high - build.chest * 0.7, 0], r: [build.waist, build.chest], ink: skin },
+        { on: 'head', shape: 'ball', at: [0, 0, 0], r: [headWide, headHigh, headWide], ink: skin, face: build.face },
+        ...headOf(build, covered)];
     for (const [side] of SIDES) {
         const held = build.holds[side.toLowerCase()];
         parts.push(
             { on: `arm${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.44, limb * 0.42], ink: skin },
             { on: `fore${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2, 0], r: [limb * 0.42, limb * 0.36], ink: skin },
             { on: `leg${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2, 0], r: [limb * 0.55, limb * 0.5], ink: hose },
-            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: hose },
-            { on: `shin${side}`, shape: 'ball', at: [3, -leg / 2 + 2.5, 0], r: [6.2, 2.5, 3.3], ink: shoe });
-        if (held) parts.push(...HELD[held.item]().map((part) => ({ on: `hand${side}`, ...part })));
+            { on: `shin${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -leg / 2 + 2, 0], r: [limb * 0.5, limb * 0.42], ink: unshod ? skin : hose },
+            { on: `shin${side}`, shape: 'ball', at: [unshod ? 4 : 3, -leg / 2 + 2.5, 0], r: unshod ? [7.6, 2.6, 4] : [6.2, 2.5, 3.3], ink: unshod ? skin : shoe });
+        if (unshod && build.hair) parts.push({ on: `shin${side}`, shape: 'ball', at: [5, -leg / 2 + 4.6, 0], r: [3.4, 1.2, 2.6], ink: build.hair.ink, bare: true });
+        if (held) parts.push(...HELD[held.item](-build.shoulder - held.hand[1]).map((part) => ({ on: `hand${side}`, ...part })));
         if (held?.item !== 'manicule') parts.push({ on: `hand${side}`, shape: 'ball', at: [0, 0, 0], r: [limb * 0.62, limb * 0.62, limb * 0.62], ink: skin });
     }
     return parts;
 }
 
 /** things: what it has on, from the skin outwards -> the parts of the figure, the body first. */
-export const formOf = (build, things) => [...bare(build), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
+export const formOf = (build, things) => [...bare(build, things.some((item) => HATS.includes(item.draw))), ...things.flatMap((item) => WORN[item.draw](build, item, girthOf(build)))];
 
 /** The same for a doodle and its wardrobe. outfit: { slot: a thing of data/wearables.js or null } */
 export const partsOf = (build, outfit) => formOf(build, [...SLOTS].reverse().map((slot) => WEARABLES[outfit[slot]]).filter(Boolean));

@@ -64,6 +64,11 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   without a theft is not patched, the next seed is tried.
 - **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
   choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
+- **Everybody is of a people** (`src/data/peoples.js`: Men of the coast, High Men, Elves, Halflings, Dwarves, Orcs), in the
+  normal range of skin and hair. Figures are stick figures with a little more to them (hair, ears, beards, large eyes, flat
+  colour with one tone of shade, strong outlines): the owner's references (a stick-figure comic, a painter of this world,
+  anime, two games with flat painted figures and ornament) say which qualities, and nothing of theirs is copied. No
+  figure is a character of the books, the films or that comic.
 - **Painted scenery**: things that only stand there are painted pictures (`public/art/`), made on the owner's computer by
   `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
@@ -76,10 +81,10 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
   one later, never the other way round as a requirement.
 - **The red**: the world has no red until the pot is found (`inksOf(red)`, `body.has-red`). Never show the stolen red early.
-- **Wearables are data**: a thing has a slot, a picture (`draw`, a layer set in `src/ink/garb.js`) and traits. What it does
+- **Wearables are data**: a thing has a slot, a shape (`draw`, parts in `src/form/worn.js`) and traits. What it does
   comes from the traits and from the drives of the folk, never from the thing's name. Changing clothes is an action (`wear`)
-  like any other, so the save stays a replay; it costs no time. A thing is drawn twice, flat (`src/ink/garb.js`) and in space (`src/form/worn.js`): a test
-  asks for both. Look at `?figures` and `?figures=solid` after touching a body or a garment.
+  like any other, so the save stays a replay; it costs no time. Look at `?figures` after touching a body or a garment:
+  every head thing on every hair, every coat on every build.
 - **Stable layout**: fixed sizes or shares of the window; nothing moves because a text or a value changed. Touch targets ≥ 48 px.
 - **Offline**: after the first visit everything works without a network; whatever a screen needs is in the precache.
 - **Privacy**: no accounts, no personal data, no network calls beyond the game's own files.
@@ -92,7 +97,7 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 ```
 index.html              shell
 src/main.js             title page, opens the book (the yard and three.js load then); ?figures opens figures.js
-src/figures.js          the doodles in every step and every thing of the wardrobe: ?figures flat, ?figures=solid in space
+src/figures.js          everybody on one stage: the peoples in their range, the cast, every doodle in every thing
 src/title.js            the title page
 src/update.js           registers the service worker; a new version is shown on the next visit to the title page
 src/sw.js               the service worker: keeps the whole game on the device
@@ -102,7 +107,8 @@ src/style.css           global style and colour tokens
 src/data/court.js       the court of Dol Amroth: hours, places, the pot, folk with drives, roles, difficulties
 src/data/party.js       the three doodles, their attributes and skills
 src/data/wearables.js   capes, cloth and armour: slots, things with traits, what each doodle has on, what traits do
-src/data/looks.js       the doodles' bodies (BUILDS), the folk's bodies and clothes (FOLK_LOOKS), name tags
+src/data/peoples.js     the peoples: how each is built, its ears, its range of skin and hair
+src/data/looks.js       who is of which people and what is their own: the doodles (BUILDS), the folk and their clothes (FOLK_LOOKS)
 src/data/yard.js        what stands where in the yard, and the eye
 src/data/words.js       every word the game says; events become lines here
 src/sim/world.js        the court that runs by itself: tick(), createWorld()
@@ -112,16 +118,15 @@ src/ink/                pen.js (lines, colours, hatching, limbs with width), par
 src/ink/art.js          fetches the painted pictures and draws them on sheets; without the pot their red is grey
 src/data/art.js         the painted pictures and their sizes (written by scripts/paint/cut.py)
 public/art/             the painted pictures (webp)
-src/ink/stick.js        a doodle drawn flat, in layers (wardrobe, title page, ?figures)
-src/ink/garb.js         what is worn, drawn as layers over the flat doodle
 src/ink/face.js         what is drawn on a head in space, and the weaves of cloth
-src/form/pose.js        a figure's stance as numbers (pure): seen from the side, and as joints and turns in space
+src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
 src/stage/stage.js      sheets and figures in real depth; figure.js: a figure as a solid thing; walk.js: walking as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, doodles, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game
 src/play/wardrobe.js    the page where the doodles are dressed
+src/play/cast.js        a few figures in a small window of their own (wardrobe, title page)
 public/manifest.json    PWA manifest (relative paths)
 scripts/gen-icons.mjs   draws the PWA icons (prebuild)
 scripts/paint/          paint.py: paints with FLUX.2 klein on this computer's ComfyUI (jobs.json: what is asked for);

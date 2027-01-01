@@ -12,8 +12,8 @@ side and keep separate chronicles.
 
 ![The court yard of Dol Amroth](docs/yard.png)
 
-Dol Amroth, the library of the Prince. While the red ink dried, Master Ivren drew three little men in the margin of
-folio twelve of the Book of the Swan-ships. Then the pot of vermilion was gone: no red, no capitals, no rubrics, no sails
+Dol Amroth, the library of the Prince. While the red ink dried, Master Ivren drew three little figures in the margin
+of folio twelve of the Book of the Swan-ships: a man-at-arms, an elf with a book and, where the pen blotted, a small orc. Then the pot of vermilion was gone: no red, no capitals, no rubrics, no sails
 at sunset. At Sundown the Keeper of the Books scrapes the unfinished pages clean, margins first. The three doodles have
 nine candle-marks to find out who took it.
 
@@ -40,9 +40,11 @@ The place is borrowed from The Lord of the Rings; the folk, the book and the sto
 - **Capes, cloth and armour**: the doodles have arms and legs with some width and a wardrobe (tab "Dress"): four slots,
   sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the butler
   and puts off the master of the library, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
-  `?figures` shows every doodle in every thing.
-- **Bodies in space**: in the yard the doodles and the folk are solid figures (parts on joints, woodcut shade, an ink line around each
-  part), as Drago-Go's dragons are; they turn where they walk and look at the eye when they stand. `?figures=solid`.
+- **Bodies in space**: the doodles and the folk are solid figures (parts on joints, flat colour with one tone of shade, an
+  ink line around each part), as Drago-Go's dragons are; they turn where they walk and look at the eye when they stand.
+- **The peoples of Middle-earth**: everybody is one of a people (Men of the coast, High Men, Elves, Halflings, Dwarves,
+  Orcs), each with its build, its ears and a range of skin and hair; stick figures with a little more to them: hair,
+  beards, large eyes. `?figures` shows every people, the cast, and every doodle in every thing.
 - **Five of the folk**, four of them suspects, one of them a swan. They move by the hour, gossip, and garble what they hear.
   The thief has a story ready, and the pot lies where the thief went next.
 - **Nine candle-marks**: three to the hour, from Forenoon to Sundown. Then the Keeper of the Books comes and somebody has to be named.
@@ -64,7 +66,8 @@ npm run preview  # serves dist/ on :8090, with the real service worker
 ```
 src/sim/      the rules: world.js (the court that runs by itself), check.js (a throw), game.js (act, replay). Pure.
 src/data/     the court, the doodles, the yard and every word the game says
-src/ink/      the pen: parchment, figures, scenery, ground, border. All pictures are drawn by code.
+src/ink/      the pen: parchment, faces, scenery, ground, border; art.js draws the painted pictures
+src/form/     figures as parts in space: bodies, what they wear, how they stand and walk. Pure.
 src/stage/    sheets in real depth (the only file that talks to three.js), and walking as numbers
 src/play/     the open book: the yard as a scene, the text column, the way through a game
 tests/        node --test

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { FOLK } from '../src/data/court.js';
 import { BUILDS, FOLK_LOOKS } from '../src/data/looks.js';
 import { PARTY, SKILLS } from '../src/data/party.js';
+import { PEOPLES } from '../src/data/peoples.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
 import { formOf, partsOf } from '../src/form/body.js';
 import { jointsOf, poseOf, turnsOf } from '../src/form/pose.js';
 import { WORN } from '../src/form/worn.js';
-import { GARB } from '../src/ink/garb.js';
 import { inksOf } from '../src/ink/pen.js';
 import { dressOf, traitsOf } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
@@ -21,7 +21,7 @@ test('the wardrobe is sound: every thing has a slot, a picture and known traits,
     const known = [...Object.keys(REGARD.speaks), ...STEALTH.helps, ...STEALTH.hinders];
     for (const [key, item] of Object.entries(WEARABLES)) {
         assert.ok(SLOTS.includes(item.slot), `${key} has a slot`);
-        assert.ok(GARB[item.draw] && WORN[item.draw], `${key} can be drawn, flat and in space`);
+        assert.ok(WORN[item.draw], `${key} can be made`);
         assert.ok(item.name && item.traits.every((trait) => known.includes(trait)), `${key} has a name and traits that mean something`);
     }
     for (const slot of SLOTS) assert.ok(Object.values(WEARABLES).some((item) => item.slot === slot), `something goes on the ${slot}`);
@@ -62,8 +62,8 @@ test('folk judge a doodle by its dress, by their drives', () => {
     assert.deepEqual(dressOf('persuasion', dressed('nib', { body: 'gown' }), 'ivren'), { much: 1, liked: 'learned', scorned: null });
     assert.deepEqual(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'ivren'), { much: -1, liked: null, scorned: 'martial' });
     assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail', body: 'gown' }), 'ivren').much, 0);
-    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'gwathor').much, 1);
-    assert.equal(dressOf('persuasion', dressed('nib', {}), 'gwathor').much, 0);
+    assert.equal(dressOf('persuasion', dressed('nib', { armour: 'mail' }), 'brokk').much, 1);
+    assert.equal(dressOf('persuasion', dressed('nib', {}), 'brokk').much, 0);
     // It is the dress of whoever does the thing: Gloss cross-examines, Nib's mail does not matter then.
     assert.equal(dressOf('intrigue', { ...dressed('nib', { armour: 'mail' }), gloss: bare }, 'ivren').much, 0);
     for (const [skill, { dress }] of Object.entries(SKILLS)) for (const who of Object.keys(FOLK)) {
@@ -157,4 +157,20 @@ test('in space a figure stands on straight legs, and its feet reach where the st
             }
         }
     }
+});
+
+test('everybody is of a people, in the range of skin and hair that people has', () => {
+    for (const [people, { name, build, skins, hairs }] of Object.entries(PEOPLES)) {
+        assert.ok(name && build.tall > 0 && ['round', 'leaf', 'point', 'long'].includes(build.ears), `${people} has a name, a size and ears`);
+        assert.ok(skins.length >= 3 && [...skins, ...hairs].every((ink) => ink in INKS), `${people} has a range of skin, and inks for all of it`);
+    }
+    for (const [id, build] of Object.entries(BODIES)) {
+        const people = PEOPLES[build.people];
+        assert.ok(people, `${id} is of a people`);
+        assert.ok(people.skins.includes(build.skin), `${id} has a skin of the ${build.people}`);
+        assert.ok(!build.hair || build.hair.ink in INKS);
+        assert.ok(build.face.eyes in INKS, `${id} has eyes of a colour`);
+    }
+    assert.ok(new Set(Object.values(BODIES).map((build) => build.people)).size >= 5, 'the cast is of many peoples');
+    assert.ok(new Set(Object.values(BODIES).map((build) => build.skin)).size >= 5, 'and of many skins');
 });

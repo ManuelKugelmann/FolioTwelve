@@ -47,12 +47,12 @@ export const FOLK = {
         name: 'Sirwen the dyer', role: 'dyer', speaks: true, suspect: true, guard: 1, deceit: 1, stained: true,
         drives: { survival: 2, luxury: 5, dominance: 2, belonging: 3, knowledge: 1, lawful: 3, moral: 3 }
     },
-    gwathor: {
-        name: 'Gwathor the butler', role: 'butler', speaks: true, suspect: true, guard: 2, deceit: 2,
+    brokk: {
+        name: 'Brokk the butler', role: 'butler', speaks: true, suspect: true, guard: 2, deceit: 2,
         drives: { survival: 5, luxury: 3, dominance: 4, belonging: 1, knowledge: 0, lawful: 2, moral: 2 }
     },
-    tegil: {
-        name: 'Tegil the squire', role: 'squire', speaks: true, suspect: true, guard: 0, deceit: 0, stained: true,
+    pim: {
+        name: 'Pim the squire', role: 'squire', speaks: true, suspect: true, guard: 0, deceit: 0, stained: true,
         drives: { survival: 2, luxury: 1, dominance: 4, belonging: 2, knowledge: 5, lawful: 2, moral: 4 }
     },
     swan: {

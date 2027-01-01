@@ -2,7 +2,11 @@
 // data/wearables.js names one of these by `draw`, as it names a drawn layer in src/ink/garb.js. Pure.
 // (build, item, girth) -> parts (see body.js); girth(y): half the breadth of the trunk at a height above the hip.
 
-const SIDES = ['Far', 'Near'], BACK = Math.PI * 1.5, ROUND = Math.PI * 2;
+const SIDES = ['Far', 'Near'], ROUND = Math.PI * 2;
+/** Where the back of a turned part is, as the angle its arc starts from. */
+export const BACK = Math.PI * 1.5;
+/** What sits on a head: hair lies flat under it. */
+export const HATS = ['pot', 'kettle', 'cap', 'hood'];
 
 /** A piece that lies over the shoulders: a collar, the cowl of a hood. */
 const capelet = (top, girth, ink) => ({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 9) + 4.6, top - 9.5], [girth(top) + 2.8, top - 1.5], [girth(top) * 0.5, top + 0.8], [0, top + 1]], ink });

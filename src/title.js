@@ -1,26 +1,20 @@
-// The title page: an illuminated leaf with the three doodles standing on its lower rule.
-import { ORDER } from './data/party.js';
+// The title page: an illuminated leaf with the three doodles standing on its lower rule. The doodles are bodies in
+// space: they come a moment later, with the 3D library (src/play/cast.js).
 import { TITLE } from './data/words.js';
 import { drawBorder } from './ink/border.js';
 import { inksOf } from './ink/pen.js';
-import { drawStick } from './ink/stick.js';
 import { seeded } from './random.js';
 
 const MOST_PIXELS = 2;
 
+/** Draws the leaf and says where the doodles stand: { edge: pixels from the lower rim to the rule, tall: how high their window is } */
 function drawArt(canvas) {
     const wide = canvas.clientWidth, high = canvas.clientHeight, ratio = Math.min(window.devicePixelRatio || 1, MOST_PIXELS);
-    if (!wide || !high) return;
+    if (!wide || !high) return null;
     canvas.width = Math.round(wide * ratio); canvas.height = Math.round(high * ratio);
-    const ctx = canvas.getContext('2d'), inks = inksOf(true);
+    const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
-    const edge = drawBorder(ctx, wide, high, inks, seeded('border')), tall = Math.min(high * 0.2, wide * 0.3, 190), across = tall * 0.8;
-    ORDER.forEach((id, n) => {
-        const figure = document.createElement('canvas');
-        figure.width = Math.round(across * ratio); figure.height = Math.round(tall * ratio);
-        drawStick(figure.getContext('2d'), figure.width, figure.height, id, inks, 0);
-        ctx.drawImage(figure, wide / 2 + (n - 1) * across * 0.95 - across / 2, high - edge - tall + 6 / ratio, across, tall); // their feet stand 6 pixels over the lower edge of their sheet
-    });
+    return { edge: drawBorder(ctx, wide, high, inksOf(true), seeded('border')), tall: Math.min(high * 0.22, wide * 0.3, 200) };
 }
 
 /** saved: a chronicle that was begun, or null; onOpen(saved or null): the book is opened */
@@ -28,6 +22,7 @@ export function showTitle(app, { saved, onOpen }) {
     app.innerHTML = `
         <section class="title page">
             <canvas class="title-art"></canvas>
+            <canvas class="title-cast"></canvas>
             <div class="title-text">
                 <p class="folio">${TITLE.folio}</p>
                 <h1><span class="initial">F</span>olio Twelve</h1>
@@ -37,15 +32,25 @@ export function showTitle(app, { saved, onOpen }) {
                 <p class="build">Draft ${__VERSION__} · ${__BUILD__}</p>
             </div>
         </section>`;
-    const canvas = app.querySelector('.title-art'), buttons = app.querySelector('.title-buttons');
-    const watch = new ResizeObserver(() => drawArt(canvas));
+    const canvas = app.querySelector('.title-art'), stand = app.querySelector('.title-cast'), buttons = app.querySelector('.title-buttons');
+    const watch = new ResizeObserver(() => {
+        const place = drawArt(canvas);
+        if (place) Object.assign(stand.style, { bottom: `${place.edge - 2}px`, height: `${place.tall}px`, width: `${place.tall * 2.4}px` });
+    });
     watch.observe(canvas);
+    let cast = null, open = true;
+    Promise.all([import('./play/cast.js'), import('./data/looks.js'), import('./data/party.js'), import('./data/wearables.js'), import('./form/body.js')])
+        .then(([{ createCast }, { BUILDS }, { ORDER }, { OUTFITS }, { partsOf }]) => {
+            if (!open) return;
+            cast = createCast(stand, ORDER.map((id) => BUILDS[id]));
+            ORDER.forEach((id, n) => cast.dress(n, partsOf(BUILDS[id], OUTFITS[id]), inksOf(true)));
+        });
     const button = (label, chronicle) => {
         const one = document.createElement('button');
         one.className = 'choice';
         one.innerHTML = '<span class="pilcrow">¶</span><span class="label"></span>';
         one.querySelector('.label').textContent = label;
-        one.addEventListener('click', () => { for (const each of buttons.children) each.disabled = true; watch.disconnect(); onOpen(chronicle); });
+        one.addEventListener('click', () => { for (const each of buttons.children) each.disabled = true; watch.disconnect(); open = false; cast?.close(); onOpen(chronicle); });
         buttons.append(one);
     };
     if (saved) button(TITLE.resume, saved);

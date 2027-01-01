@@ -1,11 +1,12 @@
 // The wardrobe: a page over the book where each doodle is dressed, slot by slot. It only asks for a change
 // (onWear) and shows the outfits it is given back; its sizes are fixed, whatever the things are called.
+import { BUILDS } from '../data/looks.js';
 import { ORDER, PARTY } from '../data/party.js';
 import { SLOTS, WEARABLES } from '../data/wearables.js';
 import { WARDROBE } from '../data/words.js';
-import { drawStick } from '../ink/stick.js';
+import { partsOf } from '../form/body.js';
+import { createCast } from './cast.js';
 
-const WIDE = 216, HIGH = 252; // the pictures of the doodles, in pixels of their canvas
 
 /** outfits: { doodle: { slot: thing or null } }; inks: the colours on the desk; onWear(who, slot, item) -> the outfits after that. */
 export function openWardrobe(section, { outfits, inks, onWear }) {
@@ -19,12 +20,12 @@ export function openWardrobe(section, { outfits, inks, onWear }) {
     let worn = outfits, who = ORDER[0];
 
     const wearers = Object.fromEntries(ORDER.map((id) => {
-        const button = document.createElement('button'), canvas = Object.assign(document.createElement('canvas'), { width: WIDE, height: HIGH });
+        const button = document.createElement('button'), canvas = document.createElement('canvas');
         button.className = 'wearer';
         button.append(canvas, Object.assign(document.createElement('span'), { textContent: PARTY[id].name }));
         button.addEventListener('click', () => { who = id; show(); });
         page.querySelector('.wearers').append(button);
-        return [id, { button, ctx: canvas.getContext('2d') }];
+        return [id, { button, canvas }];
     }));
     const rows = Object.fromEntries(SLOTS.map((slot) => {
         const row = document.createElement('div'), things = [null, ...Object.keys(WEARABLES).filter((key) => WEARABLES[key].slot === slot)];
@@ -42,10 +43,9 @@ export function openWardrobe(section, { outfits, inks, onWear }) {
 
     function show() {
         for (const id of ORDER) {
-            const { button, ctx } = wearers[id];
-            button.classList.toggle('chosen', id === who);
-            ctx.clearRect(0, 0, WIDE, HIGH);
-            drawStick(ctx, WIDE, HIGH, id, inks, 0, worn[id]);
+            wearers[id].button.classList.toggle('chosen', id === who);
+            if (shown[id] !== worn[id]) wearers[id].cast.dress(0, partsOf(BUILDS[id], worn[id]), inks);
+            shown[id] = worn[id];
         }
         for (const slot of SLOTS) {
             const item = WEARABLES[worn[who][slot]];
@@ -54,7 +54,10 @@ export function openWardrobe(section, { outfits, inks, onWear }) {
         }
     }
 
-    page.querySelector('.close').addEventListener('click', () => page.remove());
+    page.querySelector('.close').addEventListener('click', () => { for (const { cast } of Object.values(wearers)) cast.close(); page.remove(); });
     section.append(page);
+    // Each doodle stands in a small window of its own: they are made once the page has its size.
+    const shown = {};
+    for (const id of ORDER) wearers[id].cast = createCast(wearers[id].canvas, [BUILDS[id]]);
     show();
 }

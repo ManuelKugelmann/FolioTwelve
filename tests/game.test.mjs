@@ -51,7 +51,7 @@ test('every action costs a mark, every third mark an hour, and then it is Sundow
         game = next;
     }
     assert.equal(game.world.hour, MORNING - 1 + MARKS / MARKS_PER_HOUR);
-    assert.throws(() => act(game, { type: 'watch', who: 'gwathor' }), /Sundown/);
+    assert.throws(() => act(game, { type: 'watch', who: 'brokk' }), /Sundown/);
 });
 
 test('an accusation ends the game, rightly or wrongly', () => {
@@ -65,7 +65,7 @@ test('an accusation ends the game, rightly or wrongly', () => {
 
 test('the page cannot send nonsense', () => {
     const game = start('nonsense');
-    assert.throws(() => act(game, { type: 'dance', who: 'gwathor' }), /Unknown action/);
+    assert.throws(() => act(game, { type: 'dance', who: 'brokk' }), /Unknown action/);
     assert.throws(() => act(game, { type: 'ask', who: 'nobody' }));
     assert.throws(() => act(game, { type: 'search', where: 'moon' }));
 });

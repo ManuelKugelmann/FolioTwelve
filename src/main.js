@@ -21,8 +21,8 @@ async function open(saved) {
 }
 
 const asked = new URLSearchParams(location.search);
-// ?figures, ?figures=solid: the doodles and their wardrobe on one sheet or in space, for looking at them.
-if (asked.has('figures')) import('./figures.js').then(({ showFigures, showSolid }) => (asked.get('figures') === 'solid' ? showSolid(app, !asked.has('pale'), Number(asked.get('turn') ?? 0.5)) : showFigures(app, !asked.has('pale'))));
+// ?figures: everybody on one stage, for looking at them.
+if (asked.has('figures')) import('./figures.js').then(({ showFigures }) => showFigures(app, !asked.has('pale'), Number(asked.get('turn') ?? 1.1), asked.get('show')));
 else title();
 watchUpdates(() => !document.querySelector('.play'));
 console.info(`Folio Twelve ${__VERSION__} (${__BUILD__})`);

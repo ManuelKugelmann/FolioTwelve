@@ -2,12 +2,12 @@
 // spots and the three doodles who walk where a finger sends them are bodies in space. What stands where is data (src/data/yard.js).
 import { FOLK } from '../data/court.js';
 import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
-import { ORDER, PARTY } from '../data/party.js';
+import { ORDER } from '../data/party.js';
 import { BOUNDS, CROSSING, EYE, GROUND, PROPS, SITES, START } from '../data/yard.js';
 import { formOf, partsOf } from '../form/body.js';
 import { jointsOf, turnsOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
-import { drawFace, WEAVES } from '../ink/face.js';
+import { solidOf } from '../ink/face.js';
 import { drawSwan, drawTag } from '../ink/folk.js';
 import { drawGround } from '../ink/ground.js';
 import { inksOf } from '../ink/pen.js';
@@ -61,25 +61,20 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     }).filter(Boolean);
     loadArt().then(() => { if (open) for (const one of pictured) one.paint(inks); });
 
-    /** A figure's parts as the stage wants them: colours of the desk, the face and the weave as small pictures. */
-    const solid = (parts) => parts.map((part) => ({
-        ...part, color: inks[part.ink], tile: WEAVES[part.weave] ?? null,
-        texture: part.face ? (ctx, wide, high) => drawFace(ctx, wide, high, part.face, inks[part.ink], inks) : null
-    }));
     /** Somebody who walks as a body: parts(): what it is made of right now; front: how far it turns to the eye when it stands.
      *  stale: it must be made again (new colours, new clothes). */
-    const walker = (build, tall, parts, front, touch = null) => ({
-        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * tall, touch }), phase: 0, side: 1, yaw: front, walks: false, stale: true
+    const walker = (build, parts, front, touch = null) => ({
+        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall, touch }), phase: 0, side: 1, yaw: front, walks: false, stale: true
     });
 
     const folk = Object.fromEntries(Object.keys(FOLK).map((id) => {
         const look = FOLK_LOOKS[id], touch = { kind: 'person', id };
-        const body = look.build ? { ...walker(look.build, look.tall, () => formOf(look.build, look.garb), FRONT, touch), side: -1, yaw: Math.PI - FRONT }
+        const body = look.build ? { ...walker(look.build, () => formOf(look.build, look.garb), FRONT, touch), side: -1, yaw: Math.PI - FRONT }
             : { sheet: standing(look.sheet, drawSwan, touch) };
         return [id, {
             ...body, shade: shadow(look.build ? 1.5 : 1), at: [0, 0], goal: [0, 0],
             tag: standing(TAG, (ctx, wide, high, colours) => drawTag(ctx, wide, high, look.tag, colours, FOLK[id].speaks), touch),
-            tops: look.tops ?? (look.build.head[3] - look.build.head[1] + 8) * UNIT * look.tall
+            tops: look.tops ?? (look.build.head[3] - look.build.head[1] + 8) * UNIT * look.build.tall
         }];
     }));
     /** Everybody goes to their place; walk false: they are there at once. */
@@ -94,7 +89,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     place(where, false);
 
     const party = ORDER.map((id, n) => ({
-        ...walker(BUILDS[id], PARTY[id].tall, () => partsOf(BUILDS[id], worn[id]), TOWARD), id, shade: shadow(id === 'blot' ? 0.9 : 1.1),
+        ...walker(BUILDS[id], () => partsOf(BUILDS[id], worn[id]), TOWARD), id, shade: shadow(1.1 * BUILDS[id].tall),
         at: [START[0] - n * GAP, START[1] + n * 0.3]
     }));
     const mark = stage.sheet({ wide: 0.9, high: 0.6, px: 64, lying: true, order: LAYER.mark, draw: drawMark });
@@ -113,7 +108,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
             if (Math.abs(x - one.at[0]) > 0.002) one.side = Math.sign(x - one.at[0]);
             one.at = [x, z];
         }
-        if (one.stale) one.figure.dress(solid(one.parts()), inks.ink);
+        if (one.stale) one.figure.dress(solidOf(one.parts(), inks), inks.ink);
         one.stale = false;
         one.yaw += nearest(want - one.yaw) * Math.min(1, passed * TURN);
         // The head looks a little towards the eye, unless that is behind its back.

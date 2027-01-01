@@ -115,6 +115,7 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
             for (const { mesh } of sheets) { mesh.material.map.dispose(); mesh.material.dispose(); mesh.geometry.dispose(); }
             for (const one of figures) one.close();
             renderer.dispose();
+            renderer.forceContextLoss(); // a browser gives a page only so many of these
         }
     };
 }
