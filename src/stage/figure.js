@@ -12,7 +12,7 @@
 // and is that much nearer to the eye in the depth of the picture. So a sleeve lies before a gown and a leg inside it, as
 // with bodies, from wherever the figure is seen. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
 // in the part's own units (y up, the middle of the card at 0), `line`, the colour of the line around it (none: no line, no
-// shadow), and paintFace(ctx, wide, high) for a head.
+// shadow), and paintFace(ctx, wide, high, shut) for a head (shut: with its eyes closed, for a blink).
 //
 // Light: a card is flat, but it knows how the thing it shows is rounded (lieOf: which way each spot of it faces), so the
 // sun lights it as it would a body, but as a cel is painted: two tones that are not far apart, with a crisp edge, and a
@@ -30,7 +30,7 @@ const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stand
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
 const SHEET = new PlaneGeometry(1, 1);
 const ROWS = 10, BEND = 0.5; // rows of a hose along its length; how far its bow goes out to the joint in its middle (1: through it)
-const GLINT = { metal: 0.6, hair: 0.16 }; // how bright the glint is on what a part is made of
+const GLINT = { metal: 0.55 }; // how bright the glint is on what a part is made of
 
 /** Which way each spot of a card faces: (x, y) in the card's units -> [to the right, upwards], each -1 .. 1; what is left of 1 faces the eye. */
 function lieOf(what) {
@@ -232,6 +232,15 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         const ctx = picture.getContext('2d');
         ctx.setTransform(wide / where.wide, 0, 0, -high / where.high, wide / 2, high / 2);
         draw(ctx);
+        let lids = null;
+        if (where.shut) {
+            // The same picture with the eyes shut: shown for the blink of an eye.
+            const other = Object.assign(document.createElement('canvas'), { width: wide, height: high }), pen = other.getContext('2d');
+            pen.setTransform(wide / where.wide, 0, 0, -high / where.high, wide / 2, high / 2);
+            where.shut(pen);
+            lids = new CanvasTexture(other);
+            lids.colorSpace = SRGBColorSpace;
+        }
         const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.solid ? bulgeOf(where.what) : null, where.wide, where.high);
         const deep = { value: 0 }, back = { value: 0 }, own = where.hose ? new PlaneGeometry(1, 1, 1, ROWS) : null, shape = where.shape ?? own ?? SHEET;
         texture.colorSpace = SRGBColorSpace;
@@ -249,11 +258,11 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         cards.add(mesh);
         if (rim) { rim.matrixAutoUpdate = false; rim.frustumCulled = !own; rim.userData.foot = root; rim.raycast = () => {}; cards.add(rim); }
         if (shade) { shade.matrixAutoUpdate = false; shade.frustumCulled = false; shade.renderOrder = order; shades.add(shade); }
-        made.push({ ...where, on, mesh, shade, rim, lean, rank, deep, back, own, stands: where.solid ? deepOf(where.what) : 0 });
+        made.push({ ...where, on, mesh, shade, rim, lean, rank, deep, back, own, open: texture, lids, stands: where.solid ? deepOf(where.what) : 0 });
     }
     function undress() {
-        for (const { mesh, shade, rim, lean } of made) {
-            mesh.removeFromParent(); mesh.material.map.dispose(); mesh.material.dispose(); lean.dispose();
+        for (const { mesh, shade, rim, lean, open, lids } of made) {
+            mesh.removeFromParent(); open.dispose(); lids?.dispose(); mesh.material.dispose(); lean.dispose();
             if (mesh.geometry !== SHEET) mesh.geometry.dispose();
             if (shade) { shade.removeFromParent(); shade.material.dispose(); if (shade.geometry !== SHEET && shade.geometry !== mesh.geometry) shade.geometry.dispose(); }
             if (rim) { rim.removeFromParent(); rim.material.dispose(); }
@@ -278,7 +287,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                 if (!part.face) return;
                 // Its face: the drawing, wrapped on the front of the head.
                 const [rx, ry] = part.r;
-                card(part.on, { shape: faceShape(part, FACE.wide), centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: 0, lie: { kind: 'cut' } }, (ctx) => part.paintFace(ctx, rx, ry), n, null);
+                card(part.on, { shape: faceShape(part, FACE.wide), shut: (ctx) => part.paintFace(ctx, rx, ry, true), centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: 2 * FACE.wide * rx, high: 2 * FACE.wide * ry, push: 0, lie: { kind: 'cut' } }, (ctx) => part.paintFace(ctx, rx, ry, false), n, null);
             });
         },
         /** Turns every card to the eye. Asked for before each picture, when the joints are where they are. */
@@ -399,6 +408,8 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                 else at[name].rotation.set(...turn);
             }
         },
+        /** Its eyes are shut, or open again. */
+        blink(shut) { for (const one of made) if (one.lids) one.mesh.material.map = shut ? one.lids : one.open; },
         close: undress
     };
 }

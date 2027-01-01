@@ -11,5 +11,6 @@ export const ART = {
     stonepine: { file: 'art/stonepine.webp', wide: 626, high: 800 },
     cypress: { file: 'art/cypress.webp', wide: 178, high: 800 },
     sea: { file: 'art/sea.webp', wide: 2048, high: 440 },
-    castle: { file: 'art/castle.webp', wide: 1200, high: 792 }
+    castle: { file: 'art/castle.webp', wide: 1200, high: 792 },
+    swan: { file: 'art/swan.webp', wide: 440, high: 512 }
 };

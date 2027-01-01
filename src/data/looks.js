@@ -30,7 +30,7 @@ export const BUILDS = {
 
 /** The folk of the court. tag: the name written over their head; build: their body; garb: what they have on, from the
  *  skin outwards: things as in data/wearables.js, but nobody takes them off.
- *  The swan is no body but a drawn sheet (sheet: metres and pixels a metre; tops: how high it reaches, in metres). */
+ *  The swan is no body but a sheet (sheet: metres and pixels a metre; art: its painted picture; tops: how high it reaches, in metres). */
 export const FOLK_LOOKS = {
     ivren: {
         tag: 'Ivren',
@@ -60,5 +60,5 @@ export const FOLK_LOOKS = {
             holds: { near: { item: 'pennon', hand: [14, 21], sway: [1, 0] } } }),
         garb: [{ draw: 'coat', cloth: 'blue', trim: 'white', belt: 'brown', hem: 13, flare: 8, weave: 'plain', sleeve: 'long' }]
     },
-    swan: { tag: 'Swan', sheet: { wide: 1.7, high: 1.5, px: 110 }, tops: 1.25 }
+    swan: { tag: 'Swan', sheet: { wide: 1.12, high: 1.3, px: 200 }, art: 'swan', tops: 1.3 }
 };

@@ -77,6 +77,20 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > Haircards. Look at drag-go for details on dragon meshes
 
+> Other color than pink for transparency ?
+
+> More 'tube' like, bendy limbs... intermefiste between niw and before.
+
+> Hair, gat, face... real 3d depths, real 3d cards or shapes
+
+> Painted look, not 3d look. Correct perspective (limited viewpoint options) . Parallax. Projective texturing,...
+
+> Less shading. Subtle. Animelike (quantized + glints)
+
+> Match painterly styles
+
+> Inverse kinematic. Foot ik. Hand ik. Lookjng, idljng, bljnkjng
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -95,6 +109,11 @@ How the first draft read that (Claude's reading, not the owner's word; change it
   (sailor), an elven storm mage and a plainsman martial artist. The last two have no names from the owner yet: `Sûlwen`
   and `Tarn` are placeholders of our own (`src/data/party.js`). The six replaced the three doodles of the first drafts;
   the book now tells of six companions who came to Dol Amroth, and an unfinished page is scraped with their tale on it.
+- **"Real 3d depths … Painted look, not 3d look … Projective texturing"** was read as: depth and place are real (so
+  parallax and what covers what are right), but nothing is shaded as a solid and every surface carries a painting; the
+  face is laid on the head from the front. "Correct perspective (limited viewpoint options)" was read as the eye of the
+  yard, which only turns a little. Paintings of a figure made for a few fixed views and laid on it from there are not
+  built: ask before building them.
 - **Proportions** went from four heads to six ("More natural poses and proportions") and back to a little under five
   ("Half-chibi proportions. Similar to order of the stick."): `src/data/peoples.js`. The last word counts.
 
@@ -124,8 +143,13 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **How figures move is taken from people moving**: `src/data/moves.js` is baked by `scripts/anim/bake.py` from an open
   animation library (CC0, fetched into git-ignored `devlog/anim/`, credited in `CREDITS.md`): per frame, where each bone
   points. Figures keep their own joints and lengths (`src/form/pose.js`, `movedOf`); the rig and its model are not shipped.
-  A walk's round is tied to the ground it covers (`roundOf`), so feet do not slide. A hand that holds something goes where
-  it is held (`turnsOf`). To add a move: name its clip in `bake.py`, bake, use it.
+  A walk's round is tied to the ground it covers (`roundOf`). To add a move: name its clip in `bake.py`, bake, use it.
+- **The ends are put where they belong** (inverse kinematics, `reachOf` in `pose.js`, pure and tested): a foot that comes
+  near the ground stands on it and stays where it stands while the body goes on over it (the yard remembers the spot); a
+  hand that holds something is where that is held over the ground, whatever the body does. A head turns to what its
+  owner looks at (whom the party has come to, the party when it is near, a glance now and then), eyes blink (a second
+  picture of the face with the lids shut). When somebody blinks or glances comes from the clock and their own luck,
+  never from the game's dice: a replay must not change.
 - **Painted scenery**: things that only stand there are painted pictures (`public/art/`), made on the owner's computer by
   `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
   the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
@@ -158,19 +182,24 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   Walking is only shown: the sim and the save know places, not spots.
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
-- **Characters are drawings on a skeleton in space**, the party and the folk alike (the swan is a sheet): the joints are
-  in space, but what is seen is never a solid, only flat drawn cards along limbs, head and face, and fins for what hangs
-  (capes, long hair), each turning to the eye; so a figure reads as a drawing. Thin lines that take some of the colour
-  they surround, and only around a figure's parts, never between two that meet: limbs have no seams. Limbs have flesh
-  (`src/form/shape.js`), a head has a chin, a nose and ears: a little shape, kept simple. What covers what is right from
-  everywhere: every spot of a card knows how far the round thing it shows stands out and is that much nearer in the depth
-  of the picture (`bulgeOf` in `figure.js`), so a sleeve lies before a gown and a leg inside it; only what is on a head is
-  laid over each other as a drawing is. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
-  `src/stage/figure.js` puts the cards on the joints, lights them and lets them throw shadows.
+- **Characters are drawings on a skeleton in space**, the party and the folk alike (the swan is a painted sheet): the
+  joints are in space, and what is seen is painted, never a lit solid. Bodies are flat drawn cards that turn to the eye:
+  one bendy card for each arm and leg (a `hose`: it bows where the two bones make a corner, a little thicker where it
+  begins, with a hint of flesh: between a plain tube and a muscled limb), cards for trunk and clothes, fins for capes.
+  What sits on a head has real depth and its own place (`src/stage/shapes.js`): the head, a cap of hair or a hood as
+  shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
+  with one picture), the face as its drawing laid on the front of the head as from a lantern, so it goes around with it.
+  Thin lines that take some of the colour they surround, and only around a figure's parts, never between two that meet.
+  What covers what is right from everywhere: every spot of a card knows how far the round thing it shows stands out and
+  is that much nearer in the depth of the picture (`bulgeOf` in `figure.js`, counted along where the eye looks).
+  What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card as the scenery is
+  painted (watercolour: a thin muted wash, grain, paint gathered at the edges, paper left bare towards the light);
+  `src/stage/figure.js` puts the cards and shapes on the joints, lights them and lets them throw shadows.
 - **Light and shadow** (tricks read in Drago-Go): a card knows how the thing it shows is rounded (a picture of slopes,
-  as a normal map), and the sun lights it in two tones with a warm seam, the sky on what faces up and the ground on what
-  faces down. Figures and standing sheets throw their shadow on the ground along the same sun; where several fall on one
-  spot the ground is darkened once (a stencil). One sun for all: `LIGHT` in `src/stage/stage.js`.
+  as a normal map), and the sun lights it as a cel is painted: two tones that are not far apart, with a crisp edge
+  between them, and a small glint on metal. Slight: the paint carries the figure, not the light. Figures and standing
+  sheets throw their shadow on the ground along the same sun; where several fall on one spot the ground is darkened
+  once (a stencil). One sun for all: `LIGHT` in `src/stage/stage.js`.
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
   one later, never the other way round as a requirement.
 - **The red**: the world has no red until the pot is found (`inksOf(red)`, `body.has-red`). Never show the stolen red early.

@@ -7,14 +7,22 @@ const BROWS = { flat: [0, 0], stern: [0.07, -0.05], soft: [-0.05, 0.04] }; // ho
 
 /** A face: large eyes (an iris that is dark above and light below, two lights in it, a heavy upper lid with a flick at its
  *  outer end), thin brows, a hint of a nose, a small mouth, a little colour in the cheeks.
- *  face: { eyes: the ink of the iris, brows: flat, stern or soft, lashes, lenses }; by: units of one head-radius. Drawn around the middle of the face, y down. */
-function features(ctx, inks, by, face) {
+ *  face: { eyes: the ink of the iris, brows: flat, stern or soft, lashes, lenses }; by: units of one head-radius; shut: the eyes are
+ *  closed (a blink): only the lids. Drawn around the middle of the face, y down. */
+function features(ctx, inks, by, face, shut) {
     ctx.save(); ctx.globalAlpha = 0.42;
     for (const x of [-0.58, 0.58]) ctx.fillStyle = inks.rose, ctx.fill(oval(x * by, 0.34 * by, 0.17 * by, 0.09 * by));
     ctx.restore();
     const [inner, outer] = BROWS[face.brows ?? 'flat'];
     for (const side of [-1, 1]) {
         const x = side * 0.34 * by, y = 0.0 * by, eye = oval(x, y, 0.17 * by, 0.235 * by);
+        if (shut) {
+            stroke(ctx, [[x - side * 0.17 * by, y + 0.03 * by], [x - side * 0.06 * by, y + 0.1 * by], [x + side * 0.08 * by, y + 0.09 * by], [x + side * 0.2 * by, y + 0.01 * by]], 0.055 * by);
+            if (face.lashes) stroke(ctx, [[x + side * 0.17 * by, y + 0.04 * by], [x + side * 0.25 * by, y + 0.09 * by]], 0.04 * by);
+            stroke(ctx, [[x - side * 0.16 * by, (-0.33 + inner) * by], [x + side * 0.16 * by, (-0.35 + outer) * by]], 0.05 * by);
+            if (face.lenses) { ctx.strokeStyle = inks.ink; ctx.lineWidth = 0.035 * by; ctx.stroke(disc(x, y, 0.29 * by)); }
+            continue;
+        }
         paint(ctx, eye, inks.white, 0);
         ctx.save(); ctx.clip(eye);
         const iris = ctx.createLinearGradient(0, y - 0.2 * by, 0, y + 0.24 * by);
@@ -38,9 +46,9 @@ function features(ctx, inks, by, face) {
 }
 
 /** The face on its card before a head (src/stage/figure.js): wide, high: the head's radii, in the units the card is drawn in (y up). */
-export function paintFace(ctx, wide, high, face, inks) {
+export function paintFace(ctx, wide, high, face, inks, shut = false) {
     ctx.scale(1, -high / wide);
-    features(ctx, inks, wide * 0.95, face);
+    features(ctx, inks, wide * 0.95, face, shut);
 }
 
 /** Cloth as a tile that repeats: white where the colour of the cloth shows, ink where it is stitched or linked. */
@@ -66,5 +74,5 @@ export const solidOf = (parts, inks) => parts.map((part, n) => ({
     ...part,
     paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], weave: WEAVES[part.weave] ?? null, stuff: part.stuff, name: `${part.on}-${n}` }),
     line: part.bare ? null : lineOf(inks.ink, inks[part.ink]),
-    paintFace: part.face ? (ctx, wide, high) => paintFace(ctx, wide, high, part.face, inks) : null
+    paintFace: part.face ? (ctx, wide, high, shut) => paintFace(ctx, wide, high, part.face, inks, shut) : null
 }));

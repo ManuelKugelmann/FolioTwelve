@@ -46,9 +46,10 @@ The place is borrowed from The Lord of the Rings; the folk, the book and the sto
   sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the butler
   and puts off the master of the library, iron clinks when Drûn wants to go unseen. Changing costs no time and is part of the save.
 - **Drawings on a skeleton**: everybody has their joints in space and moves as people do (stances and walks baked from
-  an open animation library), but what is seen is flat drawn cards
-  along limbs, head and face, and fins for capes and hair, each turning to the eye. The sun lights them in two tones
-  (every card knows how the thing it shows is rounded) and they throw shadows on the ground, as the houses and trees do.
+  an open animation library; feet are put on the ground and hands on what they hold by inverse kinematics; heads turn
+  to what their owners look at, eyes blink). What is seen is painted: bendy drawn cards along arms and legs, cards and
+  fins for clothes and capes, and real shapes for head, face and hair (a cap of hair with locks growing from it). The
+  sun lights them in two close tones with a crisp edge and they throw shadows on the ground, as the houses and trees do.
 - **The peoples of Middle-earth**: everybody is one of a people (Men of the coast, High Men, Elves, Halflings, Dwarves,
   Orcs), each with its build, its ears and a range of skin and hair; stick figures with a little more to them: hair,
   beards, large eyes. `?figures` shows every people, the cast, and everybody of the party in every thing.

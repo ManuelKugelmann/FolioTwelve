@@ -8,7 +8,7 @@ import { BUILDS, FOLK_LOOKS, TAG, UNIT } from '../data/looks.js';
 import { ORDER } from '../data/party.js';
 import { EYE, GROUND, LANES, PROPS, SITES, START } from '../data/yard.js';
 import { formOf, gowned, partsOf } from '../form/body.js';
-import { GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
+import { blinks, GOWNED, jointsOf, movedOf, roundOf } from '../form/pose.js';
 import { drawArt, loadArt, painted } from '../ink/art.js';
 import { solidOf } from '../ink/face.js';
 import { drawSwan, drawTag } from '../ink/folk.js';
@@ -27,7 +27,11 @@ const LAYER = { ground: -10, shadow: -5, mark: -4 };
 const MARK_S = 0.9, SWAY = { far: 0.3, pace: 0.45 };
 // One of the party who stands turns a little towards the eye (TOWARD), the folk of the court much more (FRONT), and a head a little
 // more still; it turns at TURN radians a second-ish; a cape lifts when it walks.
-const TOWARD = 0.5, FRONT = 1.2, HEAD = 0.6, TURN = 9, CAPE = [0.14, 0.1], WEST = Math.PI;
+const TOWARD = 0.5, FRONT = 1.2, TURN = 9, CAPE = [0.14, 0.1], WEST = Math.PI;
+// A head turns to what its owner looks at: at most so far to a side and up or down, so fast; who is within NEARBY metres is looked at
+// by the folk; a glance lasts GLANCE seconds and more.
+const LOOK = { most: 1, up: 0.32, ease: 5 }, NEARBY = 4.5, GLANCE = 2.6, FACE_HIGH = 1.25;
+const chance = (n, luck) => { const x = Math.sin(n * 12.9898 + luck * 78.233) * 43758.5453; return x - Math.floor(x); };
 const nearest = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bound = (value, most) => Math.min(most, Math.max(-most, value));
 
@@ -64,18 +68,20 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         if (thing.flip) one.face(-1);
         return thing.art ? one : null;
     }).filter(Boolean);
-    loadArt().then(() => { if (open) for (const one of pictured) one.paint(inks); });
+
 
     /** Somebody who walks as a body: parts(): what it is made of right now; front: how far it turns to the eye when it stands.
      *  stale: it must be made again (new colours, new clothes). */
     const walker = (build, parts, front, touch = null) => ({
-        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall, touch }), round: 0, heading: 0, yaw: front, walks: false, stale: true
+        build, parts, front, figure: stage.figure({ joints: jointsOf(build), scale: UNIT * build.tall, touch }), round: 0, heading: 0, yaw: front, walks: false, stale: true,
+        luck: seeded(`idle-${walkers++}`)(), stands: {}, look: [0, 0] // luck: when it blinks and glances; stands: where its feet stand on the ground; look: how its head is turned
     });
+    let walkers = 0;
 
     const folk = Object.fromEntries(Object.keys(FOLK).map((id) => {
         const look = FOLK_LOOKS[id], touch = { kind: 'person', id };
         const body = look.build ? { ...walker(look.build, () => formOf(look.build, look.garb), FRONT, touch), heading: WEST, yaw: WEST - FRONT }
-            : { sheet: standing({ ...look.sheet, cast: true, turns: true }, drawSwan, touch) };
+            : { sheet: standing({ ...look.sheet, cast: true, turns: true }, (ctx, wide, high, colours) => (painted(look.art) ? drawArt(ctx, wide, high, look.art, reddened) : drawSwan(ctx, wide, high, colours)), touch) };
         return [id, {
             ...body, shade: shadow(look.build ? 1.1 * look.build.tall : 0.8), at: [0, 0], goal: [0, 0],
             tag: standing({ ...TAG, turns: true }, (ctx, wide, high, colours) => drawTag(ctx, wide, high, look.tag, colours, FOLK[id].speaks), touch),
@@ -91,6 +97,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
             if (!walk) folk[id].at = folk[id].goal;
         }
     }
+    loadArt().then(() => { if (open) for (const one of [...pictured, ...Object.values(folk).map((one) => one.sheet).filter(Boolean)]) one.paint(inks); });
     place(where, false);
 
     // The spots the first of the party has left behind, the newest first: who follows walks on them. Before anybody has
@@ -117,6 +124,19 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
     let here = { ...START, way: 1 }, way = null, gone = 0, looks = net.frame(START.lane, START.far).along, faces = null, arrived = null, marked = 0;
     const eye = { at: net.spot(START), turn: 0, from: [0, 0, 0] };
 
+    /** What somebody looks at, as a spot in space. Who walks looks where they go; the party looks at whom or what it has come to;
+     *  the folk look at the party when it is near; otherwise a glance now and then: at the eye, at a companion, ahead. */
+    function regard(one, time) {
+        const ahead = [one.at[0] + Math.cos(one.heading) * 6, FACE_HIGH * one.build.tall, one.at[1] + Math.sin(one.heading) * 6], [lead] = party, mine = party.includes(one);
+        if (one.walks) return ahead;
+        if (mine && faces && !way) return [faces[0], FACE_HIGH, faces[1]];
+        if (!mine && Math.hypot(lead.at[0] - one.at[0], lead.at[1] - one.at[1]) < NEARBY) return [lead.at[0], FACE_HIGH * lead.build.tall, lead.at[1]];
+        const glance = Math.floor((time + one.luck * 11) / (GLANCE + one.luck * 2)), lot = chance(glance, one.luck);
+        if (lot < 0.3) return eye.from;
+        if (lot < 0.55 && mine) { const other = party[(party.indexOf(one) + 1 + glance) % party.length]; if (other !== one) return [other.at[0], FACE_HIGH * other.build.tall, other.at[1]]; }
+        return ahead;
+    }
+
     function step(one, [x, z], passed, time) {
         const far = Math.hypot(x - one.at[0], z - one.at[1]);
         one.walks = far > 1e-4;
@@ -135,8 +155,21 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         const toEye = Math.atan2(eye.from[2] - one.at[1], eye.from[0] - one.at[0]);
         const want = one.walks ? one.heading : one.heading + bound(nearest(toEye - one.heading), one.front);
         one.yaw += nearest(want - one.yaw) * Math.min(1, passed * TURN);
-        const aside = nearest(toEye - one.yaw), pose = one.walks ? movedOf(one.build, 'walk', one.round, one.gait) : movedOf(one.build, 'idle', time / 2.5 + one.round);
-        pose.turns.head = [0, Math.abs(aside) > 2.2 ? 0 : -bound(aside, HEAD), 0];
+        // A foot that stands stays where it stands on the ground, while the body goes on over it and turns.
+        const unit = UNIT * one.build.tall, cos = Math.cos(one.yaw), sin = Math.sin(one.yaw), feet = {};
+        for (const [side, at] of Object.entries(one.stands)) if (at) feet[side] = [((at[0] - one.at[0]) * cos + (at[1] - one.at[1]) * sin) / unit, (-(at[0] - one.at[0]) * sin + (at[1] - one.at[1]) * cos) / unit];
+        const pose = one.walks ? movedOf(one.build, 'walk', one.round, one.gait, { feet }) : movedOf(one.build, 'idle', time / 2.5 + one.round + one.luck, 1, { feet });
+        for (const side of ['Far', 'Near']) {
+            const [x, , z] = pose.ankles[side];
+            if (!pose.down[side]) one.stands[side] = null;
+            else one.stands[side] ??= [one.at[0] + (x * cos - z * sin) * unit, one.at[1] + (x * sin + z * cos) * unit];
+        }
+        // Its head turns to what it looks at, as far as a head turns; and its eyes blink.
+        const [lx, ly, lz] = regard(one, time), aside = nearest(Math.atan2(lz - one.at[1], lx - one.at[0]) - one.yaw), away = Math.hypot(lx - one.at[0], lz - one.at[1]);
+        const turned = Math.abs(aside) > 2.1 ? [0, 0] : [-bound(aside, LOOK.most), bound(Math.atan2(ly - FACE_HIGH * one.build.tall, away), LOOK.up)], ease = Math.min(1, passed * LOOK.ease);
+        one.look = [one.look[0] + (turned[0] - one.look[0]) * ease, one.look[1] + (turned[1] - one.look[1]) * ease];
+        pose.turns.head = [0, one.look[0], one.look[1]];
+        one.figure.blink(!still && blinks(time, one.luck));
         pose.turns.back = [0, 0, one.walks ? -CAPE[0] - CAPE[1] * Math.sin(one.round * 4 * Math.PI) : 0];
         one.figure.pose(pose);
         one.figure.turn(one.yaw);

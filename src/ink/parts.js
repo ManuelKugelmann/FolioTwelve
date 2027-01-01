@@ -1,12 +1,14 @@
-// The cards of a figure (src/stage/figure.js), painted: each part as a flat shape in its colour, laid on as paint (a wash
-// that lies a little unevenly, darker where the part ends). Neither the line around it (lineOf says its colour: the fine
+// The cards of a figure (src/stage/figure.js), painted as the scenery is: watercolour. Each part is a flat shape in its
+// colour, laid on as a thin wash: muted by the paper under it, uneven as paint dries, grainy where the pigment settles,
+// darker where the wash ran to an edge, and with a little paper left bare where the light comes from. Neither the line around it (lineOf says its colour: the fine
 // brown of the scenery with some of the part's own) nor the light is painted here: the stage lays both on, so that parts
 // which meet (a limb in its joint) have no seam. Drawn in the part's units: y up, the middle of the card at 0.
 import { seeded } from '../random.js';
 import { radiusOf, thickest } from '../form/shape.js';
 
 const TINT = 0.34, SCALLOP = 4.6, TILE = 48, TILE_UNITS = 9; // how much of the part's colour the line around it takes; units a scallop of a hem is broad; pixels and units of a tile of weave
-const SHADE = '45 34 72', LIGHT = '255 247 226', BROWN = '#4a3222'; // the line is the fine brown one of the painted scenery, whatever the ink of the page
+const SHADE = '45 34 72', LIGHT = '255 247 226', PAPER = '232 222 200', BROWN = '#4a3222';
+const MUTE = 0.17, GRAIN = 64; // how much of the paper shows through a wash; pixels of a tile of pigment grain // the line is the fine brown one of the painted scenery, whatever the ink of the page
 const tiles = new Map();
 
 const parts = (hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
@@ -58,6 +60,13 @@ function outlineOf(what) {
     points.forEach(([x, y], n) => (n ? path.lineTo(x, y) : path.moveTo(x, y)));
     path.closePath();
     return [path, Math.max(...points.map(([x]) => Math.abs(x))), Math.max(...points.map(([, y]) => Math.abs(y)))];
+}
+
+/** Pigment that has settled in the grain of the paper: a tile of fine spots, a little lighter and darker. */
+function grain(ctx, size) {
+    const rng = seeded('grain'), tile = ctx.createImageData(size, size);
+    for (let n = 0; n < size * size; n++) { const v = 255 - Math.floor(rng() ** 2 * 46); tile.data.set([v, v, Math.min(255, v + 3), 255], n * 4); }
+    ctx.putImageData(tile, 0, 0);
 }
 
 function weaveOf(ctx, draw) {
@@ -130,6 +139,9 @@ export function paintPart(ctx, what, { color, weave = null, stuff = null, name =
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
+    // A wash is thin: the paper shows through it and mutes it; and its pigment settles in the paper's grain.
+    ctx.fillStyle = `rgb(${PAPER} / ${MUTE})`; ctx.fillRect(-wide, -high, wide * 2, high * 2);
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = weaveOf(ctx, grain); ctx.fillRect(-wide, -high, wide * 2, high * 2); ctx.globalCompositeOperation = 'source-over';
     if (weave) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = weaveOf(ctx, weave); ctx.fillRect(-wide, -high, wide * 2, high * 2); ctx.globalCompositeOperation = 'source-over'; }
     // Colour laid on from above: lighter where it began, deeper and a little darker where it ran to.
     // (Not on a limb: its parts must meet in their joints without a seam.)
@@ -140,11 +152,15 @@ export function paintPart(ctx, what, { color, weave = null, stuff = null, name =
     }
     STUFF[stuff]?.(ctx, what, wide, high, rng);
     // Where a part ends it is a little darker, as paint gathers at an edge (the light itself comes on the stage: figure.js).
-    if (what.kind !== 'tube') { ctx.strokeStyle = `rgb(${SHADE} / 0.1)`; ctx.lineWidth = Math.min(3.2, wide * 0.7); ctx.stroke(path); }
-    // The wash: a few soft clouds, lighter and darker, as paint dries.
-    for (let n = 0; n < 5; n++) {
+    if (what.kind !== 'tube') {
+        ctx.strokeStyle = `rgb(${SHADE} / 0.13)`; ctx.lineWidth = Math.min(3.6, wide * 0.7); ctx.stroke(path);
+        // Paper left bare along the side the light comes from.
+        if (what.kind !== 'shell') { ctx.save(); ctx.translate(-wide * 0.16, high * 0.1); ctx.strokeStyle = `rgb(${LIGHT} / 0.2)`; ctx.lineWidth = Math.min(2.6, wide * 0.3); ctx.stroke(path); ctx.restore(); }
+    }
+    // The wash: soft clouds, lighter and darker, as paint dries.
+    for (let n = 0; n < 8; n++) {
         const x = (rng() * 2 - 1) * wide, y = (rng() * 2 - 1) * high, r = (0.5 + rng()) * Math.max(3, Math.min(wide, high)), cloud = ctx.createRadialGradient(x, y, 0, x, y, r);
-        cloud.addColorStop(0, `rgb(${n % 2 ? LIGHT : SHADE} / 0.09)`); cloud.addColorStop(1, `rgb(${n % 2 ? LIGHT : SHADE} / 0)`);
+        cloud.addColorStop(0, `rgb(${n % 2 ? LIGHT : SHADE} / 0.12)`); cloud.addColorStop(1, `rgb(${n % 2 ? LIGHT : SHADE} / 0)`);
         ctx.fillStyle = cloud; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     ctx.restore();

@@ -578,5 +578,26 @@
   "width": 768,
   "height": 896,
   "prompt": "A round draw-well of great smooth pale weathered stone blocks with a worn rim, over it a small shallow stone dome carried by four short plain stone columns, a bronze pulley with a rope and a wooden bucket hanging over the well, a few dull vermilion red tiles on the rim of the dome. Nothing stands behind the well. Illustration for an epic fantasy novel in watercolour over a fine pencil drawing: precise pencil lines, thin transparent washes, a sombre muted palette of bone white, warm grey, cold blue-grey and earth with very little colour, hazy southern sea light from the upper left with deep soft shade. The architecture of an ancient sea-empire in its long decline, far older than the Middle Ages, akin to late antiquity, old Byzantium and the monuments of ancient Egypt and Mesopotamia: colossal smooth walls of perfectly fitted white stone that lean slightly inward, almost without windows, great shallow domes and half-domes, tall blind round arches, heavy square piers and plain thick columns, flat roofs and stepped terraces, bronze doors green with age, sparse carved emblems of a white tree, seven stars and sea-birds' wings; weathered, solemn, vast in scale, real in form and material. Not medieval Europe: no battlements, no crenellations, no pointed gothic arches, no conical turret roofs, no half-timber, no church, no castle of knights, no bright colours, no photograph, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people. The background is one perfectly flat even colour everywhere, also seen through every opening between columns: no mist, no haze, no glow, no cloud, no smoke, no shadow on the background."
+ },
+ {
+  "out": "realm/swan.png",
+  "seed": 811,
+  "width": 832,
+  "height": 832,
+  "prompt": "A large white mute swan standing on its two black webbed feet on land, seen in profile facing to the right, long neck held in a proud S curve, orange bill with a black knob, wings folded, a stern and dignified look. Illustration for an epic fantasy novel in watercolour over a fine pencil drawing: precise pencil lines, thin transparent washes, a sombre muted palette of bone white, warm grey, cold blue-grey and earth with very little colour, soft light from the upper left with soft shade; real in form, a real bird, not a cartoon. Seen exactly from the side, the whole bird is in the picture with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no water, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people. The background is one perfectly flat even colour everywhere: no mist, no haze, no glow, no cloud, no shadow on the background."
+ },
+ {
+  "out": "realm/swan-b.png",
+  "seed": 812,
+  "width": 832,
+  "height": 832,
+  "prompt": "A large white mute swan standing on its two black webbed feet on land, seen in profile facing to the right, long neck held in a proud S curve, orange bill with a black knob, wings folded, a stern and dignified look. Illustration for an epic fantasy novel in watercolour over a fine pencil drawing: precise pencil lines, thin transparent washes, a sombre muted palette of bone white, warm grey, cold blue-grey and earth with very little colour, soft light from the upper left with soft shade; real in form, a real bird, not a cartoon. Seen exactly from the side, the whole bird is in the picture with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no water, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people. The background is one perfectly flat even colour everywhere: no mist, no haze, no glow, no cloud, no shadow on the background."
+ },
+ {
+  "out": "realm/swan-c.png",
+  "seed": 813,
+  "width": 832,
+  "height": 832,
+  "prompt": "A large white mute swan standing on its two black webbed feet on land, seen in profile facing to the right, long neck held in a proud S curve, orange bill with a black knob, wings folded, a stern and dignified look. Illustration for an epic fantasy novel in watercolour over a fine pencil drawing: precise pencil lines, thin transparent washes, a sombre muted palette of bone white, warm grey, cold blue-grey and earth with very little colour, soft light from the upper left with soft shade; real in form, a real bird, not a cartoon. Seen exactly from the side, the whole bird is in the picture with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no water, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people. The background is one perfectly flat even colour everywhere: no mist, no haze, no glow, no cloud, no shadow on the background."
  }
 ]

@@ -82,7 +82,19 @@ export function turnsOf(build, phase = 0) {
     return { lift: pose.walks ? pose.hip[1] - build.hip : 0, turns };
 }
 
-const HELD = ['arm', 'fore', 'hand'], LEGS = /^(leg|shin)/;
+const LEGS = /^(leg|shin)/, UP = [0, 1, 0];
+// NEAR: units over the ground under which a foot is set down on it; SLIP: units a foot that stands may be held away from where its move has it;
+// FORTH, ELBOW: towards where a knee and an elbow bend (an elbow also away from the body); BLINK: seconds an eye is shut.
+const NEAR = 2.2, SLIP = 7, FORTH = [0.45, 0, 0], ELBOW = [-0.7, -0.45, 0.45], BLINK = 0.13;
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], times = (a, by) => [a[0] * by, a[1] * by, a[2] * by];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const long = Math.hypot(...a); return long > 1e-9 ? times(a, 1 / long) : [0, -1, 0]; };
+/** v, turned as the shortest turn from a to b turns it (a, b: units, not opposite). */
+function swung(a, b, v) {
+    const axis = cross(a, b), cos = dot(a, b);
+    return add(add(times(v, cos), cross(axis, v)), times(axis, dot(axis, v) / (1 + cos)));
+}
 
 /** The gait (see movedOf) of somebody in a long gown. */
 export const GOWNED = 0.6;
@@ -93,24 +105,70 @@ export const walks = (name) => MOVES[name].stride !== undefined;
 /** Metres a figure of this build gets in one round of a walk. unit: metres one unit of the build is. gait: see movedOf. */
 export const roundOf = (build, name, unit, gait = 1) => MOVES[name].stride * build.leg * unit * gait;
 
+/** Two bones from a joint to a goal (inverse kinematics): from, to: spots; first, second: how long the bones are; pole: towards
+ *  where the joint between them bends. -> [where the first bone points, where the second] (units). A goal out of reach is
+ *  reached for with a straight limb. */
+export function reachOf(from, to, first, second, pole) {
+    const way = sub(to, from), far = Math.min(first + second - 1e-6, Math.max(Math.abs(first - second) + 1e-6, Math.hypot(...way))), on = unit(way);
+    const along = (first * first - second * second + far * far) / (2 * far), out = Math.sqrt(Math.max(0, first * first - along * along));
+    let bend = sub(pole, times(on, dot(pole, on)));
+    if (Math.hypot(...bend) < 1e-6) bend = cross(on, Math.abs(on[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]);
+    const joint = add(times(on, along), times(unit(bend), out));
+    return [unit(joint), unit(sub(times(on, far), joint))];
+}
+
+/** Is an eye shut at this time: a blink every few seconds, now and then two. luck: 0 .. 1, whose eye it is. Not a throw of the game's dice. */
+export function blinks(time, luck) {
+    const every = 2.6 + luck * 2.8, t = (time + luck * 19) % every;
+    return t < BLINK || (Math.floor((time + luck * 19) / every) % 3 === 0 && t > BLINK * 2.2 && t < BLINK * 3.2);
+}
+
 /** The stance of a move (data/moves.js) for the body in space. name: the move; at: how many rounds of it have gone by (any number);
- *  gait: how much of the move the legs make (less than 1 under a long gown: short steps).
+ *  gait: how much of the move the legs make (less than 1 under a long gown: short steps);
+ *  feet: { Far, Near: [x, z] or nothing }: where a foot that stands is held on the ground, in the figure's units around where it stands.
  *  -> { lift: units the body stands lower than on straight legs, aims: { joint: [x, y, z]: where its bone points, as jointsOf counts },
- *       turns: { joint: [x, y, z] in radians } for an arm whose hand holds something: that goes where it is held }
- *  One foot is always on the ground: the body stands as high as its longer leg reaches down. */
-export function movedOf(build, name, at, gait = 1) {
-    const move = MOVES[name], spot = (at % 1 + 1) % 1 * move.frames, n = Math.floor(spot) % move.frames, next = (n + 1) % move.frames, share = spot - Math.floor(spot), aims = {}, turns = {};
+ *       turns: {} (for whoever adds some), ankles: { Far, Near: [x, y over the ground, z] }, down: { Far, Near: does the foot stand } }
+ *  The bones point as in the move, and then the ends are put where they belong (reachOf): a foot that comes near the ground
+ *  stands on it, and where it is held; a hand that holds something is where that is held, whatever the body does. So one
+ *  foot is always on the ground: the body stands as high as its longer leg reaches down. */
+export function movedOf(build, name, at, gait = 1, { feet = {} } = {}) {
+    const move = MOVES[name], spot = (at % 1 + 1) % 1 * move.frames, n = Math.floor(spot) % move.frames, next = (n + 1) % move.frames, share = spot - Math.floor(spot), aims = {};
     for (const [bone, dirs] of Object.entries(move.bones)) {
         const aim = [0, 1, 2].map((k) => dirs[n * 3 + k] + (dirs[next * 3 + k] - dirs[n * 3 + k]) * share);
         if (LEGS.test(bone) || bone === 'body') { aim[0] *= gait; aim[2] *= gait; } // and the gown hangs straight
-        const long = Math.hypot(...aim);
-        aims[bone] = aim.map((v) => v / long);
+        aims[bone] = unit(aim);
     }
-    const reach = (side) => -(aims[`leg${side}`][1] + aims[`shin${side}`][1]) * build.leg / 2;
-    const held = turnsOf(build, walks(name) ? at * Math.PI * 2 : 0).turns;
-    for (const side of ['Far', 'Near']) if (build.holds[side.toLowerCase()]) for (const joint of HELD) {
-        turns[joint + side] = held[joint + side];
-        delete aims[joint + side];
+    const joints = jointsOf(build), half = build.leg / 2, lean = (at) => swung(UP, aims.body, at), sides = [['Far', -1], ['Near', 1]];
+    // Where the move has the ankles, from the hip; the body stands as high as the longer leg reaches down.
+    const hips = {}, hang = {};
+    for (const [side] of sides) {
+        hips[side] = lean(joints[`leg${side}`].at);
+        hang[side] = add(hips[side], times(add(aims[`leg${side}`], aims[`shin${side}`]), half));
     }
-    return { lift: build.leg - Math.max(reach('Far'), reach('Near')), aims, turns };
+    const high = Math.max(-hang.Far[1], -hang.Near[1]), ankles = {}, down = {};
+    for (const [side] of sides) {
+        // A foot near the ground is set down on it (the nearer, the more), and held where it stands.
+        const over = high + hang[side][1], set = over < NEAR ? over * (over / NEAR) ** 2 : over, held = feet[side];
+        let [x, , z] = hang[side];
+        down[side] = set < 0.35;
+        if (down[side] && held) {
+            const slip = Math.hypot(held[0] - x, held[1] - z), most = Math.min(1, SLIP / Math.max(slip, 1e-9));
+            x += (held[0] - x) * most; z += (held[1] - z) * most;
+        }
+        ankles[side] = [x, set, z];
+        if (set !== over || x !== hang[side][0] || z !== hang[side][2]) {
+            [aims[`leg${side}`], aims[`shin${side}`]] = reachOf(hips[side], [x, set - high, z], half, half, add(aims[`leg${side}`], FORTH));
+        }
+    }
+    // A hand that holds something: where that is held over the ground, before the shoulder, swaying a little in a walk.
+    const swing = walks(name) ? Math.sin(at * Math.PI * 2) : 0;
+    for (const [side, z] of sides) {
+        const held = build.holds[side.toLowerCase()];
+        if (!held) continue;
+        const shoulder = lean(joints[`arm${side}`].at), rest = joints[`arm${side}`].at;
+        const goal = [held.hand[0] + swing * held.sway[0], -build.shoulder - held.hand[1] - swing * held.sway[1] - high, rest[2]];
+        [aims[`arm${side}`], aims[`fore${side}`]] = reachOf(shoulder, goal, build.arm / 2, build.arm / 2, [ELBOW[0], ELBOW[1], z * ELBOW[2]]);
+        delete aims[`hand${side}`]; // it stays upright, and what it holds with it
+    }
+    return { lift: build.leg - high, aims, turns: {}, ankles, down };
 }

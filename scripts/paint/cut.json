@@ -63,5 +63,11 @@
         "most": 1200,
         "key": true,
         "keen": true
+    },
+    "swan": {
+        "from": "realm/swan-c.png",
+        "most": 512,
+        "key": true,
+        "keen": true
     }
 }
