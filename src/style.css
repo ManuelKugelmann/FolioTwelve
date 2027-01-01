@@ -109,3 +109,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .figures figure { margin: 0; }
 .figures canvas { display: block; width: 144px; height: 168px; outline: 1px dashed rgb(42 28 18 / 0.3); }
 .figures figcaption { font-size: 0.7rem; text-align: center; height: 1.1rem; overflow: hidden; }
+.figures-solid { height: 100%; }
+.figures-solid canvas { display: block; width: 100%; height: 100%; }

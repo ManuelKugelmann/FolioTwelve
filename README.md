@@ -37,6 +37,8 @@ margins first. The three doodles have nine candle-marks to find out who took it.
   sixteen things, drawn over them in layers. Things have traits, folk have drives: a mail shirt impresses the cellarer
   and frightens the novice, iron clinks when Blot wants to go unseen. Changing costs no time and is part of the save.
   `?figures` shows every doodle in every thing.
+- **Bodies in space**: in the yard the doodles are solid figures (parts on joints, woodcut shade, an ink line around each
+  part), as Drago-Go's dragons are; they turn where they walk and look at the eye when they stand. `?figures=solid`.
 - **Five of the folk**, four of them suspects, one of them a goose. They move by the hour, gossip, and garble what they hear.
   The thief has a story ready, and the pot lies where the thief went next.
 - **Nine candle-marks**: three to the hour, from Terce to Vespers. Then the abbot comes and somebody has to be named.

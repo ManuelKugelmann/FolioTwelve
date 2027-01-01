@@ -17,6 +17,10 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > Pentiment level of refinement. May use comfyui flux2 klein etc.
 
+> Fantasy world. Lord of the rings. Dol amroth centered.
+
+> 3d characters like drago-go dragons
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -44,13 +48,17 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
   choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
-  `src/stage/stage.js` is the only file that talks to three.js.
+  `src/stage/` is the only folder that talks to three.js.
+- **Characters are bodies in space** (as Drago-Go's dragons are): parts on joints, flat colour with the shade of a woodcut,
+  an ink line around each part. What a figure is made of is a pure description (`src/form/`); `src/stage/figure.js` makes the
+  solid thing of it. Scenery stays drawn or painted sheets; a figure takes its turn among them by the spot under its feet.
 - **Every picture is drawn by code** (`src/ink/`); the game runs without image files. A painted sheet may replace a drawn
   one later, never the other way round as a requirement.
 - **The red**: the world has no red until the pot is found (`inksOf(red)`, `body.has-red`). Never show the stolen red early.
 - **Wearables are data**: a thing has a slot, a picture (`draw`, a layer set in `src/ink/garb.js`) and traits. What it does
   comes from the traits and from the drives of the folk, never from the thing's name. Changing clothes is an action (`wear`)
-  like any other, so the save stays a replay; it costs no time. Look at `?figures` after touching a body or a garment.
+  like any other, so the save stays a replay; it costs no time. A thing is drawn twice, flat (`src/ink/garb.js`) and in space (`src/form/worn.js`): a test
+  asks for both. Look at `?figures` and `?figures=solid` after touching a body or a garment.
 - **Stable layout**: fixed sizes or shares of the window; nothing moves because a text or a value changed. Touch targets ≥ 48 px.
 - **Offline**: after the first visit everything works without a network; whatever a screen needs is in the precache.
 - **Privacy**: no accounts, no personal data, no network calls beyond the game's own files.
@@ -63,7 +71,7 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 ```
 index.html              shell
 src/main.js             title page, opens the book (the yard and three.js load then); ?figures opens figures.js
-src/figures.js          the doodles on one sheet: every step, every thing of the wardrobe (for looking at them)
+src/figures.js          the doodles in every step and every thing of the wardrobe: ?figures flat, ?figures=solid in space
 src/title.js            the title page
 src/update.js           registers the service worker; a new version is shown on the next visit to the title page
 src/sw.js               the service worker: keeps the whole game on the device
@@ -80,9 +88,12 @@ src/sim/world.js        the abbey that runs by itself: tick(), createWorld()
 src/sim/check.js        a throw of two dice and a skill, and what the doer's dress does to it
 src/sim/game.js         start(), act(game, action) -> { game, events }, replay()
 src/ink/                pen.js (lines, colours, hatching, limbs with width), parchment.js, folk.js, scenery.js, ground.js, border.js
-src/ink/stick.js        a doodle in layers: limbs, trunk, head, what it holds; pose.js: its stance as numbers (pure)
-src/ink/garb.js         what is worn, drawn as layers over a doodle
-src/stage/stage.js      sheets in real depth; walk.js: walking as numbers (pure)
+src/ink/stick.js        a doodle drawn flat, in layers (wardrobe, title page, ?figures)
+src/ink/garb.js         what is worn, drawn as layers over the flat doodle
+src/ink/face.js         what is drawn on a head in space, and the weaves of cloth
+src/form/pose.js        a figure's stance as numbers (pure): seen from the side, and as joints and turns in space
+src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
+src/stage/stage.js      sheets and figures in real depth; figure.js: a figure as a solid thing; walk.js: walking as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, doodles, the eye
 src/play/panel.js       the text column: hour, candle-marks, lines, choices
 src/play/play.js        the way through a game

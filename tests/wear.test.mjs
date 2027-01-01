@@ -4,8 +4,10 @@ import { FOLK } from '../src/data/abbey.js';
 import { BUILDS } from '../src/data/looks.js';
 import { PARTY, SKILLS } from '../src/data/party.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
+import { partsOf } from '../src/form/body.js';
+import { jointsOf, poseOf, turnsOf } from '../src/form/pose.js';
+import { WORN } from '../src/form/worn.js';
 import { GARB } from '../src/ink/garb.js';
-import { poseOf } from '../src/ink/pose.js';
 import { dressOf, traitsOf } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
 
@@ -16,7 +18,7 @@ test('the wardrobe is sound: every thing has a slot, a picture and known traits,
     const known = [...Object.keys(REGARD.speaks), ...STEALTH.helps, ...STEALTH.hinders];
     for (const [key, item] of Object.entries(WEARABLES)) {
         assert.ok(SLOTS.includes(item.slot), `${key} has a slot`);
-        assert.ok(GARB[item.draw], `${key} can be drawn`);
+        assert.ok(GARB[item.draw] && WORN[item.draw], `${key} can be drawn, flat and in space`);
         assert.ok(item.name && item.traits.every((trait) => known.includes(trait)), `${key} has a name and traits that mean something`);
     }
     for (const slot of SLOTS) assert.ok(Object.values(WEARABLES).some((item) => item.slot === slot), `something goes on the ${slot}`);
@@ -98,5 +100,41 @@ test('a doodle stands on the ground, whatever its step', () => {
         }
         // Half a step later the other foot is in front.
         assert.ok(poseOf(build, Math.PI / 2).near.leg[2][0] > 0 && poseOf(build, 3 * Math.PI / 2).near.leg[2][0] < 0);
+    }
+});
+
+test('a figure in space is made of sound parts on joints it has, whatever it wears', () => {
+    const SHAPES = { ball: ['at', 'r'], limb: ['from', 'to', 'r'], turned: ['at', 'profile'], flat: ['at', 'points', 'thick'] };
+    const numbers = (value) => (Array.isArray(value) ? value.every(numbers) : Number.isFinite(value));
+    for (const [id, build] of Object.entries(BUILDS)) {
+        const joints = jointsOf(build);
+        for (const joint of Object.values(joints)) assert.ok(joint.in === null || joints[joint.in], `${id}: every joint sits in one that is there`);
+        const outfits = [OUTFITS[id], bare, ...Object.entries(WEARABLES).map(([key, item]) => ({ ...bare, [item.slot]: key }))];
+        for (const outfit of outfits) for (const part of partsOf(build, outfit)) {
+            assert.ok(joints[part.on], `${id}: ${part.on} is a joint`);
+            assert.ok(SHAPES[part.shape].every((name) => numbers(part[name])), `${id}: a ${part.shape} on ${part.on} has its measures`);
+            assert.ok(typeof part.ink === 'string');
+            if (part.shape === 'turned') assert.ok(part.profile.every(([radius], n) => radius >= 0 && (n === 0 || part.profile[n][1] >= part.profile[n - 1][1])), `${id}: a turned part on ${part.on} goes from below to above`);
+        }
+        assert.ok(partsOf(build, OUTFITS[id]).length >= partsOf(build, bare).length);
+    }
+});
+
+test('in space a figure stands on straight legs, and its feet reach where the step puts them', () => {
+    for (const [id, build] of Object.entries(BUILDS)) {
+        const still = turnsOf(build, 0);
+        assert.equal(still.lift, 0);
+        for (const side of ['Far', 'Near']) assert.deepEqual([still.turns[`leg${side}`], still.turns[`shin${side}`]], [[0, 0, 0], [0, 0, 0]]);
+        assert.deepEqual(Object.keys(still.turns).filter((name) => !jointsOf(build)[name]), [], `${id}: only joints are turned`);
+        for (let phase = 0.2; phase < 7; phase += 0.45) {
+            const { lift, turns } = turnsOf(build, phase), pose = poseOf(build, phase);
+            for (const [side, key] of [['Far', 'far'], ['Near', 'near']]) {
+                const thigh = turns[`leg${side}`][2], shin = thigh + turns[`shin${side}`][2], half = build.leg / 2;
+                // from the hip down both bones: forward by the sine, down by the cosine of how far each is turned
+                const foot = [half * (Math.sin(thigh) + Math.sin(shin)), build.hip + lift + half * (Math.cos(thigh) + Math.cos(shin))];
+                assert.ok(Math.hypot(foot[0] - pose[key].leg[2][0], foot[1] - pose[key].leg[2][1]) < 1e-6, `${id}: the ${key} foot is where the step puts it at ${phase}`);
+                assert.ok(turns[`shin${side}`][2] <= 1e-9, `${id}: a knee bends one way only`);
+            }
+        }
     }
 });

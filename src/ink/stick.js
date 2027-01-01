@@ -7,7 +7,7 @@ import { OUTFITS, SLOTS, WEARABLES } from '../data/wearables.js';
 import { seeded } from '../random.js';
 import { GARB } from './garb.js';
 import { disc, paint, shape, stroke, tube } from './pen.js';
-import { poseOf } from './pose.js';
+import { poseOf } from '../form/pose.js';
 
 const HIGH = 150, FOOT = 0.03; // units a sheet is high for a doodle of tall 1; how far above its lower edge the feet stand, as a share
 

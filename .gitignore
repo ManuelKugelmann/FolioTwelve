@@ -20,3 +20,6 @@ public/maskable-*.png
 # Local reference material and review pictures: never committed
 /References/
 /devlog/
+
+# Where things are on this computer (scripts/paint/paint.py)
+/scripts/paint/local.json

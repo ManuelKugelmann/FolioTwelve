@@ -1,0 +1,96 @@
+// Capes, cloth and armour as parts in space: shells a little larger than the body, on the same joints. A thing of
+// data/wearables.js names one of these by `draw`, as it names a drawn layer in src/ink/garb.js. Pure.
+// (build, item, girth) -> parts (see body.js); girth(y): half the breadth of the trunk at a height above the hip.
+
+const SIDES = ['Far', 'Near'], BACK = Math.PI * 1.5, ROUND = Math.PI * 2;
+
+/** A piece that lies over the shoulders: a collar, the cowl of a hood. */
+const capelet = (top, girth, ink) => ({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 9) + 4.6, top - 9.5], [girth(top) + 2.8, top - 1.5], [girth(top) * 0.5, top + 0.8], [0, top + 1]], ink });
+
+/** Cloth around a head that leaves the face free. */
+const wrap = ([, , wide, high], ink) => ({ on: 'head', shape: 'ball', at: [-0.8, -0.3, 0], r: [wide + 2.4, high + 2.4, wide + 2.4], hood: [2.16, 0.86], ink });
+
+export const WORN = {
+    /** Tunic, gown, livery, padded jack, mail shirt: cloth from the shoulders down. */
+    coat(build, item, girth) {
+        const top = build.hip - build.neck - 1.5, low = item.long ? build.hip + 4 : -item.hem, hem = girth(0) + item.flare, parts = [];
+        parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[hem, low], [girth(7) + 2, 7], [girth(top - 3) + 1.6, top - 3], [girth(top) * 0.55, top + 0.6], [0, top + 1]], ink: item.cloth, weave: item.weave });
+        parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[hem + 0.5, low], [hem + 0.5 - (hem - girth(7) - 2) * 2.6 / (7 - low), low + 2.6]], ink: item.trim, bare: true });
+        if (item.belt) {
+            const around = girth(6.5) + 2.4;
+            parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[around, 5.2], [around, 7.8]], ink: item.belt, bare: true }, { on: 'body', shape: 'ball', at: [around, 6.5, 0], r: [1.2, 1.7, 1.7], ink: 'gold', bare: true });
+        }
+        if (!item.sleeve) return parts;
+        const { limb, arm } = build;
+        for (const side of SIDES) {
+            parts.push({ on: `arm${side}`, shape: 'limb', from: [0, 1, 0], to: [0, -arm / 2 * (item.sleeve === 'short' ? 0.8 : 1), 0], r: [limb * 0.85, limb * 0.8], ink: item.cloth, weave: item.weave });
+            if (item.sleeve !== 'short') parts.push({ on: `fore${side}`, shape: 'limb', from: [0, 0, 0], to: [0, -arm / 2 * 0.78, 0], r: [limb * 0.8, limb * (item.sleeve === 'wide' ? 1.3 : 0.74)], ink: item.cloth, weave: item.weave });
+        }
+        return parts;
+    },
+
+    /** A breastplate with its skirt of plates, and plates on shoulder and elbow. */
+    plate(build, item, girth) {
+        const top = build.hip - build.neck - 2, { limb } = build;
+        return [
+            { on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(0) + 4.4, -4], [girth(0) + 4, 1.2]], ink: item.metal },
+            { on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(3) + 3.6, 1], [girth(5) + 3.2, 6]], ink: item.metal },
+            { on: 'body', shape: 'turned', at: [0.6, 0, 0], profile: [[girth(6) + 2.6, 5.5], [girth(top - 12) + 4.2, top - 12], [girth(top - 4) + 3.2, top - 4], [girth(top) * 0.6, top + 0.5], [0, top + 0.9]], ink: item.metal },
+            ...SIDES.flatMap((side) => [
+                { on: `arm${side}`, shape: 'ball', at: [0, 0.5, 0], r: [limb * 1.3, limb * 1.05, limb * 1.25], ink: item.metal },
+                { on: `fore${side}`, shape: 'ball', at: [0, 0, 0], r: [limb * 0.85, limb * 0.85, limb * 0.85], ink: item.metal }])
+        ];
+    },
+
+    /** A cape or a cloak: it hangs from the shoulders down the back (on the joint `back`, which lifts it when the figure walks). */
+    cape(build, item, girth) {
+        const top = build.hip - build.neck, long = item.long ? top - build.hip - 8 : top + 6, out = girth(0) + (item.long ? 9 : 10), open = item.long ? ROUND * 0.82 : ROUND * 0.56;
+        const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [girth(top / 2) + out * 0.42, -long * 0.5], [girth(top) + 1.4, -1.5]], arc: [BACK - open / 2, open], ink: item.cloth }];
+        parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.5 - (out - girth(top / 2) - out * 0.42) * 0.12, -long + 2.6]], arc: [BACK - open / 2, open], ink: item.trim, bare: true });
+        if (item.collar) parts.push(capelet(top - 1, girth, item.cloth));
+        else parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 1) + 1.5, top - 3.4], [girth(top - 1) + 1.5, top - 1.2]], ink: item.cloth, bare: true });
+        parts.push({ on: 'body', shape: 'ball', at: [girth(top - 1) + (item.collar ? 3 : 1.8), top - 2.4, 0], r: [1.3, 1.9, 1.9], ink: 'gold', bare: true });
+        if (item.badge) parts.push({ on: 'body', shape: 'ball', at: [girth(top - 5) + 2.6, top - 5.5, 4.5], r: [1.2, 2.4, 2.4], ink: item.trim, bare: true });
+        return parts;
+    },
+
+    /** A pot from the kitchen, worn as a helmet: the handle to the back, the knob on top. */
+    pot({ head: [, , wide, high] }, item) {
+        return [
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide + 2, 4], [wide - 0.5, high + 6], [0, high + 6.3]], ink: item.metal },
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide + 4.4, 3], [wide + 4.4, 4.8], [wide + 1.6, 5]], ink: 'dark', bare: true },
+            { on: 'head', shape: 'limb', from: [-wide, high + 1, 0], to: [-wide - 6.5, high - 1.5, 0], r: [1.2, 1.2], ink: 'dark', bare: true },
+            { on: 'head', shape: 'limb', from: [-wide - 6.5, high - 1.5, 0], to: [-wide - 1.5, high - 6, 0], r: [1.2, 1.2], ink: 'dark', bare: true },
+            { on: 'head', shape: 'limb', from: [0, high + 6, 0], to: [0, high + 10.5, 0], r: [1, 1], ink: 'dark', bare: true },
+            { on: 'head', shape: 'ball', at: [0, high + 12.5, 0], r: [2.8, 2.8, 2.8], ink: item.trim }
+        ];
+    },
+
+    /** An iron hat with a broad brim. */
+    kettle({ head: [, , wide, high] }, item) {
+        const dome = Array.from({ length: 6 }, (_, n) => [(wide + 1) * Math.cos(n / 5 * Math.PI / 2), 5 + (high + 3) * Math.sin(n / 5 * Math.PI / 2)]);
+        return [
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: dome, ink: item.metal },
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide + 1, 3.4], [wide + 9.5, 3.4], [wide + 9.5, 4.8], [wide + 1, 6]], ink: item.metal }
+        ];
+    },
+
+    /** The flat cap of somebody who has read a book, with its tassel. */
+    cap({ head: [, , wide] }, item) {
+        return [
+            { on: 'head', shape: 'turned', at: [0, 0, 0], profile: [[wide - 2, 8.6], [wide + 2.6, 10], [wide - 0.4, 17.5], [0, 17.9]], ink: item.cloth },
+            { on: 'head', shape: 'limb', from: [-2, 17, wide - 4], to: [-5, 8, wide + 3.5], r: [0.7, 0.7], ink: 'ink', bare: true },
+            { on: 'head', shape: 'ball', at: [-5.5, 6.5, wide + 4], r: [2, 2, 2], ink: item.trim }
+        ];
+    },
+
+    /** A hood (with a tail and a cowl over the shoulders) or a plain coif: cloth around the head. */
+    hood(build, item, girth) {
+        const [, , wide, high] = build.head, parts = [wrap(build.head, item.cloth)];
+        if (item.cowl) parts.push(capelet(build.hip - build.neck - 1, girth, item.cloth));
+        if (item.tail) parts.push(
+            { on: 'head', shape: 'limb', from: [-wide + 2, high - 1, 0], to: [-wide - 8, -1, 0], r: [3.4, 2.2], ink: item.cloth },
+            { on: 'head', shape: 'limb', from: [-wide - 8, -1, 0], to: [-wide - 7, -21, 0], r: [2.2, 0.8], ink: item.cloth });
+        return parts;
+    }
+};

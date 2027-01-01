@@ -1,10 +1,14 @@
-// A sheet for looking at the doodles (open the game with ?figures, add &pale for the world without red): each of them
-// in the steps of its walk, bare, in every thing of the wardrobe, and in a few whole outfits. The frame around each is
-// the edge of the sheet it is drawn on in the yard: nothing may be cut off by it.
-import { STICK_SHEET } from './data/looks.js';
+// For looking at the doodles (open the game with ?figures, add &pale for the world without red): each of them in the
+// steps of its walk, bare, in every thing of the wardrobe, and in a few whole outfits. ?figures shows them drawn flat
+// (as the wardrobe and the title page do), ?figures=solid as they stand in the yard, in space; add &turn=1.6 to see
+// them from another side.
+import { BUILDS, STICK_SHEET, UNIT } from './data/looks.js';
 import { ORDER, PARTY } from './data/party.js';
 import { OUTFITS, SLOTS, WEARABLES } from './data/wearables.js';
 import { inksOf } from './ink/pen.js';
+import { partsOf } from './form/body.js';
+import { jointsOf, turnsOf } from './form/pose.js';
+import { drawFace, WEAVES } from './ink/face.js';
 import { drawStick } from './ink/stick.js';
 
 const STEPS = [0.8, 1.6, 2.4, 3.2, 4, 4.8, 5.6];
@@ -34,4 +38,29 @@ export function showFigures(app, red) {
         for (const [key, item] of Object.entries(WEARABLES)) show(item.name, id, 0, { ...bare, [item.slot]: key });
         for (const [label, outfit] of Object.entries(SETS)) { show(label, id, 0, outfit); show(`${label}, step`, id, 1.2, outfit); }
     }
+}
+
+/** The same row as bodies in space, each doodle a row; turn: how far they are turned away from looking to the right, in radians. */
+export async function showSolid(app, red, turn) {
+    const { createStage } = await import('./stage/stage.js');
+    const inks = inksOf(red), bare = Object.fromEntries(SLOTS.map((slot) => [slot, null])), GAP = 1.25, ROW = 2.6;
+    app.innerHTML = '<main class="figures-solid page"><canvas></canvas></main>';
+    const stage = createStage(app.querySelector('canvas'), { across: 58, least: 40, most: 80 });
+    const looks = (id) => [[OUTFITS[id], 0], [OUTFITS[id], 0.8], [OUTFITS[id], 2.4], [OUTFITS[id], 4], [bare, 0],
+        ...Object.entries(WEARABLES).map(([key, item]) => [{ ...bare, [item.slot]: key }, 0]), ...Object.values(SETS).flatMap((outfit) => [[outfit, 0], [outfit, 1.2]])];
+    const LINE = 15, wide = LINE * GAP;
+    ORDER.forEach((id, row) => looks(id).forEach(([outfit, phase], n) => {
+        const figure = stage.figure({ joints: jointsOf(BUILDS[id]), scale: UNIT * PARTY[id].tall });
+        figure.dress(partsOf(BUILDS[id], outfit).map((part) => ({
+            ...part, color: inks[part.ink], tile: WEAVES[part.weave] ?? null,
+            texture: part.face ? (ctx, across, high) => drawFace(ctx, across, high, part.face, inks[part.ink], inks) : null
+        })), inks.ink);
+        const pose = turnsOf(BUILDS[id], phase);
+        pose.turns.back = [0, 0, phase ? -0.2 : 0];
+        figure.pose(pose);
+        figure.turn(turn);
+        figure.put([(n % LINE + 0.5) * GAP - wide / 2, -(row * 2 + Math.floor(n / LINE)) * ROW]);
+    }));
+    stage.look([0, 9, 11], [0, 0.4, -ROW * 2.5]);
+    stage.run(() => {});
 }

@@ -9,4 +9,4 @@ clientsClaim();
 // No cleanupOutdatedCaches(): it takes every store whose name contains the address of this worker, and a release at /<repo>/
 // is contained in a branch preview at /<repo>/<branch>/. What is outdated in our own store Workbox clears by itself.
 // No answer for other addresses on purpose: the release worker would otherwise answer a branch preview with the release page.
-precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^seed$/, /^figures$/, /^pale$/, /^utm_/, /^fbclid$/] });
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^seed$/, /^figures$/, /^pale$/, /^turn$/, /^utm_/, /^fbclid$/] });
