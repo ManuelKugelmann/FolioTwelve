@@ -1,0 +1,114 @@
+[
+ {
+  "out": "art/well.png",
+  "seed": 31,
+  "width": 768,
+  "height": 896,
+  "prompt": "A round draw-well of white stone blocks with a small pointed roof of vermilion red tiles carried by two wooden posts, a wooden windlass with a rope and a wooden bucket hanging over the well. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/well-b.png",
+  "seed": 131,
+  "width": 768,
+  "height": 896,
+  "prompt": "A round draw-well of white stone blocks with a small pointed roof of vermilion red tiles carried by two wooden posts, a wooden windlass with a rope and a wooden bucket hanging over the well. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/garden.png",
+  "seed": 32,
+  "width": 1408,
+  "height": 512,
+  "prompt": "A long low kitchen garden bed behind a low woven wattle fence of hazel rods: a row of round green cabbages, leeks, herbs, and bright vermilion red poppies between them. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/garden-b.png",
+  "seed": 132,
+  "width": 1408,
+  "height": 512,
+  "prompt": "A long low kitchen garden bed behind a low woven wattle fence of hazel rods: a row of round green cabbages, leeks, herbs, and bright vermilion red poppies between them. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay.png",
+  "seed": 33,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the high prow of the ship is carved as the neck and head of a white swan, white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay-b.png",
+  "seed": 133,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the high prow of the ship is carved as the neck and head of a white swan, white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/cypress.png",
+  "seed": 34,
+  "width": 512,
+  "height": 1024,
+  "prompt": "One tall slender dark green cypress tree with a short brown trunk, its foliage drawn as many small curved strokes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/pine-b.png",
+  "seed": 35,
+  "width": 768,
+  "height": 1024,
+  "prompt": "One tall umbrella pine with a long bare brown trunk and a flat wide crown of dark green needles drawn as many small tufts. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/sea.png",
+  "seed": 36,
+  "width": 2048,
+  "height": 512,
+  "prompt": "A very wide panorama of a sea coast seen from a height, filling the whole picture from edge to edge: in the upper third a pale parchment-coloured sky with a few stylised clouds and a small golden sun, a straight sea horizon, blue sea drawn with rows of small curled waves, three small sailing ships with white sails far away, at the far left and far right rocky headlands with tiny white towers, far blue mountains behind. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. The lower half is open blue sea with waves. The picture runs off all four edges: no frame, no border, no margin, no fold, no writing, no letters, no people."
+ },
+ {
+  "out": "art/sea-b.png",
+  "seed": 136,
+  "width": 2048,
+  "height": 512,
+  "prompt": "A very wide panorama of a sea coast seen from a height, filling the whole picture from edge to edge: in the upper third a pale parchment-coloured sky with a few stylised clouds and a small golden sun, a straight sea horizon, blue sea drawn with rows of small curled waves, three small sailing ships with white sails far away, at the far left and far right rocky headlands with tiny white towers, far blue mountains behind. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. The lower half is open blue sea with waves. The picture runs off all four edges: no frame, no border, no margin, no fold, no writing, no letters, no people."
+ },
+ {
+  "out": "art/library-b.png",
+  "seed": 37,
+  "width": 1024,
+  "height": 896,
+  "prompt": "A two-storey late medieval house of white stone with a steep blue slate roof, tall round-arched windows with leaded glass, a carved wooden double door under a round arch with a carved white swan above it, a small stair of three steps, a vermilion red awning over one window. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/tower-b.png",
+  "seed": 38,
+  "width": 704,
+  "height": 1024,
+  "prompt": "A tall slender round watch-tower of white stone with a pointed blue slate roof, an open belfry with a bronze bell under the roof, narrow arched windows, an arched door at the foot, and a long blue banner with a white swan on it flying from the top. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay-d0.png",
+  "seed": 41,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the tall prow of the ship sweeps up in one long elegant curve into a stylised abstract swan's head in art deco manner, geometric and streamlined, a few clean bold curves, white with a thin gold line, no feathers, no realistic bird; white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay-d1.png",
+  "seed": 42,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the tall prow of the ship sweeps up in one long elegant curve into a stylised abstract swan's head in art deco manner, geometric and streamlined, a few clean bold curves, white with a thin gold line, no feathers, no realistic bird; white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay-d2.png",
+  "seed": 43,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the tall prow of the ship sweeps up in one long elegant curve into a stylised abstract swan's head in art deco manner, geometric and streamlined, a few clean bold curves, white with a thin gold line, no feathers, no realistic bird; white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ },
+ {
+  "out": "art/quay-d3.png",
+  "seed": 44,
+  "width": 1152,
+  "height": 896,
+  "prompt": "A medieval sailing ship seen from the side, moored with ropes at a low quay of white stone blocks with an iron ring and a wooden bollard: the tall prow of the ship sweeps up in one long elegant curve into a stylised abstract swan's head in art deco manner, geometric and streamlined, a few clean bold curves, white with a thin gold line, no feathers, no realistic bird; white clinker-built hull with a vermilion red stripe, one mast with a furled white sail and a long vermilion red pennant, a few ropes. Hand-coloured woodcut from a late medieval printed chronicle of about 1490, in the manner of an illuminated manuscript miniature: confident dark brown ink outlines of varying width, fine parallel hatching for shade, flat washes of tempera colour, azurite blue, lead white, silver grey, yellow ochre, verdigris green and bright vermilion red on warm parchment tones, slightly naive perspective, no photorealism, no soft gradients, no modern things. Seen straight from the front at eye level. The whole thing is in the picture, standing on a straight base line at the bottom, with wide empty space around it. Plain flat uniform bright magenta pink background everywhere, no ground, no landscape, no sky, no shadow on the ground, no frame, no border, no writing, no letters, no people."
+ }
+]

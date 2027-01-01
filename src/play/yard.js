@@ -6,6 +6,7 @@ import { ORDER, PARTY } from '../data/party.js';
 import { BOUNDS, CROSSING, EYE, GROUND, PROPS, SITES, START } from '../data/yard.js';
 import { formOf, partsOf } from '../form/body.js';
 import { jointsOf, turnsOf } from '../form/pose.js';
+import { drawArt, loadArt, painted } from '../ink/art.js';
 import { drawFace, WEAVES } from '../ink/face.js';
 import { drawSwan, drawTag } from '../ink/folk.js';
 import { drawGround } from '../ink/ground.js';
@@ -27,7 +28,7 @@ const between = (value, [from, to]) => Math.min(to, Math.max(from, value));
 /** where: { id: place } of the folk; outfits: { doodle: what it has on }; red: is there red in the world; onTouch({ kind: 'person' | 'place', id } | { kind: 'ground', at }) */
 export function createYard(canvas, { where, outfits, red, onTouch }) {
     const stage = createStage(canvas, { across: EYE.across }), coloured = [];
-    let inks = inksOf(red), worn = outfits;
+    let inks = inksOf(red), worn = outfits, reddened = red, open = true;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /** A sheet painted with the colours on the desk: painted again when the red comes back. */
@@ -49,10 +50,16 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         (ctx, wide, high, colours) => drawGround(ctx, wide, high, colours, seeded('ground'), { px: toPixel, ways, round: SITES.well.at, metre: GROUND.px })).put(GROUND.at);
 
     const things = [...Object.entries(SITES).map(([place, site]) => ({ ...site, touch: { kind: 'place', id: place } })), ...PROPS];
-    things.forEach((thing, n) => {
-        standing(thing, (ctx, wide, high, colours) => SCENERY[thing.draw](ctx, wide, high, colours, seeded(`${thing.draw}-${n}`)), thing.touch).put(thing.at);
+    // A thing is its painted picture where there is one (art), and its drawing until that is there.
+    const pictured = things.map((thing, n) => {
+        const one = standing(thing, (ctx, wide, high, colours) => (painted(thing.art) ? drawArt(ctx, wide, high, thing.art, reddened, thing.fade)
+            : SCENERY[thing.draw](ctx, wide, high, colours, seeded(`${thing.draw}-${n}`))), thing.touch);
+        one.put(thing.at);
+        if (thing.flip) one.face(-1);
         if (thing.shadow) shadow(thing.shadow).put(thing.at, 0.01);
-    });
+        return thing.art ? one : null;
+    }).filter(Boolean);
+    loadArt().then(() => { if (open) for (const one of pictured) one.paint(inks); });
 
     /** A figure's parts as the stage wants them: colours of the desk, the face and the weave as small pictures. */
     const solid = (parts) => parts.map((part) => ({
@@ -179,6 +186,7 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
         /** The red comes back into the world, or leaves it. */
         setRed(now) {
             inks = inksOf(now);
+            reddened = now;
             for (const one of coloured) one.paint(inks);
             for (const one of [...party, ...Object.values(folk)]) one.stale = true;
             mark.paint(inks);
@@ -188,6 +196,6 @@ export function createYard(canvas, { where, outfits, red, onTouch }) {
             worn = now;
             for (const one of party) one.stale = true;
         },
-        close: stage.close
+        close() { open = false; stage.close(); }
     };
 }

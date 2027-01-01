@@ -21,6 +21,18 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > 3d characters like drago-go dragons
 
+> Normal skjn color range. Elves,himans, orcs, halfljngs, high men, etc. Lord of the rings lineup. John howe inspiration. Anime inspiration.
+
+(then a link to a picture from the Order of the Stick page, and:)
+
+> Banner saga
+
+> Order of the stick with a bit more detail
+
+> Schwanenkopf a bit more artistic art deco abstract
+
+> Songs of Silence
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -52,6 +64,10 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   without a theft is not patched, the next seed is tried.
 - **Content as data** in `src/data/`, not as special cases in code. Every word of the story (narration, what folk and doodles say,
   choices, diary) is in `src/data/words.js`; only the labels of the shell sit with their screens (`title.js`, `panel.js`, name tags in `looks.js`).
+- **Painted scenery**: things that only stand there are painted pictures (`public/art/`), made on the owner's computer by
+  `scripts/paint/` (FLUX.2 klein, local; never a paid service without the owner's word) and never edited by hand: change
+  the words in `jobs.json`, paint, cut. Each keeps its drawing by code (`src/ink/scenery.js`) for when it cannot be fetched.
+  A picture may have red in it: the game takes it out until the pot is found (`src/ink/art.js`).
 - **3D always means depth, layers and parallax**: things have their places in one world and are seen by one eye.
   `src/stage/` is the only folder that talks to three.js.
 - **Characters are bodies in space** (as Drago-Go's dragons are), the doodles and the folk alike (the swan is a sheet): parts on joints, flat colour with the shade of a woodcut,
@@ -93,6 +109,9 @@ src/sim/world.js        the court that runs by itself: tick(), createWorld()
 src/sim/check.js        a throw of two dice and a skill, and what the doer's dress does to it
 src/sim/game.js         start(), act(game, action) -> { game, events }, replay()
 src/ink/                pen.js (lines, colours, hatching, limbs with width), parchment.js, folk.js, scenery.js, ground.js, border.js
+src/ink/art.js          fetches the painted pictures and draws them on sheets; without the pot their red is grey
+src/data/art.js         the painted pictures and their sizes (written by scripts/paint/cut.py)
+public/art/             the painted pictures (webp)
 src/ink/stick.js        a doodle drawn flat, in layers (wardrobe, title page, ?figures)
 src/ink/garb.js         what is worn, drawn as layers over the flat doodle
 src/ink/face.js         what is drawn on a head in space, and the weaves of cloth
@@ -105,6 +124,8 @@ src/play/play.js        the way through a game
 src/play/wardrobe.js    the page where the doodles are dressed
 public/manifest.json    PWA manifest (relative paths)
 scripts/gen-icons.mjs   draws the PWA icons (prebuild)
+scripts/paint/          paint.py: paints with FLUX.2 klein on this computer's ComfyUI (jobs.json: what is asked for);
+                        cut.py: cuts the paintings out into public/art/ (cut.json: which, how large)
 tests/                  node --test
 ```
 

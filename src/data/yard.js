@@ -1,3 +1,5 @@
+import { ART } from './art.js';
+
 // The court yard as a place: what stands where, in metres. x runs to the right, z towards the eye; the eye looks along -z.
 // Every thing is a sheet that stands upright on its spot (at), so nearer things pass farther ones when the eye moves.
 
@@ -10,25 +12,29 @@ export const BOUNDS = { x: [-15, 16], z: [-3.6, 6.8] };
 /** Where the doodles stand when the book is opened. */
 export const START = [-2, 4.6];
 
-/** The places of the court (data/court.js) in the yard: the sheet that shows each, and the spot where folk stand who are there. */
+/** A sheet for a painted picture (data/art.js), so wide in metres: as high as the picture is, a pixel for each of its pixels. */
+const picture = (art, wide) => ({ art, wide, high: wide * ART[art].high / ART[art].wide, px: ART[art].wide / wide });
+
+/** The places of the court (data/court.js) in the yard: the sheet that shows each (art: its painted picture, draw: its
+ *  drawing by code until that is there), and the spot where folk stand who are there. */
 export const SITES = {
-    library: { draw: 'library', at: [-11, -6], wide: 8, high: 7, px: 64, spot: [-10.4, -4.2] },
-    tower: { draw: 'tower', at: [-3, -8.5], wide: 6.4, high: 9.4, px: 64, spot: [-3, -6] },
-    arcade: { draw: 'arcade', at: [5.5, -7.2], wide: 10, high: 5, px: 64, spot: [5.2, -5.2] },
-    quay: { draw: 'quay', at: [14.5, -5.4], wide: 6, high: 8, px: 64, spot: [12.6, -3.4] },
-    well: { draw: 'well', at: [1, -0.6], wide: 2.6, high: 3.2, px: 96, spot: [3.6, -0.2], shadow: 3 },
-    garden: { draw: 'garden', at: [9.4, 2.6], wide: 5.6, high: 1.9, px: 96, spot: [9.2, 1.5] }
+    library: { draw: 'library', ...picture('library', 10), at: [-11.5, -6], spot: [-10.4, -4.2] },
+    tower: { draw: 'tower', ...picture('tower', 8), at: [-2.6, -9], spot: [-3, -6] },
+    arcade: { draw: 'arcade', ...picture('arcade', 12), at: [5.6, -7.2], spot: [5.2, -5.2] },
+    quay: { draw: 'quay', ...picture('quay', 10), at: [16.5, -6], spot: [12.6, -3.4] },
+    well: { draw: 'well', ...picture('well', 2.5), at: [1, -0.6], spot: [3.6, -0.2], shadow: 3 },
+    garden: { draw: 'garden', ...picture('garden', 7), at: [9.4, 2.6], spot: [9.2, 1.5] }
 };
 
-/** What only stands there. */
+/** What only stands there. fade: its lower edge runs out into the page; flip: it is seen mirrored. */
 export const PROPS = [
-    { draw: 'hills', at: [0, -24], wide: 96, high: 16, px: 24 },
-    { draw: 'tree', at: [-17.5, -3], wide: 4.4, high: 6, px: 72, shadow: 3.4 },
-    { draw: 'tree', at: [-7.2, -11], wide: 4, high: 5.4, px: 72, shadow: 3 },
-    { draw: 'tree', at: [11.5, -10.5], wide: 4.2, high: 5.8, px: 72, shadow: 3.2 },
-    { draw: 'tree', at: [19.5, -1], wide: 4.6, high: 6.2, px: 72, shadow: 3.6 },
-    { draw: 'tree', at: [-19, 5.5], wide: 5, high: 6.6, px: 72, shadow: 3.8 },
-    { draw: 'tree', at: [20.5, 7], wide: 5, high: 6.6, px: 72, shadow: 3.8 }
+    { draw: 'hills', ...picture('sea', 104), at: [0, -24.5], fade: true },
+    { draw: 'tree', ...picture('pine', 4.6), at: [-18.5, -3], shadow: 3.4 },
+    { draw: 'tree', ...picture('cypress', 2), at: [-6.8, -11], shadow: 2 },
+    { draw: 'tree', ...picture('cypress', 1.8), at: [11.6, -10.5], shadow: 2, flip: true },
+    { draw: 'tree', ...picture('stonepine', 4.8), at: [21.5, -1], shadow: 3.6 },
+    { draw: 'tree', ...picture('stonepine', 5.2), at: [-19, 5.5], shadow: 3.8, flip: true },
+    { draw: 'tree', ...picture('pine', 5.2), at: [20.5, 7], shadow: 3.8, flip: true }
 ];
 
 /** Trodden ways, from the middle of the yard to every place. */

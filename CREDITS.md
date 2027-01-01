@@ -2,8 +2,11 @@
 
 ## Pictures, text, sound
 
-All pictures are drawn by the game's own code (`src/ink/`, `scripts/gen-icons.mjs`). All text is written for this game.
-There are no image, font or sound files in the repository. Fonts are those of the device.
+The houses, the ship, the well, the garden, the trees and the far sea (`public/art/`) were painted for this game on the
+owner's own computer with **FLUX.2 [klein] 4B** (Black Forest Labs, weights under Apache-2.0) through ComfyUI; the words
+they were asked for with are in `scripts/paint/jobs.json`, and `scripts/paint/cut.py` cut them out. Everything else is
+drawn or built by the game's own code (`src/ink/`, `src/form/`, `scripts/gen-icons.mjs`). All text is written for this
+game. There are no font or sound files in the repository. Fonts are those of the device.
 
 ## Libraries
 
