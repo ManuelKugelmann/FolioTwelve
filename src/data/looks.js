@@ -17,7 +17,7 @@ const of = (people, own) => ({ ...PEOPLES[people].build, people, shoe: 'dark', h
 /** The three doodles of folio twelve: a man-at-arms of the coast, a small orc where the pen blotted, an elf who is a footnote. */
 export const BUILDS = {
     nib: of('man', { skin: 'tan', shoe: 'brown', hose: 'grey', hair: { ink: 'chestnut', cut: 'short', fringe: true }, face: { eyes: 'brown', brows: 'stern' },
-        holds: { near: { item: 'quill', hand: [15, 15], sway: [3, -2] } } }),
+        holds: { near: { item: 'quill', hand: [17, 25], sway: [3, -2] } } }),
     blot: of('orc', { tall: 0.7, skin: 'sallow', shoe: 'black', hair: { ink: 'black', cut: 'tuft' }, face: { eyes: 'ochre', brows: 'soft' } }),
     gloss: of('elf', { tall: 1.06, skin: 'fair', hair: { ink: 'silver', cut: 'long', fringe: true }, face: { eyes: 'blue', brows: 'flat', lenses: true },
         holds: { near: { item: 'manicule', hand: [21, 4], sway: [0, 2] }, far: { item: 'scroll', hand: [10, 15], sway: [0, 1] } } })

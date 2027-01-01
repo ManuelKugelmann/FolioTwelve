@@ -95,7 +95,7 @@ export function createStage(canvas, { across = 50, least = 40, most = 64 } = {})
         ray.setFromCamera(new Vector2((clientX - box.left) / box.width * 2 - 1, 1 - (clientY - box.top) / box.height * 2), camera);
         const hit = ray.intersectObjects(sheets.filter((one) => one.touch && one.mesh.visible).map((one) => one.mesh), false)
             .find(({ object, uv }) => sheets.find((one) => one.mesh === object).solidAt(uv));
-        const body = ray.intersectObjects(figures.filter((one) => one.touch).map((one) => one.cards), true)[0];
+        const body = ray.intersectObjects(figures.filter((one) => one.touch).map((one) => one.cards), true).find(({ object, uv }) => object.userData.solidAt(uv));
         if (body && (!hit || body.distance < hit.distance)) return { touch: figures.find((one) => one.root === body.object.userData.foot).touch };
         if (hit) return { touch: sheets.find((one) => one.mesh === hit.object).touch };
         const point = ray.ray.intersectPlane(GROUND, new Vector3());

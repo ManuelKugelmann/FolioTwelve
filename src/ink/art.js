@@ -33,8 +33,9 @@ function withoutRed(name) {
     const all = ctx.getImageData(0, 0, copy.width, copy.height), { data } = all;
     for (let n = 0; n < data.length; n += 4) {
         const r = data[n], g = data[n + 1], b = data[n + 2], over = r - Math.max(g, b);
-        if (over < 24) continue;
-        const much = step(24, 60, over) * step(0.2, 0.42, over / r);
+        if (over < 20) continue;
+        // Red and what leans to it (pink, terracotta), not the browns and oranges of wood and gold: those have far more green than blue in them.
+        const much = step(20, 52, over) * step(0.16, 0.36, over / r) * (1 - step(0.26, 0.46, (g - b) / Math.max(1, r - b)));
         if (!much) continue;
         const light = 0.5 + 0.55 * (0.3 * r + 0.59 * g + 0.11 * b) / 120;
         data[n] = r + (Math.min(255, GREY[0] * light) - r) * much;

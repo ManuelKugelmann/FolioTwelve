@@ -78,6 +78,6 @@ tests/        node --test
 
 The balance is untuned: watching the right suspect early catches a thief who still carries the pot, and makes gossip and
 cross-examination skippable in many games. Fonts are whatever the device has (a serif hand for the folk, a comic hand for the doodles). No sound. One scene, one
-mystery. The name is a working title. Pictures are code-drawn throughout; painted sheets can take their place one by one.
+mystery. The name is a working title. The scenery is painted, with a drawing by code behind each picture for when it cannot be fetched; figures, ground and page are drawn by code.
 
 Where the pictures and libraries come from: [`CREDITS.md`](CREDITS.md).

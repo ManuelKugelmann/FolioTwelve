@@ -49,6 +49,10 @@ Owner, 2027-01-01, after the first draft, verbatim:
 
 > Chibi chars (not in proportions, but detail and paint style)
 
+> Seamless limbs. Environs not art deco, art nueveau. Just a style reference. John howe lord of the rings, lord of the rings movies restyled.
+
+> Gameplay point and clivk, lucas arts, pentiment meets banner sags, jrpg, king arthors hold sidescroller, castle crashers,... 2d lane with junctions. Pentiment like scenes. Try to adjust far view of player to characters far view - curve 'lane' into image, show distant goal/landmarks at horizon. 2d sideview lanes can follow any path when seen from top. E.g. circle a castle.
+
 How the first draft read that (Claude's reading, not the owner's word; change it when the owner says otherwise):
 
 - **DraGo** (`C:\Projects\Drago-Go`): its tech and its way of working, and depth as it does it: drawn sheets standing in one
@@ -97,7 +101,7 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
 - **Characters are drawings on a skeleton in space**, the doodles and the folk alike (the swan is a sheet): the joints are
   in space, but what is seen is never a solid, only flat drawn cards along limbs, head and face, and fins for what hangs
   (capes, long hair), each turning to the eye; so a figure reads as a drawing. Thin lines that take some of the colour
-  they surround. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
+  they surround, and only around a figure's parts, never between two that meet: limbs have no seams. What a figure is made of is a pure description (`src/form/`); `src/ink/parts.js` paints each card;
   `src/stage/figure.js` puts the cards on the joints, lights them and lets them throw shadows.
 - **Light and shadow** (tricks read in Drago-Go): a card knows how the thing it shows is rounded (a picture of slopes,
   as a normal map), and the sun lights it in two tones with a warm seam, the sky on what faces up and the ground on what

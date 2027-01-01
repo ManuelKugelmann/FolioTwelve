@@ -1,15 +1,16 @@
 // The cards of a figure (src/stage/figure.js), painted: each part as a flat shape in its colour, laid on as paint (a wash
-// that lies a little unevenly, darker where the part ends) with a thin line around it that takes some of the part's own
-// colour. The light is not painted here: the stage lays it on. Drawn in the part's units: y up, the middle of the card at 0.
+// that lies a little unevenly, darker where the part ends). Neither the line around it (lineOf says its colour: the fine
+// brown of the scenery with some of the part's own) nor the light is painted here: the stage lays both on, so that parts
+// which meet (a limb in its joint) have no seam. Drawn in the part's units: y up, the middle of the card at 0.
 import { seeded } from '../random.js';
 
-const LINE = 0.6, TINT = 0.25, TILE = 48, TILE_UNITS = 9; // units the line is broad; how much of the part's colour it takes; pixels and units of a tile of weave
-const SHADE = '45 34 72', LIGHT = '255 247 226';
+const TINT = 0.34, SCALLOP = 4.6, TILE = 48, TILE_UNITS = 9; // how much of the part's colour the line around it takes; units a scallop of a hem is broad; pixels and units of a tile of weave
+const SHADE = '45 34 72', LIGHT = '255 247 226', BROWN = '#4a3222'; // the line is the fine brown one of the painted scenery, whatever the ink of the page
 const tiles = new Map();
 
 const parts = (hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
 /** The colour of a line around something of this colour. */
-export const lineOf = (ink, color) => { const a = parts(ink), b = parts(color); return `rgb(${a.map((value, n) => Math.round(value + (b[n] - value) * TINT)).join(' ')})`; };
+export const lineOf = (ink, color) => { const a = parts(BROWN), b = parts(color); return `#${a.map((value, n) => Math.round(value + (b[n] - value) * TINT).toString(16).padStart(2, '0')).join('')}`; };
 
 /** The outline of a part, and the box it fills: [half wide, half high]. */
 function outlineOf(what) {
@@ -25,7 +26,17 @@ function outlineOf(what) {
         path.ellipse(0, 0, what.rx, what.ry, 0, 0, Math.PI * 2);
         return [path, what.rx, what.ry];
     }
-    const points = what.kind === 'turned' ? [...what.profile, ...[...what.profile].reverse().map(([radius, y]) => [-radius, y])] : what.points;
+    if (what.kind === 'turned') {
+        // Drawn, not turned on a lathe: its sides run in one soft curve, and a broad hem falls in scallops.
+        const side = what.profile, other = [...side].reverse().map(([radius, y]) => [-radius, y]), [hem, low] = side[0];
+        const run = (points) => { for (let n = 1; n < points.length - 1; n++) path.quadraticCurveTo(...points[n], (points[n][0] + points[n + 1][0]) / 2, (points[n][1] + points[n + 1][1]) / 2); path.lineTo(...points.at(-1)); };
+        path.moveTo(...side[0]); run(side); path.lineTo(...other[0]); run(other);
+        const count = hem > SCALLOP ? Math.round(hem * 2 / SCALLOP) : 0;
+        for (let n = 0; n < count; n++) path.quadraticCurveTo(-hem + (n + 0.5) * hem * 2 / count, low - 1, -hem + (n + 1) * hem * 2 / count, low);
+        path.closePath();
+        return [path, Math.max(...side.map(([radius]) => radius)), Math.max(...side.map(([, y]) => Math.abs(y)))];
+    }
+    const points = what.points;
     points.forEach(([x, y], n) => (n ? path.lineTo(x, y) : path.moveTo(x, y)));
     path.closePath();
     return [path, Math.max(...points.map(([x]) => Math.abs(x))), Math.max(...points.map(([, y]) => Math.abs(y)))];
@@ -84,9 +95,9 @@ const STUFF = {
     }
 };
 
-/** what: the part as its card shows it (figure.js); color: its colour; ink: the colour of lines; weave: a tile of src/ink/face.js or null;
- *  stuff: what it is made of (hair, cloth, metal) or nothing; bare: no line around it; name: it names the luck of its wash. */
-export function paintPart(ctx, what, { color, ink, weave = null, stuff = null, bare = false, name = '' }) {
+/** what: the part as its card shows it (figure.js); color: its colour; weave: a tile of src/ink/face.js or null;
+ *  stuff: what it is made of (hair, cloth, metal) or nothing; name: it names the luck of its wash. */
+export function paintPart(ctx, what, { color, weave = null, stuff = null, name = '' }) {
     const [path, wide, high] = outlineOf(what), rng = seeded(`wash-${name}`);
     ctx.fillStyle = color;
     ctx.fill(path);
@@ -94,12 +105,15 @@ export function paintPart(ctx, what, { color, ink, weave = null, stuff = null, b
     ctx.clip(path);
     if (weave) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = weaveOf(ctx, weave); ctx.fillRect(-wide, -high, wide * 2, high * 2); ctx.globalCompositeOperation = 'source-over'; }
     // Colour laid on from above: lighter where it began, deeper and a little darker where it ran to.
-    const run = ctx.createLinearGradient(0, high, 0, -high);
-    run.addColorStop(0, `rgb(${LIGHT} / 0.13)`); run.addColorStop(0.45, `rgb(${LIGHT} / 0)`); run.addColorStop(1, `rgb(${SHADE} / 0.16)`);
-    ctx.fillStyle = run; ctx.fillRect(-wide, -high, wide * 2, high * 2);
+    // (Not on a limb: its parts must meet in their joints without a seam.)
+    if (what.kind !== 'tube') {
+        const run = ctx.createLinearGradient(0, high, 0, -high);
+        run.addColorStop(0, `rgb(${LIGHT} / 0.13)`); run.addColorStop(0.45, `rgb(${LIGHT} / 0)`); run.addColorStop(1, `rgb(${SHADE} / 0.16)`);
+        ctx.fillStyle = run; ctx.fillRect(-wide, -high, wide * 2, high * 2);
+    }
     STUFF[stuff]?.(ctx, what, wide, high, rng);
     // Where a part ends it is a little darker, as paint gathers at an edge (the light itself comes on the stage: figure.js).
-    ctx.strokeStyle = `rgb(${SHADE} / 0.1)`; ctx.lineWidth = Math.min(3.2, wide * 0.7); ctx.stroke(path);
+    if (what.kind !== 'tube') { ctx.strokeStyle = `rgb(${SHADE} / 0.1)`; ctx.lineWidth = Math.min(3.2, wide * 0.7); ctx.stroke(path); }
     // The wash: a few soft clouds, lighter and darker, as paint dries.
     for (let n = 0; n < 5; n++) {
         const x = (rng() * 2 - 1) * wide, y = (rng() * 2 - 1) * high, r = (0.5 + rng()) * Math.max(3, Math.min(wide, high)), cloud = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -107,7 +121,4 @@ export function paintPart(ctx, what, { color, ink, weave = null, stuff = null, b
         ctx.fillStyle = cloud; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     ctx.restore();
-    if (bare) return;
-    ctx.strokeStyle = lineOf(ink, color); ctx.lineWidth = LINE; ctx.lineJoin = 'round';
-    ctx.stroke(path);
 }

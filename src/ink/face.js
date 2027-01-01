@@ -1,5 +1,5 @@
 // What is drawn on a head, and the weaves of cloth; and a figure's parts made ready for the stage, each with its painting.
-import { paintPart } from './parts.js';
+import { lineOf, paintPart } from './parts.js';
 import { disc, INK, paint, stroke } from './pen.js';
 
 const oval = (x, y, rx, ry) => { const out = new Path2D(); out.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); return out; };
@@ -64,6 +64,7 @@ export const WEAVES = {
 /** A figure's parts (src/form/body.js) as the stage wants them: each with the painting of its card, a head with that of its face. */
 export const solidOf = (parts, inks) => parts.map((part, n) => ({
     ...part,
-    paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], ink: inks.ink, weave: WEAVES[part.weave] ?? null, stuff: part.stuff, bare: part.bare, name: `${part.on}-${n}` }),
+    paint: (ctx, what) => paintPart(ctx, what, { color: inks[part.ink], weave: WEAVES[part.weave] ?? null, stuff: part.stuff, name: `${part.on}-${n}` }),
+    line: part.bare ? null : lineOf(inks.ink, inks[part.ink]),
     paintFace: part.face ? (ctx, wide, high) => paintFace(ctx, wide, high, part.face, inks) : null
 }));
