@@ -5,16 +5,16 @@ import { BUILDS, FOLK_LOOKS } from '../src/data/looks.js';
 import { PARTY, SKILLS } from '../src/data/party.js';
 import { PEOPLES } from '../src/data/peoples.js';
 import { OUTFITS, REGARD, SLOTS, STEALTH, WEARABLES } from '../src/data/wearables.js';
-import { armsOut, formOf, partsOf } from '../src/form/body.js';
-import { hangs, scallopsOf } from '../src/form/shape.js';
-import { blinks, GOWNED, jointsOf, movedOf, poseOf, reachOf, roundOf, turnsOf, walks } from '../src/form/pose.js';
+import { formOf, gowned, partsOf } from '../src/form/body.js';
+import { DRAPE, drape, farFrom, follows, laid, sheetOf, solidsOf } from '../src/form/drape.js';
+import { blinks, GOWNED, jointsOf, movedOf, placedOf, poseOf, reachOf, roundOf, turnedBy, turnsOf, walks } from '../src/form/pose.js';
 import { MOVES } from '../src/data/moves.js';
 import { WORN } from '../src/form/worn.js';
 import { inksOf } from '../src/ink/pen.js';
 import { DRESS, dressOf, traitsOf } from '../src/sim/check.js';
 import { act, marksLeft, replay, start } from '../src/sim/game.js';
 
-const INKS = inksOf(true);
+const INKS = inksOf(true), JUMP = 7; // units a point of a cape may have to go from one picture to the next (the stage lets it take its time)
 
 const bare = Object.fromEntries(SLOTS.map((slot) => [slot, null]));
 const dressed = (who, outfit) => ({ ...OUTFITS, [who]: { ...bare, ...outfit } });
@@ -133,29 +133,81 @@ test('a figure in space is made of sound parts on joints it has, whatever it wea
     }
 });
 
-test('a cape hangs outside the arms under it, whatever is worn on them', () => {
-    // The outline of a cape at a height: straight between the points it is given (the soft curve the stage draws goes through them).
-    const radiusAt = (profile, y) => {
-        const n = profile.findIndex(([, high], at) => at > 0 && high >= y), [r0, y0] = profile[n - 1], [r1, y1] = profile[n];
-        return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
-    };
-    let seen = 0;
-    for (const [id, build] of Object.entries(BUILDS)) for (const [key, item] of Object.entries(WEARABLES)) {
-        if (item.draw !== 'cape') continue;
-        for (const armour of [null, ...Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'armour')]) for (const body of Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'body')) {
-            const parts = partsOf(build, { head: null, back: key, armour, body }), cape = parts.find((part) => part.on === 'back' && part.arc && part.stuff), reach = armsOut(build, parts);
-            const shoulder = build.neck - build.shoulder, [above, below] = cape.hang;
-            for (const y of [shoulder - build.arm / 2, shoulder - build.arm]) {
-                if (y <= below) continue; // the hand hangs out under a short cape
-                const down = (above - y) / (above - below), { around } = hangs(cape.arc, scallopsOf(cape.arc), down, 0.5), along = 0.5 - Math.PI / 2 / around;
-                assert.ok(along > 0, `${id} in ${key}: it goes around the arms at ${y.toFixed(0)}`);
-                const out = radiusAt(cape.profile, y) * hangs(cape.arc, scallopsOf(cape.arc), down, along).least;
-                assert.ok(out > reach, `${id} in ${key} over ${armour} and ${body}: at ${y.toFixed(0)} it hangs ${out.toFixed(1)} out, the arm reaches ${reach.toFixed(1)}`);
+test('a cape lies over the figure under it: nothing solid comes through the cloth, in any move and whatever is worn', () => {
+    let seen = 0, most = 0, points = 0, eased = 0;
+    for (const [id, build] of Object.entries(BUILDS)) {
+        const joints = jointsOf(build), armours = [null, ...Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'armour')], bodies = Object.keys(WEARABLES).filter((name) => WEARABLES[name].slot === 'body');
+        for (const key of Object.keys(WEARABLES).filter((name) => WEARABLES[name].draw === 'cape')) for (const [n, armour] of armours.entries()) {
+            // Every armour with one cloth under it, a different one each time; all of them come up.
+            const parts = partsOf(build, { head: null, back: key, armour, body: bodies[(n + seen) % bodies.length] }), hung = parts.filter((part) => part.on === 'back' && part.arc);
+            const sheet = sheetOf(hung[0]), band = sheetOf(hung[1]), wide = sheet.across + 1, out = new Float32Array(sheet.count);
+            assert.equal(band.across, sheet.across, `${key}: the band at its hem has as many points across`);
+            for (const move of Object.keys(MOVES)) for (const at of [0.05, 0.3, 0.55, 0.8]) {
+                const stance = movedOf(build, move, at, gowned(parts) ? GOWNED : 1);
+                stance.turns.back = [0, 0, walks(move) ? -0.24 : 0]; // as it is lifted in a walk
+                const solids = solidsOf(parts, placedOf(joints, stance), 'back');
+                drape(sheet, solids, out);
+                for (let spot = DRAPE.held * wide; spot < sheet.count; spot++) {
+                    const row = Math.floor(spot / wide), r = sheet.plain[spot] + out[spot], clear = farFrom(solids, sheet.sin[spot] * r, sheet.y[row], sheet.cos[spot] * r);
+                    // (Where something is only coming under the cloth from the side, or is far out of it, the cloth is on its way over it: eased.)
+                    if (sheet.eased[spot]) eased++;
+                    else assert.ok(clear >= sheet.slack[row] - 0.03, `${id} in ${key} over ${armour}, ${move} at ${at}: row ${row} of its cloth is ${clear.toFixed(2)} from what is under it`);
+                    assert.ok(out[spot] >= 0 && out[spot] <= DRAPE.reach, 'cloth is only pushed out, and not further than it reaches');
+                    most = Math.max(most, out[spot]);
+                    points++;
+                }
+                // The band goes where the hem goes.
+                const with_ = follows(sheet, out, band);
+                for (let i = 0; i < wide; i++) assert.ok(Math.abs(with_[band.rows * wide + i] - out[sheet.rows * wide + i]) < 1e-6);
                 seen++;
             }
         }
     }
-    assert.ok(seen > 20);
+    assert.ok(seen > 200);
+    assert.ok(most > 2, `the most a cape is pushed out: ${most.toFixed(1)}`);
+    assert.ok(eased / points < 0.04, `${(eased / points * 100).toFixed(1)} of a hundred points are on their way`);
+});
+
+test('a cape does not jump while the figure walks or stands', () => {
+    for (const id of Object.keys(PARTY)) for (const key of Object.keys(WEARABLES).filter((name) => WEARABLES[name].draw === 'cape')) for (const armour of [null, 'plate']) for (const move of ['walk', 'idle']) {
+        const build = BUILDS[id], joints = jointsOf(build), parts = partsOf(build, { head: null, back: key, armour, body: 'tunic' }), sheet = sheetOf(parts.find((part) => part.on === 'back' && part.arc));
+        // A round of a walk in sixty pictures: about as the eye sees it.
+        let before = null, worst = 0, where = 0;
+        for (let frame = 0; frame <= 60; frame++) {
+            const at = frame / 60, stance = movedOf(build, move, at);
+            stance.turns.back = [0, 0, walks(move) ? -0.14 - 0.1 * Math.sin(at * 4 * Math.PI) : 0];
+            const out = drape(sheet, solidsOf(parts, placedOf(joints, stance), 'back')).slice();
+            if (before) for (let spot = 0; spot < out.length; spot++) if (Math.abs(out[spot] - before[spot]) > worst) { worst = Math.abs(out[spot] - before[spot]); where = at; }
+            before = out;
+        }
+        assert.ok(worst < JUMP, `${id} in ${key} over ${armour}, ${move} at ${where.toFixed(2)}: a point of its cloth goes ${worst.toFixed(1)} from one picture to the next`);
+    }
+});
+
+test('a cape that nothing is in the way of hangs as it is cut, and the same stance gives the same cape', () => {
+    const build = BUILDS.astaron, parts = partsOf(build, { ...OUTFITS.astaron, back: 'cape' }), sheet = sheetOf(parts.find((part) => part.on === 'back' && part.arc));
+    assert.ok(drape(sheet, []).every((out) => out === 0));
+    const solids = () => solidsOf(parts, placedOf(jointsOf(build), movedOf(build, 'walk', 0.4)), 'back');
+    assert.deepEqual([...drape(sheet, solids())], [...drape(sheet, solids())]);
+    const { spots, normals } = laid(sheet, drape(sheet, solids()));
+    assert.ok([...spots, ...normals].every(Number.isFinite));
+    // What lies over a cape is not in its way: its collar, its clasp.
+    const placed = placedOf(jointsOf(build), movedOf(build, 'idle', 0));
+    assert.ok(parts.some((part) => part.over) && solidsOf(parts, placed, 'back').length < solidsOf(parts.map((part) => ({ ...part, over: false })), placed, 'back').length);
+});
+
+test('the joints of a stance are where its bones point', () => {
+    for (const build of Object.values(BUILDS)) for (const move of Object.keys(MOVES)) {
+        const joints = jointsOf(build), stance = movedOf(build, move, 0.3), placed = placedOf(joints, stance);
+        for (const [name, aim] of Object.entries(stance.aims)) {
+            const bone = turnedBy(placed[name].whole, /^(body|head)$/.test(name) ? [0, 1, 0] : [0, -1, 0]);
+            assert.ok(Math.hypot(bone[0] - aim[0], bone[1] - aim[1], bone[2] - aim[2]) < 1e-6, `${name} in ${move}`);
+        }
+        // A bone is as long as it is at rest, and a hand stays upright.
+        for (const [name, { in: inside, at }] of Object.entries(joints)) if (inside) assert.ok(Math.abs(Math.hypot(...placed[name].at.map((part, k) => part - placed[inside].at[k])) - Math.hypot(...at)) < 1e-6);
+        for (const side of ['Far', 'Near']) if (!stance.aims[`hand${side}`]) assert.ok(Math.abs(turnedBy(placed[`hand${side}`].whole, [0, 1, 0])[1] - 1) < 1e-6);
+        assert.ok(Math.abs(placed.body.at[1] - (joints.body.at[1] - stance.lift)) < 1e-9);
+    }
 });
 
 test('everybody of the court has a look: a body with clothes that can be made, or a sheet, and a name over the head', () => {

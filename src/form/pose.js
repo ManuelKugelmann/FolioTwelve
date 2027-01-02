@@ -96,6 +96,45 @@ function swung(a, b, v) {
     return add(add(times(v, cos), cross(axis, v)), times(axis, dot(axis, v) / (1 + cos)));
 }
 
+// A turn as four numbers [x, y, z, w] (a quaternion), as the stage counts them.
+const ONE = [0, 0, 0, 1], UPRIGHT = /^(body|head)$/, DOWN = [0, -1, 0];
+/** A turn undone. */
+export const undone = ([x, y, z, w]) => [-x, -y, -z, w];
+/** Two turns as one: first b, then a. */
+export const both = ([ax, ay, az, aw], [bx, by, bz, bw]) => [ax * bw + aw * bx + ay * bz - az * by, ay * bw + aw * by + az * bx - ax * bz, az * bw + aw * bz + ax * by - ay * bx, aw * bw - ax * bx - ay * by - az * bz];
+/** v, turned. */
+export function turnedBy([x, y, z, w], v) {
+    const t = times(cross([x, y, z], v), 2);
+    return add(add(v, times(t, w)), cross([x, y, z], t));
+}
+/** The shortest turn that brings a to b (units). */
+function shortest(a, b) {
+    const r = dot(a, b) + 1, q = r < 1e-8 ? (Math.abs(a[0]) > Math.abs(a[2]) ? [-a[1], a[0], 0, 0] : [0, -a[2], a[1], 0]) : [...cross(a, b), r], long = Math.hypot(...q);
+    return q.map((part) => part / long);
+}
+/** Turns about x, then y, then z, in radians. */
+function twisted([x, y, z]) {
+    const c1 = Math.cos(x / 2), c2 = Math.cos(y / 2), c3 = Math.cos(z / 2), s1 = Math.sin(x / 2), s2 = Math.sin(y / 2), s3 = Math.sin(z / 2);
+    return [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3];
+}
+
+/** Where every joint is in a stance. joints: jointsOf(build); lift: units the body stands lower; aims: { joint: where its bone points, in the
+ *  figure's own space }: a joint is turned so that its bone (up from the hip and the neck, down along a limb) points there, whatever the
+ *  joints it sits in do, and a hand stays upright, so that what it holds does; turns: { joint: [x, y, z] in radians }, on top of that.
+ *  -> { joint: { at: [x, y, z] in the figure's units, over the ground under it; turn: how it is turned in the joint it sits in; whole: and in the figure } } */
+export function placedOf(joints, { lift = 0, aims = null, turns = {} }) {
+    const placed = {};
+    for (const [name, { in: inside, at }] of Object.entries(joints)) {
+        const within = placed[inside], whole = within?.whole ?? ONE, aim = aims?.[name], twist = turns[name];
+        let turn = ONE;
+        if (aim) turn = shortest(UPRIGHT.test(name) ? UP : DOWN, turnedBy(undone(whole), aim));
+        else if (aims && !twist && name.startsWith('hand')) turn = undone(whole);
+        if (twist) turn = both(turn, twisted(twist));
+        placed[name] = { at: within ? add(within.at, turnedBy(whole, at)) : [at[0], at[1] - lift, at[2]], turn, whole: both(whole, turn) };
+    }
+    return placed;
+}
+
 /** The gait (see movedOf) of somebody in a long gown. */
 export const GOWNED = 0.6;
 

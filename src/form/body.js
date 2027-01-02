@@ -131,7 +131,7 @@ function bare(build, covered) {
             { on: `leg${side}`, shape: 'hose', via: `shin${side}`, end: [0, -leg / 2 + 2, 0], r: [limb * 0.58, limb * 0.46, limb * 0.35], swell: [limb * 0.06, 0.35], ink: hose },
             { on: `shin${side}`, shape: 'ball', at: [unshod ? 4 : 3, -leg / 2 + 2.5, 0], r: unshod ? [limb * 1.2, limb * 0.4, limb * 0.62] : [limb, limb * 0.4, limb * 0.52], ink: unshod ? skin : shoe });
         if (unshod && build.hair) parts.push({ on: `shin${side}`, shape: 'ball', at: [5, -leg / 2 + 4.6, 0], r: [3.4, 1.2, 2.6], ink: build.hair.ink, bare: true });
-        if (held) parts.push(...HELD[held.item](-build.shoulder - held.hand[1]).map((part) => ({ on: `hand${side}`, ...part })));
+        if (held) parts.push(...HELD[held.item](-build.shoulder - held.hand[1]).map((part) => ({ on: `hand${side}`, carried: true, ...part })));
         if (held?.item !== 'manicule') parts.push({ on: `hand${side}`, shape: 'ball', at: [0, -limb * 0.3, 0], r: [limb * 0.46, limb * 0.68, limb * 0.36], ink: skin });
     }
     return parts;

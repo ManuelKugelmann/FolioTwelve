@@ -2,8 +2,11 @@
 // with the face left free), the face (its drawing wrapped on the front of the head) and a lock of hair (a card that is
 // rooted on the skull and stays where it grows, bent along its length). Unlike the cards of figure.js these do not turn
 // to the eye: they have their place and depth as things have. x is where the head looks, y up, z its right.
+// A cape is such a shape too: a sheet that hangs around the back, and is laid anew over the figure as that moves.
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
-import { hangs, scallopsOf } from '../form/shape.js';
+import { laid } from '../form/drape.js';
+
+const LOOSE = 16; // units a sheet that hangs may be pushed out from where it hangs by itself
 
 function shapeOf(spots, normals, uvs, index) {
     const shape = new BufferGeometry();
@@ -41,44 +44,38 @@ export function shellShape({ at, r: [rx, ry, rz], hood: [reach, tip] = [Math.PI,
     return { shape: shapeOf(spots, normals, uvs, grid(AROUND, DOWN)), wide: Math.PI * (rx + rz) * 0.6, high: reach * ry };
 }
 
-/** A soft curve through the points of an outline (Catmull-Rom), `each` steps a span. */
-function soft(profile, each = 3) {
-    const at = (n) => profile[Math.min(profile.length - 1, Math.max(0, n))], points = [profile[0]];
-    for (let n = 0; n < profile.length - 1; n++) for (let step = 1; step <= each; step++) {
-        const t = step / each, [a, b, c, d] = [at(n - 1), at(n), at(n + 1), at(n + 2)];
-        points.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)));
-    }
-    return points;
-}
-
-
-/** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above];
- *  arc: [from, how far] in radians: only that part of the round (a cape; 0 is the figure's right, its back at three quarters of a turn).
- *  What is an arc hangs: its outline is a soft curve through the profile, and it falls in folds that deepen from `hang[0]`
- *  (a height) down to `hang[1]`, half as many as `hem`, the scallops of its lower edge (given, or as many as suit its arc).
- *  At its upper end it is nearly closed around, and opens to its arc towards the hem.
- *  Its picture runs once around it (or along its arc), and from its upper end (above) to its lower (below).
- *  -> { shape, wide, high: units its picture is; hem } */
-export function latheShape({ at, profile: given, arc = null, hang = null, hem: scallops = null }) {
-    const profile = arc && given.length > 2 ? soft(given) : given, hem = arc ? scallops ?? scallopsOf(arc) : 0, AROUND = arc ? hem * 2 : 22, spots = [], normals = [], uvs = [], far = [0];
+/** Something turned on a lathe around the upright through `at` (a hat): profile: [[radius, height] from below to above].
+ *  Its picture runs once around it, and from its upper end (above) to its lower (below).
+ *  -> { shape, wide, high: units its picture is } */
+export function latheShape({ at, profile }) {
+    const AROUND = 22, spots = [], normals = [], uvs = [], far = [0];
     for (let n = 1; n < profile.length; n++) far.push(far[n - 1] + Math.hypot(profile[n][0] - profile[n - 1][0], profile[n][1] - profile[n - 1][1]));
     const long = far.at(-1) || 1, rows = profile.length - 1, most = Math.max(...profile.map(([radius]) => radius));
-    const [above, below] = hang ?? [Math.max(...profile.map(([, y]) => y)), Math.min(...profile.map(([, y]) => y))];
     for (let j = 0; j <= rows; j++) {
         const [radius, y] = profile[rows - j], before = profile[Math.min(rows, rows - j + 1)], after = profile[Math.max(0, rows - j - 1)];
         // It faces away from the upright, and up or down as its outline runs there.
         const run = [before[0] - after[0], before[1] - after[1]], slope = Math.hypot(...run) || 1, out = run[1] / slope, up = -run[0] / slope;
-        const down = Math.min(1, Math.max(0, (above - y) / (above - below || 1)));
         for (let i = 0; i <= AROUND; i++) {
-            // What hangs (form/shape.js): held together at the throat and open to its arc at the hem, in folds, its open edges turned in to the body.
-            const hung = arc ? hangs(arc, hem, down, i / AROUND) : null, fold = hung?.out ?? 1, lean = hung?.lean ?? 0;
-            const turn = arc ? arc[0] + arc[1] / 2 + hung.around * (i / AROUND - 0.5) : (i / AROUND + 0.75) * Math.PI * 2, x = Math.sin(turn), z = Math.cos(turn);
-            spots.push(at[0] + x * radius * fold, at[1] + y, at[2] + z * radius * fold);
-            normals.push((x - lean * z) * out, up, (z + lean * x) * out);
+            const turn = (i / AROUND + 0.75) * Math.PI * 2, x = Math.sin(turn), z = Math.cos(turn);
+            spots.push(at[0] + x * radius, at[1] + y, at[2] + z * radius);
+            normals.push(x * out, up, z * out);
             uvs.push(i / AROUND, far[rows - j] / long);
         }
     }
-    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: arc ? arc[1] * most : Math.PI * most * 1.2, high: Math.max(2, long), hem };
+    return { shape: shapeOf(spots, normals, uvs, grid(AROUND, rows)), wide: Math.PI * most * 1.2, high: Math.max(2, long) };
+}
+
+/** A sheet that hangs in an arc (a cape; form/drape.js, sheetOf), as it hangs by itself. */
+export function hungShape(sheet) {
+    const { spots, normals } = laid(sheet), shape = shapeOf(spots, normals, sheet.uv, grid(sheet.across, sheet.rows));
+    shape.computeBoundingSphere();
+    shape.boundingSphere.radius += LOOSE;
+    return shape;
+}
+/** The same, pushed out by `out` (form/drape.js, drape) where the figure under it is in its way. */
+export function lay(shape, sheet, out) {
+    laid(sheet, out, shape.attributes.position.array, shape.attributes.normal.array);
+    shape.attributes.position.needsUpdate = shape.attributes.normal.needsUpdate = true;
 }
 
 /** The front of a head, for the drawing of its face: as wide and as high as `share` of the head, a little before its skin.

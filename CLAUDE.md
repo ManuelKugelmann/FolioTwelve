@@ -192,7 +192,15 @@ Not in the brief = not decided. Genre details, setting, names, length, combat, f
   What sits on a head and what hangs has real depth and its own place (`src/stage/shapes.js`): a cape as a sheet around
   the back (fins of cards flickered against what was under them): held together at the throat and falling open from there to its
   arc at the hem, in folds to a scalloped hem, its open edges turned in (`hangs` in `src/form/shape.js`, pure), cut
-  as wide as the arms and what is on them reach (`armsOut`; a test counts it: do not tune it by eye), darker inside, its line a second sheet a little further around, hats turned on a lathe, the head, a cap of hair or a
+  as wide as the arms and what is on them reach when they hang (`armsOut`), darker inside, its line a second sheet a
+  little further around. It is laid over the figure anew for every picture (`src/form/drape.js`, pure): every part of
+  the body and of what is worn is a solid with a distance to its skin (`solidsOf`), and each point of the sheet goes
+  straight out from the upright past all that is solid on its way (`drape`), the cloth around it with it. Nothing is
+  remembered, so the same stance gives the same cape; where a limb comes to the cloth from the side the push is eased
+  in, and the stage lets the cloth take its time by the wall clock (never the game's dice). Tests count that nothing
+  comes through and that it does not jump: change the numbers of `DRAPE` against them, not by eye. What lies over a
+  cape is marked `over` (its collar, its clasp), what is carried `carried`; shoulder pieces lie on the cloth
+  (`DRAPE.shoulders`, the owner's call). Hats are turned on a lathe, the head, a cap of hair or a
   hood as shells, hair as locks (cards rooted on the skull, as the dragons of Drago-Go wear theirs: all of one head in one shape
   with one picture), the face as its drawing laid on the front of the head as from a lantern, so it goes around with it.
   Thin lines that take some of the colour they surround, and only around a figure's parts, never between two that meet.
@@ -247,7 +255,8 @@ src/ink/art.js          fetches the painted pictures and draws them on sheets; w
 src/data/art.js         the painted pictures and their sizes (written by scripts/paint/cut.py)
 public/art/             the painted pictures (webp)
 src/ink/face.js         what is drawn on a face, and the weaves of cloth; parts.js: a part of a figure painted on its card
-src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, and as joints and turns in space
+src/form/pose.js        a figure's stance as numbers (pure): its step seen from the side, as joints and turns in space, and where every joint then is (placedOf: the stage poses by it)
+src/form/drape.js       what hangs (a cape) as a sheet of points, what of a figure is solid under it, and the sheet laid over that (pure)
 src/form/body.js        a figure as parts in space (pure); worn.js: what it wears as parts
 src/stage/stage.js      sheets and figures in real depth, one sun; figure.js: a figure as drawn cards on joints, lit, with shadows; shapes.js: what sits on a head and capes as real shapes (shell, lathe, face, locks); walk.js, lane.js: walking and lanes as numbers (pure)
 src/play/yard.js        the yard as a scene: sheets, folk, the party on its lanes, the eye

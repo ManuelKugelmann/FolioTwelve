@@ -44,7 +44,7 @@ export const WORN = {
             { on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(3) + 3.6, 1], [girth(5) + 3.2, 6]], ink: item.metal, stuff: 'metal' },
             { on: 'body', shape: 'turned', at: [0.6, 0, 0], profile: [[girth(6) + 2.6, 5.5], [girth(top - 12) + 4.2, top - 12], [girth(top - 4) + 3.2, top - 4], [girth(top) * 0.6, top + 0.5], [0, top + 0.9]], ink: item.metal, stuff: 'metal' },
             ...SIDES.flatMap((side) => [
-                { on: `arm${side}`, shape: 'ball', at: [0, 0.5, 0], r: [limb * 1.3, limb * 1.05, limb * 1.25], ink: item.metal, stuff: 'metal' },
+                { on: `arm${side}`, shape: 'ball', at: [0, 0.5, 0], r: [limb * 1.3, limb * 1.05, limb * 1.25], ink: item.metal, stuff: 'metal', shoulder: true },
                 { on: `fore${side}`, shape: 'ball', at: [0, 0, 0], r: [limb * 0.85, limb * 0.85, limb * 0.85], ink: item.metal, stuff: 'metal' }])
         ];
     },
@@ -58,10 +58,11 @@ export const WORN = {
         const out = Math.max(girth(0) + (item.long ? 12 : 11), over + 1.5, (Math.hypot(reach, build.arm * 0.4) + 1) / (1 - HANG.fold));
         const parts = [{ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out, -long], [Math.max(girth(top / 2) + out * 0.42 + 3, over + 0.8), -long * 0.5], [over, -8], [over - 2.4, -2.6], [girth(top) * 0.55 + 1.5, 1.4]], arc, hang: [1.4, -long], ink: item.cloth, stuff: 'cloth' }]; // wider than what is worn under it and than the arms that hang under it, at every height; gathered at the neck
         parts.push({ on: 'back', shape: 'turned', at: [0, 0, 0], profile: [[out + 0.5, -long], [out + 0.45, -long + 2.6]], arc, hang: [1.4, -long], ink: item.trim, bare: true });
-        if (item.collar) parts.push(capelet(top - 1, girth, item.cloth));
-        else parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 1) + 1.5, top - 3.4], [girth(top - 1) + 1.5, top - 1.2]], ink: item.cloth, stuff: 'cloth', bare: true });
-        parts.push({ on: 'body', shape: 'ball', at: [girth(top - 1) + (item.collar ? 3 : 1.8), top - 2.4, 0], r: [1.3, 1.9, 1.9], ink: 'gold', bare: true });
-        if (item.badge) parts.push({ on: 'body', shape: 'ball', at: [girth(top - 5) + 2.6, top - 5.5, 4.5], r: [1.2, 2.4, 2.4], ink: item.trim, bare: true });
+        // (What lies over it is not in its way: `over`.)
+        if (item.collar) parts.push({ ...capelet(top - 1, girth, item.cloth), over: true });
+        else parts.push({ on: 'body', shape: 'turned', at: [0, 0, 0], profile: [[girth(top - 1) + 1.5, top - 3.4], [girth(top - 1) + 1.5, top - 1.2]], ink: item.cloth, stuff: 'cloth', bare: true, over: true });
+        parts.push({ on: 'body', shape: 'ball', at: [girth(top - 1) + (item.collar ? 3 : 1.8), top - 2.4, 0], r: [1.3, 1.9, 1.9], ink: 'gold', bare: true, over: true });
+        if (item.badge) parts.push({ on: 'body', shape: 'ball', at: [girth(top - 5) + 2.6, top - 5.5, 4.5], r: [1.2, 2.4, 2.4], ink: item.trim, bare: true, over: true });
         return parts;
     },
 
@@ -98,7 +99,7 @@ export const WORN = {
     /** A hood (with a tail and a cowl over the shoulders) or a plain coif: cloth around the head. */
     hood(build, item, girth) {
         const [, , wide, high] = build.head, parts = [wrap(build.head, item.cloth)];
-        if (item.cowl) parts.push(capelet(build.hip - build.neck - 1, girth, item.cloth));
+        if (item.cowl) parts.push({ ...capelet(build.hip - build.neck - 1, girth, item.cloth), over: true });
         if (item.tail) parts.push(
             { on: 'head', shape: 'limb', from: [-wide + 2, high - 1, 0], to: [-wide - 8, -1, 0], r: [3.4, 2.2], ink: item.cloth, stuff: 'cloth' },
             { on: 'head', shape: 'limb', from: [-wide - 8, -1, 0], to: [-wide - 7, -21, 0], r: [2.2, 0.8], ink: item.cloth, stuff: 'cloth' });

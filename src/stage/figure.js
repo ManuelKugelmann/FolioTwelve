@@ -7,7 +7,8 @@
 //   flat    a card about the upright that narrows as the sheet is seen from its edge, and is mirrored from the other side
 // What sits on a head has its own place and depth there and does not turn to the eye (shapes.js): a cap of hair or a hood
 // is a shell, a hat is turned on a lathe, a lock of hair a card rooted on the skull, and the face is its drawing wrapped on
-// the front of the head. A cape is a real sheet too: an arc of a lathe around the back.
+// the front of the head. A cape is a real sheet too: it hangs in an arc around the back, and is laid over the figure as that
+// stands at the moment (form/drape.js): out of all that is solid of it, so no arm and no armour comes through the cloth.
 // What covers what: a card is flat, but every spot of it knows how far the round thing it shows stands out there (bulgeOf),
 // and is that much nearer to the eye in the depth of the picture. So a sleeve lies before a gown and a leg inside it, as
 // with bodies, from wherever the figure is seen. It knows nothing of who it shows: a part brings paint(ctx, what), which draws it
@@ -18,19 +19,21 @@
 // sun lights it as it would a body, but as a cel is painted: two tones that are not far apart, with a crisp edge, and a
 // small glint on hair and metal. Shadow: every card falls on the ground along the sun, and where several fall on one
 // spot the ground is darkened once (a stencil), as one shadow.
-import { radiusOf, thickest } from '../form/shape.js';
-import { faceShape, latheShape, locksShape, shellShape } from './shapes.js';
-import { CanvasTexture, Color, DataTexture, DoubleSide, Euler, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Quaternion, ReplaceStencilOp, Sphere, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
+import { drape, follows, sheetOf, solidsOf } from '../form/drape.js';
+import { placedOf } from '../form/pose.js';
+import { BOW, radiusOf, thickest } from '../form/shape.js';
+import { faceShape, hungShape, latheShape, lay, locksShape, shellShape } from './shapes.js';
+import { CanvasTexture, Color, DataTexture, DoubleSide, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, ReplaceStencilOp, Sphere, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, ZeroFactor, SrcColorFactor, CustomBlending } from 'three';
 
 const PX = 6, MOST = 640, ROOM = 1.2, STEP = 0.03; // pixels a unit; the most a card's picture gets; units around a part for its line; units a later part stands before an earlier one
 const EDGE = 0.16, FACE = { wide: 0.8 }; // FIN: radians of an arc a fin stands for; LAP: how far fins lie over each other; EDGE: how narrow a sheet gets, seen from its edge
-const UP = new Vector3(0, 1, 0), DOWN = new Vector3(0, -1, 0), UPRIGHT = /^(body|head)$/; // where a bone points when its joint is not turned
 const AT_EYE = [0.25, 0.55]; // how much of a limb's length is seen when it leans wholly across the line of sight, and when not at all
 const LINE = 0.62, BACK = 3; // units the line around a part is broad, and stands behind the part
 const INSIDE = 0.2; // how much darker the inside of a cape is than its outside
+const SWIFT = [150, 70], LULL = 0.25; // units a second the cloth of a cape goes out, and falls back; seconds unseen after which it is where it belongs at once
 const LIE_PX = 2, LIFT = 0.012; // pixels a unit for how a card is rounded; metres a shadow lies over the ground
 const SHEET = new PlaneGeometry(1, 1);
-const ROWS = 10, BEND = 0.5; // rows of a hose along its length; how far its bow goes out to the joint in its middle (1: through it)
+const ROWS = 10; // rows of a hose along its length
 const GLINT = { metal: 0.55 }; // how bright the glint is on what a part is made of
 
 /** Which way each spot of a card faces: (x, y) in the card's units -> [to the right, upwards], each -1 .. 1; what is left of 1 faces the eye. */
@@ -189,13 +192,19 @@ function cardOf(part, rest) {
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, more, more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
         return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: part.stuff === 'hair' ? Math.round(wide / 5) : 0 } }];
     }
-    if (part.shape === 'turned' && (part.on === 'head' || part.arc)) {
-        // A hat, and a cape (only an arc of the round): turned on a lathe around the upright of its joint, a real one.
-        const { shape, wide, high, hem } = latheShape(part), [x, y, z] = part.at, most = Math.max(...part.profile.map(([radius]) => radius)), more = 1 + LINE / most;
-        // The line of a cape: the same sheet a little further around at both ends, so its open edges have one too.
-        const edge = part.arc ? latheShape({ ...part, arc: [part.arc[0] - LINE / most, part.arc[1] + 2 * LINE / most], hem }).shape : null;
+    if (part.shape === 'turned' && part.arc) {
+        // A cape: a sheet that hangs in an arc around the upright of its joint, a real one. Its line: the same sheet a little further
+        // around at both ends, so its open edges have one too (and a little larger: hull).
+        const sheet = sheetOf(part), [x, y, z] = part.at, most = Math.max(...part.profile.map(([radius]) => radius)), more = 1 + LINE / most;
+        const edged = sheetOf({ ...part, arc: [part.arc[0] - LINE / most, part.arc[1] + 2 * LINE / most], hem: sheet.hem });
+        const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, sheet.high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
+        return [{ shape: hungShape(sheet), hung: sheet, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide: sheet.wide, high: sheet.high, push: 0, edge: hungShape(edged), edged, inside: INSIDE, what: { kind: 'shell', wide: sheet.wide, high: sheet.high, jags: 0, hem: sheet.hem } }];
+    }
+    if (part.shape === 'turned' && part.on === 'head') {
+        // A hat: turned on a lathe around the upright of its joint, a real one.
+        const { shape, wide, high } = latheShape(part), [x, y, z] = part.at, most = Math.max(...part.profile.map(([radius]) => radius)), more = 1 + LINE / most;
         const hull = new Matrix4().makeTranslation(x, y, z).scale(new Vector3(more, 1 + LINE / Math.max(1, high), more)).multiply(new Matrix4().makeTranslation(-x, -y, -z));
-        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, edge, inside: part.arc ? INSIDE : 0, what: { kind: 'shell', wide, high, jags: 0, hem } }];
+        return [{ shape, hull, centre: new Vector3(), axis: new Vector3(0, 1, 0), wide, high, push: 0, what: { kind: 'shell', wide, high, jags: 0, hem: 0 } }];
     }
     if (part.shape === 'limb') {
         const from = new Vector3(...part.from), to = new Vector3(...part.to), long = from.distanceTo(to), [r0, r1] = part.r, what = { kind: 'tube', r0, r1, long, swell: part.swell }, r = thickest(what);
@@ -217,16 +226,14 @@ function cardOf(part, rest) {
 /** joints: { name: { in: a joint or null, at: [x, y, z] } } in the figure's own units; scale: metres a unit. Its parts come with dress().
  *  light: { sun, above, below, tint } as uniforms; order: when its shadow is drawn. */
 export function createFigure({ joints, scale, touch = null }, light, order) {
-    const root = new Group(), cards = new Group(), shades = new Group(), at = {}, rest = {}, within = {}, stands = {}, made = [];
-    const whole = new Quaternion(), twist = new Quaternion(), euler = new Euler(), bone = new Vector3();
+    const root = new Group(), cards = new Group(), shades = new Group(), at = {}, rest = {}, made = [];
+    let worn = [], seated = null, moved = false, laidAt = -Infinity; // its parts; where its joints are; it has moved since what hangs on it was laid; when that was
     root.scale.setScalar(scale);
     cards.userData.foot = root;
     for (const [name, joint] of Object.entries(joints)) {
         at[name] = new Group();
         at[name].position.set(...joint.at);
         rest[name] = joint.at;
-        within[name] = joint.in;
-        stands[name] = new Quaternion();
         (joint.in ? at[joint.in] : root).add(at[name]);
     }
 
@@ -244,7 +251,8 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
             lids = new CanvasTexture(other);
             lids.colorSpace = SRGBColorSpace;
         }
-        const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.solid ? bulgeOf(where.what) : null, where.wide, where.high);
+        // (What hangs is a little nearer all over: as much as the last card of the figure is set before the first, so none of them shows through it.)
+        const texture = new CanvasTexture(picture), lean = lying(lieOf(where.lie ?? where.what), where.hung ? () => 1 : where.solid ? bulgeOf(where.what) : null, where.wide, where.high);
         const deep = { value: 0 }, back = { value: 0 }, own = where.hose ? new PlaneGeometry(1, 1, 1, ROWS) : null, shape = where.shape ?? own ?? SHEET;
         texture.colorSpace = SRGBColorSpace;
         // A shape that is not the plain card cannot be made larger for its line: the line's picture is looked up larger (grow), or, around a
@@ -268,7 +276,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
             mesh.removeFromParent(); open.dispose(); lids?.dispose(); mesh.material.dispose(); lean.dispose();
             if (mesh.geometry !== SHEET) mesh.geometry.dispose();
             if (shade) { shade.removeFromParent(); shade.material.dispose(); if (shade.geometry !== SHEET && shade.geometry !== mesh.geometry) shade.geometry.dispose(); }
-            if (rim) { rim.removeFromParent(); rim.material.dispose(); }
+            if (rim) { rim.removeFromParent(); rim.material.dispose(); if (rim.geometry !== mesh.geometry) rim.geometry.dispose(); }
         }
         made.length = 0;
     }
@@ -280,11 +288,33 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
     /** Where something falls on the ground along the sun: a spot if it is one, else a length. */
     const fall = (it, spot) => it.addScaledVector(light.sun.value, -(it.y - (spot ? LIFT : 0)) / light.sun.value.y);
 
+    /** What hangs on it is laid over it as it stands now: the first sheet on a joint over all that is solid, what else hangs there (the band at
+     *  its hem) with it. The cloth does not get there at once but as fast as cloth moves (by the clock of the wall, not the game's): at once
+     *  only when it was not seen a moment ago. */
+    function hang() {
+        const first = {}, now = performance.now() / 1000, passed = now - laidAt, rise = passed > LULL ? Infinity : SWIFT[0] * passed, fall = passed > LULL ? Infinity : SWIFT[1] * passed;
+        laidAt = now;
+        for (const one of made) {
+            if (!one.hung) continue;
+            const led = first[one.on];
+            one.out ??= new Float32Array(one.hung.count);
+            if (led) follows(led.hung, led.out, one.hung, one.out);
+            else {
+                first[one.on] = one;
+                const goal = drape(one.hung, solidsOf(worn, seated, one.on), one.goal ??= new Float32Array(one.hung.count));
+                for (let n = 0; n < goal.length; n++) one.out[n] += Math.min(rise, Math.max(-fall, goal[n] - one.out[n]));
+            }
+            lay(one.mesh.geometry, one.hung, one.out);
+            if (one.rim) lay(one.rim.geometry, one.edged, one.out);
+        }
+    }
+
     return {
         root, cards, shades, touch,
         /** What it is made of from now on: parts, the body first, then what lies over it. */
         dress(parts) {
             undress();
+            worn = parts; moved = true; laidAt = -Infinity;
             parts.forEach((part, n) => {
                 for (const where of cardOf(part, rest)) card(part.on, { ...where, stuff: part.stuff }, where.flip ? turnedOver((ctx) => part.paint(ctx, where.what)) : (ctx) => part.paint(ctx, where.what), n, part.line);
                 if (!part.face) return;
@@ -297,12 +327,15 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         face(eye) {
             const size = root.scale.x;
             eye.getWorldDirection(ahead);
+            if (moved && seated) hang();
+            moved = false;
             for (const one of made) {
                 const joint = at[one.on].matrixWorld;
                 one.back.value = BACK * size;
                 if (one.shape) {
                     // A real shape has its place on its joint, and does not turn to the eye.
                     one.mesh.matrix.copy(joint); one.mesh.matrixWorld.copy(joint);
+                    if (one.hung) one.deep.value = (worn.length + 1) * STEP * size;
                     if (one.rim) {
                         if (one.hull) placed.multiplyMatrices(joint, one.hull); else placed.copy(joint);
                         one.rim.matrix.copy(placed); one.rim.matrixWorld.copy(placed);
@@ -314,7 +347,7 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
                     // A hose: from its joint in a soft bow past the next joint to its end, as a strip whose every row faces the eye.
                     const { via, end: last, span } = one.hose, margin = (one.high - one.what.long) / 2, half = one.wide / 2 * size, spots = one.own.attributes.position, fallen = one.shade?.geometry.attributes.position;
                     start.setFromMatrixPosition(joint); knee.setFromMatrixPosition(at[via].matrixWorld); end.copy(last).applyMatrix4(at[via].matrixWorld);
-                    bow.copy(start).add(end).multiplyScalar(-0.5).add(knee).multiplyScalar(BEND).add(knee);
+                    bow.copy(start).add(end).multiplyScalar(-0.5).add(knee).multiplyScalar(BOW).add(knee);
                     view.copy(eye.position).sub(knee).normalize();
                     up.copy(end).sub(start).normalize();
                     right.crossVectors(up, view);
@@ -393,23 +426,12 @@ export function createFigure({ joints, scale, touch = null }, light, order) {
         put([x, z], lift = 0) { root.position.set(x, lift, z); },
         /** Turns it: at 0 it looks along x, a quarter turn more and it looks at the eye behind z. */
         turn(yaw) { root.rotation.y = -yaw; },
-        /** lift: units the body stands lower; turns: { joint: [x, y, z] in radians }; joints that are not named stay as they are. */
-        pose({ lift = 0, turns = {}, aims = null }) {
-            at.body.position.y = rest.body[1] - lift;
-            // aims: where bones point, in the figure's own space. A joint is turned so that its bone (up from the hip and the neck, down
-            // along a limb) points there, whatever the joints it sits in do. A hand stays upright, so that what it holds does.
-            if (aims) for (const name of Object.keys(at)) {
-                const joint = at[name], inside = within[name], aim = aims[name];
-                if (inside) whole.copy(stands[inside]).invert(); else whole.identity();
-                if (aim) joint.quaternion.setFromUnitVectors(UPRIGHT.test(name) ? UP : DOWN, bone.set(...aim).applyQuaternion(whole));
-                else if (name.startsWith('hand') && !turns[name]) joint.quaternion.copy(whole);
-                else if (!turns[name]) joint.quaternion.identity();
-                if (inside) stands[name].copy(stands[inside]).multiply(joint.quaternion); else stands[name].copy(joint.quaternion);
-            }
-            for (const [name, turn] of Object.entries(turns)) {
-                if (aims?.[name]) at[name].quaternion.multiply(twist.setFromEuler(euler.set(...turn)));
-                else at[name].rotation.set(...turn);
-            }
+        /** Its stance (form/pose.js, placedOf): { lift: units the body stands lower, aims: { joint: where its bone points }, turns: { joint: [x, y, z] in radians } }. */
+        pose(stance) {
+            seated = placedOf(joints, stance);
+            at.body.position.y = seated.body.at[1];
+            for (const name of Object.keys(at)) at[name].quaternion.fromArray(seated[name].turn);
+            moved = true;
         },
         /** Its eyes are shut, or open again. */
         blink(shut) { for (const one of made) if (one.lids) one.mesh.material.map = shut ? one.lids : one.open; },

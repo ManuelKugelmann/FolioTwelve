@@ -10,6 +10,7 @@ import { ORDER } from './data/party.js';
 import { PEOPLES } from './data/peoples.js';
 import { OUTFITS, SLOTS, WEARABLES } from './data/wearables.js';
 import { formOf, gowned, partsOf } from './form/body.js';
+import { DRAPE } from './form/drape.js';
 import { GOWNED, jointsOf, movedOf } from './form/pose.js';
 import { solidOf } from './ink/face.js';
 import { inksOf } from './ink/pen.js';
@@ -46,6 +47,7 @@ function wardrobe() {
 /** red: is there red in the world; turn: how far they are turned away from looking to the right, in radians; show: one part only, or null. */
 export function showFigures(app, red, turn, show) {
     const shut = new URLSearchParams(location.search).has('shut');
+    DRAPE.shoulders = new URLSearchParams(location.search).has('mantle'); // to compare: a cape that lies over the shoulder pieces of an armour
     const pick = new URLSearchParams(location.search).get('pick')?.split('-').map(Number), inks = inksOf(red), rows = Object.entries({ peoples, cast, wardrobe }).filter(([name]) => !show || show === name);
     app.innerHTML = '<main class="figures page"><canvas></canvas></main>';
     const stage = createStage(app.querySelector('canvas'), { across: 58, least: 40, most: 80 });
