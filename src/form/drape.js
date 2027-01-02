@@ -9,14 +9,15 @@
 import { BOW, hangs, radiusOf, scallopsOf, soft } from './shape.js';
 import { both, turnedBy, undone } from './pose.js';
 
-// cloth: units the cloth stays clear of what is solid, beyond the depth of its folds; held: so many of its uppermost rows are held at the throat
+// cloth: units the cloth stays clear of what is solid, beyond the depth of its folds (as much again as a straight piece of the sheet between two
+// of its points cuts off a round limb); held: so many of its uppermost rows are held at the throat
 // and stay; reach: units a point goes out at the most, looked at every `each`; over what lies further out it is pushed less and less (from
 // `fades` of its reach on); ease: units something that comes to a point's way from the side must be in it before the cloth lies wholly over it;
 // gap: and how far before the cloth something that left it still holds it out;
 // hangs: how much of what a point is pushed out is lost with each unit below it (cloth hangs nearly straight down from there, and where the
 // sheet gets wider by itself it needs less of the push), lifts: above it, beside: to its sides;
 // pieces: rods a bendy limb is taken for; shoulders: does the cloth lie over the pieces of an armour that sit on the shoulders (else they lie on it).
-export const DRAPE = { cloth: 0.7, held: 2, reach: 24, each: 1.5, fades: 0.65, ease: 3, gap: 3, hangs: 0.1, lifts: 0.8, beside: 0.6, pieces: 4, shoulders: false };
+export const DRAPE = { cloth: 1.4, held: 2, reach: 24, each: 1.5, fades: 0.65, ease: 3, gap: 3, hangs: 0.1, lifts: 0.8, beside: 0.6, pieces: 4, shoulders: false };
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], times = (a, by) => [a[0] * by, a[1] * by, a[2] * by];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -74,7 +75,7 @@ export function laid(sheet, out = null, spots = new Float32Array(sheet.count * 3
 
 /** What of a figure is solid for what hangs on the joint `within`: its parts (body.js), but not its head, not what it carries in a hand, not
  *  what hangs itself and not what lies over that (`over`: a collar, a clasp). placed: where its joints are (pose.js, placedOf).
- *  -> [{ kind: 'rod' | 'ball' | 'turned', ..., line: [from, along, within]: it lies within so far of that line }] in the space of that joint */
+ *  -> [{ kind: 'rod' | 'ball' | 'turned', ..., on: its joint, line: [from, along, within]: it lies within so far of that line }] in the space of that joint */
 export function solidsOf(parts, placed, within) {
     const home = placed[within], undo = undone(home.whole), solids = [], seats = {};
     const seat = (on) => {
@@ -84,7 +85,7 @@ export function solidsOf(parts, placed, within) {
     const rod = (a, b, ra, rb) => { const ab = sub(b, a), long = dot(ab, ab); solids.push({ kind: 'rod', a, ab, per: long > 1e-9 ? 1 / long : 0, ra, rb, line: [a, ab, Math.max(ra, rb)] }); };
     for (const part of parts) {
         if (part.on === within || part.on === 'head' || part.carried || part.arc || part.over || (part.shoulder && !DRAPE.shoulders)) continue;
-        const { spot, way } = seat(part.on);
+        const { spot, way } = seat(part.on), before = solids.length;
         if (part.shape === 'limb') { const more = part.swell?.[0] ?? 0; rod(spot(part.from), spot(part.to), part.r[0] + more, part.r[1] + more); }
         if (part.shape === 'hose') {
             // As the stage bends it: in a bow from its joint past the next to its end.
@@ -98,6 +99,7 @@ export function solidsOf(parts, placed, within) {
             const up = way([0, 1, 0]), at = spot(part.at);
             solids.push({ kind: 'turned', at, up, profile: part.profile, low, top, line: [add(at, times(up, low)), times(up, top - low), most] });
         }
+        for (let n = before; n < solids.length; n++) solids[n].on = part.on;
     }
     return solids;
 }

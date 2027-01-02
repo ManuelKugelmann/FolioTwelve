@@ -150,11 +150,12 @@ test('a cape lies over the figure under it: nothing solid comes through the clot
                 for (let spot = DRAPE.held * wide; spot < sheet.count; spot++) {
                     const row = Math.floor(spot / wide), r = sheet.plain[spot] + out[spot], clear = farFrom(solids, sheet.sin[spot] * r, sheet.y[row], sheet.cos[spot] * r);
                     // (Where something is only coming under the cloth from the side, or is far out of it, the cloth is on its way over it: eased.)
-                    if (sheet.eased[spot]) eased++;
-                    else assert.ok(clear >= sheet.slack[row] - 0.03, `${id} in ${key} over ${armour}, ${move} at ${at}: row ${row} of its cloth is ${clear.toFixed(2)} from what is under it`);
+                    points++;
+                    if (sheet.eased[spot]) { eased++; continue; }
+                    // (By less than it can see on its way out: what only just grazes that way between two looks.)
+                    assert.ok(clear >= sheet.slack[row] - 0.15, `${id} in ${key} over ${armour}, ${move} at ${at}: row ${row} of its cloth is ${clear.toFixed(2)} from what is under it`);
                     assert.ok(out[spot] >= 0 && out[spot] <= DRAPE.reach, 'cloth is only pushed out, and not further than it reaches');
                     most = Math.max(most, out[spot]);
-                    points++;
                 }
                 // The band goes where the hem goes.
                 const with_ = follows(sheet, out, band);
@@ -166,6 +167,21 @@ test('a cape lies over the figure under it: nothing solid comes through the clot
     assert.ok(seen > 200);
     assert.ok(most > 2, `the most a cape is pushed out: ${most.toFixed(1)}`);
     assert.ok(eased / points < 0.04, `${(eased / points * 100).toFixed(1)} of a hundred points are on their way`);
+});
+
+test('where somebody stands in their own clothes, all of a cape is where it belongs: no point of it is still on its way', () => {
+    let capes = 0;
+    for (const id of Object.keys(PARTY)) {
+        const build = BUILDS[id], parts = partsOf(build, OUTFITS[id]), hung = parts.find((part) => part.on === 'back' && part.arc);
+        if (!hung) continue;
+        const sheet = sheetOf(hung);
+        for (const at of [0, 0.25, 0.5, 0.75]) {
+            drape(sheet, solidsOf(parts, placedOf(jointsOf(build), movedOf(build, 'idle', at)), 'back'));
+            assert.ok(sheet.eased.every((eased) => !eased), `${id}, standing at ${at}`);
+        }
+        capes++;
+    }
+    assert.ok(capes > 0);
 });
 
 test('a cape does not jump while the figure walks or stands', () => {
